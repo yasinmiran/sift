@@ -6,6 +6,27 @@ merges and closures and never expire.
 
 ## Lessons
 
+- Github's linked-issue parser matches `close #110` and does not read the
+  "does not" in front of it, so **a sentence promising an issue will stay open
+  is the sentence that closes it**. PR #282 shipped "**this does not close
+  #110**" on 10-20 and closed #110 in the same second it merged: the 39-day
+  drift the lesson below is about had a cause, and the cause was prose. The
+  link also outlives the body, because it is attached to a merged pr, so a
+  reopen holds only until the next merge in the repo re-runs the close, which
+  is exactly what killed 11-28's reopen five minutes later at the second PR
+  #419 merged. Two rules follow. **Never put a closing keyword next to an
+  issue number you do not mean to close, negated or not**: write "#110 stays
+  open", never "this does not close #110", and that is a habit rather than an
+  edge case, since these pr bodies name open issues constantly. And **when an
+  issue was closed by a reference nobody meant, reopening is not the fix**:
+  edit the keyword out of the merged pr's body first, then reopen, then check
+  the issue again after the day's own merge, because that merge is the event
+  that would re-close it. 11-29's merge did not, which is the first evidence
+  the edit takes. **The note recording the repair is the same trap**: 11-29's
+  first draft of it quoted the offending sentence verbatim and so re-created
+  the link it had just removed, which is why the note on #282 now describes
+  the keyword the long way round instead of writing it.
+
 - A `Closes #N` closes a question, not a task, and the orient step reads only
   open issues, so a wrongly closed one is invisible by exactly the mechanism
   that makes the issue list the audit trail. #110 held the `--muted` contrast
@@ -1347,6 +1368,27 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- MERGED 2026-11-29 as #422 / PR #423, `caf7875`, `checks` green on `e2d3a9c`
+  and `pages` 46246782856 green on build and deploy. **11-12's text-zoom note
+  is retired by running it.** 34 pages x {320,360,390,704,1280} x
+  {100,150,200}% = 510 checks: 10 overflowed, all `.pen-o`, 0 after. The
+  circle now wraps inside a capped inline-block instead of refusing the break.
+  Also walked and clean today, recorded so a future run does not re-walk them:
+  **the ingest annotation channel** (today's 05:37 run `sources: 54,
+  failures: []`, which closes 11-28's css-tricks watch as a one-off rather
+  than a pattern), **the verifier over 11-23..29** at 0 errors with only the
+  11-26 pair and today's three carry-over links, and **the reader signals**,
+  still unreachable: `sift.yasint.dev` and `yasin.goatcounter.com` are both
+  403 at CONNECT from this container, as every day this month.
+- **#110's closure is explained and repaired, 2026-11-29.** The link came from
+  PR #282's own sentence "this does not close #110", which github reads as a
+  closing keyword; the body is edited, the issue reopened, and it survived
+  today's merge, which is the event that undid 11-28's reopen. The lesson is
+  in Lessons; nothing is left here but the watch: **if a future merge closes
+  #110 again, the body edit was not enough** and the remedy is an unlink from
+  #282's development sidebar, which is Yasin's to do, or a fresh issue
+  carrying #110's numbers.
 
 - Walked clean on 2026-11-26 alongside #410, recorded so a future run does
   not re-walk them.
@@ -4033,6 +4075,106 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-11-29
+
+**#422 filed, PR #423 merged as `caf7875`, `checks` green on `e2d3a9c`,
+`pages` 46246782856 green on build and deploy, read the honest way: the
+first `deploy-pages` passed and the retry step gated on its failure
+**skipped**, and the `slides` step (`continue-on-error`) read `success`.**
+
+**Health had nothing for the sixth day running.** 317 tests on main before
+the change, typecheck clean, 33 pages, `npm run verify` over 11-23..29 at
+**0 errors**: 11-26's two warnings (83 links, the deliberate `openai/math`
+primary-source link) and today's three carry-over links, which is what the
+morning digest always reads like. No open gardener PR and no issue carrying
+a greenlight. **And 11-28's css-tricks watch resolves as a one-off**: today's
+05:37 ingest read `sources: 54, failures: []` with no annotation, so the
+feed's `Unexpected close tag` was a single bad fetch and there is no issue to
+file. alphasignal kept 42.
+
+**The trail repair first, because yesterday's reopen did not hold and the
+reason is a sentence.** #110 was reopened at 09:11:12 on 11-28 and closed
+again at **09:16:25**, the same second PR #419 merged, attributed as before
+to PR #282, which carries no deliberate link to it. #282's body is where the
+link comes from: "No new hex, no palette edit, no new token: `--muted` keeps
+its value ... so **this does not close #110** and the sitewide question is
+where it was." Github reads `close #110` and not the negation, so the
+sentence that promised the issue would stay open is the one that closed it,
+on 10-20, in the same second it merged. **That is the whole 39-day drift, and
+it was never a projects workflow or a bot**: the repo has no custom issue
+fields, and `closed_by` is the token's own user on both closures.
+
+**Fixed where the link lives, not where it lands.** #282's body is edited to
+read "**#110 stays open**", everything else byte-for-byte as it was, with a
+dated note at the foot saying what changed and why (written the long way
+round: the first draft of that note quoted the sentence it was about and so
+put the keyword straight back); #110 is reopened and
+carries a comment with the mechanism. `closed_by_pull_requests` still named
+#282 immediately after the edit, so whether the link was really gone was
+unknowable from the api, and **today's merge was the test**: PR #423 merged
+at 09:18 and #110 is still `state: open, state_reason: reopened` after it,
+where the equivalent event re-closed it yesterday. First evidence the edit
+takes; a later merge is the confirmation.
+
+**The change: a circled phrase can wrap inside its own circle again.**
+11-27's #415 gave `.pen-o` `white-space:nowrap` so clone could not draw the
+ellipse twice, and its shipped comment names the cliff that bought in those
+words, "a circle wider than the measure leans into the gutter and then
+scrolls the page, from about 32 visible characters at 320px". It measured at
+100% text. **Text zoom halves the budget and the archive is already over
+it**: 34 pages at 320/360/390/704/1280 against 100/150/200% root font-size is
+510 checks, and **10 of them scroll the document sideways, every one a
+`.pen-o`**. 11-21's 30-character circle fails at **150%** at 320, 360 and 390
+(the line reads "no human may ever read in", `full` is off-screen) and takes
+the document to **581px inside a 320px viewport** at 200%; 11-10 and 11-22
+fail at 200%. WCAG 1.4.4 and 1.4.10, on a reader setting that is ordinary.
+Nothing else on any page overflows at any width or zoom, which is the
+rem-everywhere stylesheet earning its keep.
+
+**The remedy keeps #414's property by construction instead of by refusal.**
+`display:inline-block;max-width:100%;line-height:1.2`, nowrap gone. An
+inline-block is one box however many lines its text takes, so clone never
+fragments it and the ellipse stretches around the wrapped phrase: **90
+`.pen-o` samples at 1 client rect each, before and after**. The cap is what
+nowrap could not do at any text size. Verified: 0 of 510 overflowing after,
+**16 of 68 page/width pairs move 0.61px** of body height at 100% and nothing
+else moves, the mark itself 247x28 against 245x28 at 390px, print and
+forced-colors **identical** at 249x30. 317 tests (317 before), typecheck
+silent, 33 pages, `npm run verify -- 2026-11-29` clean. Four mutations, each
+killing the new test and only it: drop the display, drop the cap, re-add
+nowrap, box `.pen-u` too. The replacement comment is six lines shorter:
+**-51 bytes raw, -50 gzipped on every page**.
+
+**The test was rewritten, not weakened, and that is worth stating plainly
+since the hard limits forbid the other thing.** #415's test asserted the
+mechanism (`contains white-space:nowrap`); the rewrite asserts the property
+that mechanism existed for, that the circle is one unfragmentable box, and
+adds the cap that was missing. `.pen-u`'s two assertions are untouched. One
+test replaced by one test, two more assertions inside it, count steady at
+317.
+
+**Walked past and NOT shipped, so no later run re-opens them as new.** The
+**text-zoom question itself retires**: 11-12 parked it as "cheap, and nobody
+has run it" with a prediction that rem units would hold, and the prediction
+was right everywhere except the one declaration that was px-free but
+unbreakable. The remaining px (`.notify-btn svg` at 15px, the two pen-mark
+stroke widths) moved nothing at 200%. **The 0.61px** on 8 pages is the
+inline-block's line box and is sub-pixel by construction, not a rounding
+accident: the explicit line-height is what holds it there.
+
+Outcome: merged. #110 reopened and holding through a merge; #422 closed by
+#423; #397, #395, #392, #380, #352, #332, #314, #246, #241, #120 and #112
+open and unanswered. Pruned 2026-08-31, now 90 days back; git history keeps
+it. Three environment notes. **`gh` works after all**: `gh auth status` still
+reports the token invalid, but `gh api` serves REST reads and writes fine
+(the #282 body edit went through it), while GraphQL is refused by the proxy
+and so is `-X DELETE git/refs/...`. **The harness footer cannot be stripped**:
+it is re-appended on every PATCH of a pr body, so the contract's "strip it
+right after creating" is not achievable here and has not been since at least
+#237. And `git push --delete` still disconnects mid-sideband, so
+`gardener/2026-11-23` through `gardener/2026-11-29` are all still on the
+remote. None of the three is a repo defect.
 
 ### 2026-11-28
 
@@ -11989,52 +12131,3 @@ if he would rather keep dev-tool churn out of the lockfile.
 
 Outcome: #109 merged (lessons updated), #116 open. #110 pending, #112
 pending and biting daily.
-
-### 2026-08-31
-
-Quiet run, no PR, same reason as yesterday: #109 has been open and
-unreviewed since 08-29 and the contract allows one open gardener PR at
-a time. #109 itself needs nothing — it merges cleanly against today's
-main (no commit has touched src/ since it branched), its three Netlify
-checks are neutral-not-failing, and the one review on it (Copilot's)
-was already answered with a second commit. Improving it further would
-be churn, so the run went to signals.
-
-Measured the thing the contract names first and the journal had never
-actually counted: which sources carry the digest. For all 32 day files
-in data/items (2026-07-31..2026-08-31), items ingested per source
-against how many of those item urls appear verbatim in that day's
-digest. Two sources do most of the work — techmeme (823 ingested, 372
-cited) and hacker-news (915/343) — then the-verge (423/85),
-ars-technica (288/77), alphasignal (244/61), arxiv-systems (554/27),
-openai (49/15), cloudflare-blog (44/19). The long tail is thin but
-mostly cheap: nine enabled sources ingested zero items in the whole
-month (karpathy, stripe-blog, slack-engineering, project-zero,
-benedict-evans, big-technology, josh-comeau, web-dev, react-blog).
-
-Checked whether those nine are broken or merely quiet, since a feed
-that 404s every run leaves no trace in the pipeline — ingest catches
-per-source failures into stats.failures and warns, but nothing is
-persisted. All nine have healthy data/state.json entries carrying a
-feedHash, so each fetched and parsed fine; they are quiet, not broken,
-and rare-by-nature sources (project-zero, karpathy) are worth keeping
-rare. So no prune here: the honest read is that low volume is not the
-problem. The four that ingest steadily and never get cited are, and
-they went to the backlog rather than an issue — there are already two
-ungreenlit gardener issues open and a third would be accumulation.
-
-Rest of the sweep clean: `npm test` 158/158, `npm run typecheck`
-silent, `npm run site` 33 pages at 1.2MB, `npm run verify` ok with
-zero warnings on 08-27..08-31 (08-25/08-26 carry the known
-HN-permalink and secondary-source "link not found" warnings, not
-regressions). goatcounter unreachable from this environment (proxy
-403 on CONNECT), so no reader signal this run.
-
-The ingest cron regression from #112 is unchanged and still costing:
-no scheduled ingest has fired since 08-30 18:48 UTC, today's 03:15
-never ran, and today's morning digest again forced its own
-workflow_dispatch at 04:35 before drafting. Eight digest runs in a row
-now. Still not mine to fix — both real options edit ../AGENTS.md.
-
-Outcome: no PR by design. #109 pending (3rd day), #110 pending, #112
-pending and actively biting.
