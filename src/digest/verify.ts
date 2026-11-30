@@ -106,6 +106,36 @@ function leadSentences(lead: string): number {
 
 const leadParagraph = (body: string): string => body.trim().split(/\n\s*\n/)[0]?.trim() ?? "";
 
+// AGENTS.md: "End with a `## Threads` section: 3-6 bullets mapping how the
+// day's stories relate". The section's presence is checked at the foot of
+// this file; its size was not, and it drifted the way the lead's did. Over
+// the 32 archived days the counts run 4, 5, 6, 7, 8 on 2, 5, 19, 4 and 2
+// days: median 6, and **6 days past the cap** (11-03, 11-14, 11-19, 11-26 at
+// 7, 11-06 and 11-28 at 8), four of them inside the last 17. 19 of 32 sitting
+// exactly on the ceiling is what makes the six spills drift rather than six
+// editorial calls, and 11-28's eighth bullet (card skimmers beside an
+// insurer's phone queue, under "Black Friday's weak points") is the shape of
+// the overflow: another pass over a day its own sections already covered.
+//
+// Upper bound only, the same way LEAD_MAX_SENTENCES is: AGENTS.md lets the
+// section be skipped when nothing genuinely connects, so a thin Threads is
+// the digest agent's call and the missing-section warning already covers the
+// absent one.
+const THREADS_MAX_BULLETS = 6;
+
+// Read off the rendered body like every other check here, and only the
+// top-level items: a thread that carries a sub-list is still one thread. The
+// heading's own words locate the section, the way PROSE_SECTIONS and the two
+// section warnings do, and the next h2 closes it.
+function threadsBullets(body: string): number {
+  const $ = cheerio.load(renderMarkdown(body));
+  const heading = $("h2")
+    .filter((_, el) => $(el).text().trim().toLowerCase().startsWith("threads"))
+    .first();
+  if (heading.length === 0) return 0;
+  return heading.nextUntil("h2").filter("ul, ol").children("li").length;
+}
+
 // AGENTS.md: "Every entry links inline to its best source url". The whole-body
 // check above only asks whether a digest links anything, so an entry that
 // leans on the one above it ("Bitget's hack (above) hit hot and warm wallets")
@@ -612,6 +642,13 @@ export function verifyDigest(rootDir: string, day: string): VerifyResult {
 
   if (body && !/^##\s+Threads\b/m.test(body)) {
     warnings.push("no Threads section; add one unless nothing genuinely connects today");
+  } else if (body) {
+    const bullets = threadsBullets(body);
+    if (bullets > THREADS_MAX_BULLETS) {
+      warnings.push(
+        `Threads runs ${bullets} bullets; the section maps the day in 3-6 (AGENTS.md), so fold the threads that overlap into one`,
+      );
+    }
   }
 
   if (body && !/^##\s+Hacker News\b/m.test(body)) {

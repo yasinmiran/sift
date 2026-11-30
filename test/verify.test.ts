@@ -713,6 +713,53 @@ describe("verifyDigest", () => {
     });
   });
 
+  // AGENTS.md caps Threads at "3-6 bullets" and 6 of the 32 archived days run
+  // past it, median 6, two days at 8. The count is the gate; the ways of
+  // miscounting it are the tests: the entries above the section, and a thread
+  // that carries a sub-list.
+  describe("the Threads bullet count", () => {
+    const threadsWarning = (threads: string): string[] => {
+      writeItems(DAY, urls);
+      writeDigest(digestWith({ threads }));
+      writeSlides();
+      const r = verifyDigest(root, DAY);
+      expect(r.ok).toBe(true);
+      return r.warnings.filter((w) => w.includes("Threads runs"));
+    };
+    const bullets = (n: number) =>
+      `\n## Threads\n\n${Array.from({ length: n }, (_, i) => `- thread ${i} ties two stories together.`).join("\n")}\n`;
+
+    it("warns past six, naming the count", () => {
+      expect(threadsWarning(bullets(7))).toEqual([expect.stringContaining("Threads runs 7 bullets")]);
+    });
+
+    it("stays quiet at six", () => {
+      expect(threadsWarning(bullets(6))).toEqual([]);
+    });
+
+    // No lower bound: AGENTS.md lets the section be skipped when nothing
+    // genuinely connects, so a thin Threads is the digest agent's call and
+    // the missing-section warning covers the absent one.
+    it("stays quiet under three", () => {
+      expect(threadsWarning(bullets(2))).toEqual([]);
+    });
+
+    // The ten entries the fixture writes above the section are bullets too,
+    // and a count that reads the whole body instead of the section would warn
+    // on every day the digest has ever shipped.
+    it("counts the section's own bullets, not the day's entries", () => {
+      expect(threadsWarning(bullets(4))).toEqual([]);
+    });
+
+    // A thread that spells itself out in sub-points is still one thread, so
+    // only the top-level items count.
+    it("does not count a thread's sub-list", () => {
+      expect(
+        threadsWarning(`${bullets(6)}  - one of the pair, spelled out.\n  - the other one.\n`),
+      ).toEqual([]);
+    });
+  });
+
   it("warns on em and en dashes in the body", () => {
     writeItems(DAY, urls);
     writeDigest(digestWith({ threads: "\n## Threads\n\n- story-0 — story-1, via – a vendor.\n" }));
