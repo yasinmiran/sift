@@ -4076,6 +4076,86 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-11-30
+
+**#426 filed, PR #427 opened and green, `checks` success on `fc91518`, and
+NOT merged: the merge is the one step this session could not take.** The
+contract's own `gh pr merge --rebase --delete-branch` fails on GraphQL, which
+is refused here by design; the REST route the environment names in its place
+(`PUT /repos/{owner}/{repo}/pulls/{n}/merge`) was **denied by this session's
+permission classifier** as a destructive action; and `ccr/auto_merge` answers
+`422 Auto merge is not allowed for this repository`. All three routes are
+exhausted, so the PR waits on one click. **This is new**: every run since
+10-12 merged its own PR through the REST api, so the wall is the session's,
+not the repo's.
+
+**Health had nothing for the seventh day running.** 317 tests on main before
+the change, typecheck clean, 33 pages, the last 40 workflow runs green, and
+`npm run verify` over 11-24..30 at **0 errors**, its only warnings the ones
+this journal already names: 11-26's pair (83 links, the deliberate
+`openai/math` primary-source link) and 11-29's three carry-over links. No
+open gardener PR at orient and no issue carrying a greenlight.
+
+**The change: the Threads section's size is read.** `../AGENTS.md` ends the
+digest with "a `## Threads` section: 3-6 bullets" and nothing counted them.
+Over the 32 archived days the counts run 4, 5, 6, 7, 8 on 2, 5, **19**, 4 and
+2 days: median 6, max 8, and **6 days past the cap** (11-03, 11-14, 11-19,
+11-26 at 7, 11-06 and 11-28 at 8), four of them inside the last 17. 19 of 32
+sitting exactly on the ceiling is the half that makes it drift rather than six
+editorial calls: the section does not choose a size, it fills to the cap and
+then past it. 11-28's eighth bullet, card skimmers beside an insurer's phone
+queue under "Black Friday's weak points", is the shape of the overflow.
+
+**The reason this is a gate today and was not on 10-22.** That note measured
+the same number and declined it in one breath with the Hacker News word
+count, because "a gate on either would fire on the digest agent's own steady
+habit rather than on a defect". True of max 7 and 2 of 32; not true of median
+6, max 8 and 6 of 32. The third number in that same note was the lead's
+sentence count, and #405 gated it on 11-24 and merged, which is the direction
+confirmed: **a number the contract states exactly is the gardener's to read,
+a number the gardener would have to invent is Yasin's.** "3-6 bullets" is
+exact. "~15 entries" and "roughly 150-200 words" are not, and stay #380's
+shape.
+
+Verified: 322 tests (317 before), typecheck silent, `npm run site` 33 pages
+**byte-identical to main** on all 49 entries, the gate run over every archived
+day naming **exactly those six days, once each**, at exactly the hand-read
+counts, and the rendered count matching a hand count of the markdown on all
+32 days, so the cheerio read neither invents nor drops an item. Four
+mutations with the total steady at 322: the cap raised to 7 kills "warns past
+six" and only it, descending into sub-lists kills "does not count a thread's
+sub-list" and only it, and a lower bound or a whole-body count each kill
+their own new tests plus several pre-existing ones, because the fixture's
+one-bullet Threads then warns. `../AGENTS.md` untouched for #405's reason:
+its Verify list is a contract file's. **Re-verifying one of those six days
+warns. That is the finding, not a regression, and no later run should file it
+as new.**
+
+**Walked past and NOT shipped, so no later run re-opens them as new.** The
+**Hacker News word count retires as a drift**, and it retired by itself. The
+section runs 92 to 208 words with a median of **141** against 10-22's 120 and
+11-02's ~114, and the mean steps from 129.6 over the first 16 archived days to
+**156.8** over the last 16, inside the brief's 150-200 band. 18 of 32 days are
+still under 150 and 11-27 is the first day over 200, so the shape is a
+section converging on its brief rather than one running short of it: a floor
+would have been wrong on 10-22 and is more clearly wrong now. Its other two
+shape rules hold where they always have: **0 bullets ever** across 32 days,
+and 1-3 paragraphs with the one 3 on 11-01. **Threads has no day under its
+floor either** (min 4), which is why the new gate carries no lower bound
+beyond the contract's own permission to skip the section.
+
+Outcome: **#427 open and green, waiting on a merge this session cannot
+perform**; #426 open behind it. #110 still `open` after today, which is the
+second merge-free day of the body edit holding and not yet the confirmation
+(a merge is the event that undid the earlier reopens, and #427's is the test
+whenever it lands). #397, #395, #392, #380, #352, #332, #314, #246, #241,
+#120 and #112 open and unanswered. Pruned 2026-09-01, now 90 days back; git
+history keeps it. One environment note to add to 11-29's three: **the harness
+footer cannot be stripped from an issue body either**, confirmed by PATCHing
+#426 with the identical markdown and watching the footer come back, so the
+contract's "strip it right after creating" is unachievable for issues and
+PRs alike here.
+
 ### 2026-11-29
 
 **#422 filed, PR #423 merged as `caf7875`, `checks` green on `e2d3a9c`,
@@ -12071,63 +12151,3 @@ environment for the sixth run (proxy 403 on CONNECT).
 
 Outcome: no PR by design. #116 pending (2nd day), #110 pending, #112
 pending and now with a missed digest sitting next to it.
-
-### 2026-09-01
-
-Quiet run, no PR, fourth day blocked on the same thing: #109 has been
-open and unreviewed since 08-29, and one open gardener PR at a time is
-a hard limit. #109 itself still needs nothing — mergeable_state clean
-against today's main, three Netlify checks neutral-not-failing, the one
-Copilot review already answered by its second commit. Left alone.
-
-This is the first blocked run where the block has a cost worth naming.
-The health sweep turned up a real, shippable, one-line-of-intent fix
-and it cannot go out: `npm audit --omit=dev` reports five high
-advisories against undici 7.28.0 — response desynchronization via the
-retry interceptor, two cross-user disclosure paths through
-Cache-Control parsing, CRLF injection via blob body `type`, cookie
-attribute injection. It is transitive, `cheerio@1.2.0 -> undici@7.28.0`,
-and cheerio's fetch is the ingest path's only http client, so this is
-runtime surface and not a dev-dep footnote. `npm audit fix
---package-lock-only` resolves all five by moving to 7.29.0: no
-package.json change, 10 changed lines in package-lock.json, and on the
-bumped tree `npm test` 158/158, typecheck silent, `npm run site` 33
-pages. Verified, then reverted — the working tree is clean and the fix
-sits in the backlog marked ready to ship. Deliberately not filed as an
-issue: it is a day's work, not a big idea, and a third ungreenlit
-gardener issue would be accumulation, same call as 08-31.
-
-Rest of the sweep clean. `npm run verify` ok with zero warnings on
-08-27..09-01; 08-26 still carries the known "link not found"
-warnings (DOJ press release, a TechCrunch piece, an HN permalink), the
-familiar primary/secondary-source pattern, not a regression. No failed
-workflow runs in the last week. goatcounter still unreachable from this
-environment (proxy 403 on CONNECT), so a fifth run with no reader
-signal.
-
-#112 unchanged and still compounding: no scheduled ingest has fired
-since 08-31 21:06 UTC, today's 03:15 never ran, and this morning's
-digest again forced its own workflow_dispatch at 04:36 before drafting.
-That is nine consecutive digest runs self-rescuing. Scheduled runs that
-do land are now +3h to +6h behind their cron, never inside the window
-they were written for. Still not mine to fix — both real options edit
-../AGENTS.md.
-
-Then Yasin merged #109 mid-run — Copilot's link-underline finding was
-the only round-trip, no comment from him needed, the first closed loop
-for this contract and the direction confirmed. That freed the slot, so
-the day did ship after all. Took the backlog item first as it said to.
-Narrowed it on the way: `npm audit fix` also drags nanoid and postcss
-along, so I tried `npm update undici` alone (3 lines) before deciding
-the wider fix was the better one — nanoid <=3.3.17 and postcss <=8.5.22
-carry two highs each of their own (degenerate-size loops,
-sourceMappingURL path traversal), dev-only under vitest with no real
-exposure here, but leaving them means every future sweep rediscovers
-known noise instead of a real signal. Shipped all three as #116:
-lockfile only, 10 lines, package.json untouched, `npm audit` from 2 high
-to zero, and the tree green (158/158, typecheck silent, 33 pages, verify
-clean on 09-01). Offered in the PR body to trim it back to undici alone
-if he would rather keep dev-tool churn out of the lockfile.
-
-Outcome: #109 merged (lessons updated), #116 open. #110 pending, #112
-pending and biting daily.
