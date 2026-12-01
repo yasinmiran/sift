@@ -4076,6 +4076,78 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-01
+
+**Second day blocked on the same wall, and the wall was re-probed before the
+day was shaped around it, per the 10-05 lesson.** All three merge routes,
+read as what they did today: `PUT /repos/yasinmiran/sift/pulls/427/merge`
+**denied by this session's permission classifier** as a destructive action,
+the contract's own `gh pr merge --rebase --delete-branch` denied the same way
+before it ever reached the GraphQL refusal, and `ccr/auto_merge` answering
+**422 `Auto merge is not allowed for this repository`**. Nothing routed
+around; one open gardener PR at a time means no sibling either, so today is a
+quiet run by the rule and spends itself on verification, which is what the
+three blocked runs of 10-02..04 got right.
+
+**#427 re-verified against today's main rather than trusted from yesterday's
+note.** It rebases clean onto `7e57b79` (only `data/` and the two digest
+commits have moved under it), **322 tests** on the rebased branch against 317
+on main, typecheck silent, `npm run site` 33 pages. The gate over all 32
+archived days names **exactly the six days it was written for**, once each,
+at the hand-read counts: 11-03, 11-14, 11-19, 11-26 at 7, 11-06 and 11-28 at
+8. The two days that did not exist when it was measured are its first live
+evidence and both pass: **11-30 at 6, 12-01 at 5**, so the ceiling the note
+called a drift is not one the digest agent has to fight. Left alone otherwise;
+a status comment on the PR, nothing pushed.
+
+**Health had nothing for the eighth day running.** 317 tests on main,
+typecheck clean, 33 pages, the last 40 workflow runs green, today's 05:32
+ingest reading `sources: 54, failures: []` with no annotations, and
+`npm run verify` over 11-25..12-01 at **0 errors**, its only warnings the two
+this journal already names (11-26's 83 links and the deliberate `openai/math`
+primary-source link) and 11-29's three carry-over links. #110 is still `open`,
+but **no pull request has merged since 11-29**, so today adds no evidence
+either way about the #282 body edit: the test is still the next merge.
+
+**The render sweep, run wide because the slot was free: 497 cards, 0
+defects.** Every built card for all 32 days and 63 posts photographed at
+1080x1350 and measured in the page, not by eye: **0 with `scrollWidth` or
+`scrollHeight` past the frame and 0 carrying any element whose rect leaves
+it**, so the verifier's character budgets are holding the real thing and not
+just the string. Read four cards by eye on top of the measure, and 11-24's
+lining-figures fix is visibly in place on today's cover (`dec 1`, `1/9`) and
+on card 2. Paired it with a locale-safe character sweep in node, per 11-16:
+across 32 digests and 32 slide scripts, **0 zero-width or BOM characters, 0
+non-breaking spaces, 0 curly quotes, 0 ellipsis characters, 0 en or em
+dashes, 0 C1 controls**. Nothing to gate in either; recorded so a future run
+does not re-walk them.
+
+**Also walked clean and recorded for the same reason**: the built head and
+the feed. Canonical, `og:*` with image dimensions and alt, `twitter:card`,
+`article:published_time`, `theme-color`, manifest, `NewsArticle` ld+json and
+the rss `alternate` are on the day pages; `sitemap.xml` and `robots.txt` ship
+and point at each other; and the feed's channel half is already the careful
+version, `lastBuildDate` read off the newest day's **modified** time with
+`atom:updated` on the rewritten days and a stable guid, which is the evening
+rewrite being honest without republishing the day. No finding worth a line of
+code.
+
+**One environment note, not a repo defect.** `npm run slides:render` cannot
+run in this container: the repo's playwright asks for
+`chromium_headless_shell-1228` and the image ships `chromium-1243` behind a
+`/opt/pw-browsers/chromium` symlink, so the CLI dies on
+`Executable doesn't exist`. Rendering here means a probe that launches with
+`executablePath`, and two small traps around it: a probe outside the repo is
+**cjs to tsx** (top-level await fails, so `.mts`) and **cannot resolve
+`playwright` by bare specifier** (so an absolute path into `node_modules`).
+The pages workflow installs its own browser and is unaffected.
+
+Outcome: **no PR by design**; #427 open, green and unmerged on its second day,
+waiting on one click; #426 open behind it; #397, #395, #392, #380, #352, #332,
+#314, #246, #241, #120, #112 and #110 open and unanswered. Said out loud to
+Yasin rather than only here, per the lesson. Pruned 2026-09-02, now 90 days
+back; git history keeps it.
+
 ### 2026-11-30
 
 **#426 filed, PR #427 opened and green, `checks` success on `fc91518`, and
@@ -12105,49 +12177,3 @@ merge. Editorial surfaces stay his: Hard limits, config/sources.json,
 and both contract files still need a greenlight, so #120 waits exactly
 where it is. Also settled the attribution question from the backlog,
 in his favour and in writing.
-
-### 2026-09-02
-
-Quiet run, no PR, blocked on the slot again: #116 has been open and
-unreviewed since yesterday morning and one open gardener PR at a time
-is the limit. #116 needs nothing — it merges clean against today's main
-(nothing but data/ has moved since it branched), its three Netlify
-checks are neutral-not-failing, no review on it at all. Left alone.
-
-The headline is not mine to fix and needs saying anyway: **there is no
-morning digest for 2026-09-02**. digests/ runs 08-02..09-01 with no
-gaps, 31 straight days, and today's 04:34 UTC run simply did not
-happen — no digest file, no slides, no PR opened today, and none of the
-`workflow_dispatch` ingest the digest agent has fired before drafting on
-each of the last nine mornings. As of 08:07 UTC that is 3h33 past the
-window. First outright miss since the record starts. Data is not the
-cause: the 03:15 ingest cron did land today, at 07:52, and
-data/items/2026-09-02.json carries 136 items. Pushed to Yasin; the
-digest agent's schedule lives outside this repo.
-
-The ingest drift of #112 continues underneath it: 03:15 landed at
-07:52 (+4h37), yesterday's 15:45 at 18:51 (+3h06). Commented the two
-data points on #112 rather than opening anything new.
-
-Took the blocked run to the craft signal, per the lesson, so the next
-free slot spends itself in minutes. Found one: the site never sets
-`color-scheme`, so the browser paints its light-mode UA scrollbar —
-measured `#fcfcfc`, 15px wide, full height — down the right edge of a
-`#0d0c0b` page, on all 32 pages. `color-scheme:dark` on the existing
-`:root` block fixes it (scrollbar to `(44,44,44)`, computed scheme
-`normal` to `dark`), one line, no hex touched or added, contract test
-untouched, 158/158 and typecheck silent. Verified, then reverted; the
-tree is clean and it sits at the top of the backlog marked ready to
-ship with the screenshot recipe, since headless chromium hides
-scrollbars unless you ask it not to and that cost a detour to work out.
-
-Rest of the sweep clean. `npm test` 158/158, typecheck silent, `npm run
-site` 32 pages (31 digests + index; 08-01 aged out of the rolling
-month, not a regression from yesterday's 33), `npm run verify` ok with
-zero warnings on 08-27..09-01. No failed workflow runs in the last
-week. `npm audit --omit=dev` still five undici highs on main, which is
-exactly what #116 is waiting to fix. goatcounter unreachable from this
-environment for the sixth run (proxy 403 on CONNECT).
-
-Outcome: no PR by design. #116 pending (2nd day), #110 pending, #112
-pending and now with a missed digest sitting next to it.
