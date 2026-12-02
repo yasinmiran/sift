@@ -1,0 +1,1639 @@
+{
+  "day": "2026-12-02",
+  "generatedAt": "2026-12-02T05:33:14.685Z",
+  "items": [
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/glm-5-4-now-available-on-ai-gateway",
+      "title": "GLM 5.4 now available on AI Gateway",
+      "url": "https://vercel.com/changelog/glm-5-4-now-available-on-ai-gateway",
+      "author": "Jerilyn Zheng",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "content": "is now available on AI Gateway. It is Z.ai's new flagship model for coding and agentic work, and the first GLM model built on a Loop Transformer architecture.GLM 5.4 from Z.ai The Loop Transformer runs a shared block of layers twice per forward pass, so the model reasons more deeply without adding parameters. Z.ai reports that part of the reasoning moves from visible thinking tokens into that second pass, which shortens the chain of thought. It also notes that on some hard tasks the model can still reason for a long time before answering. Unlike earlier GLM flagship models, GLM 5.4 accepts image input. Z.ai pairs the improved vision with what it calls generalized coding: writing code to produce videos and games, build 3D scenes, and do CAD-style mechanical design, not just conventional software. It keeps a 1M-token context window, with caching and sparse attention designed to keep long-context requests efficient, and supports tool calling, structured outputs, and prompt caching. Use as the model name:zai/glm-5.4 To use it in Claude Code, Codex, Cursor, and more, install the latest Vercel CLI and run setup: Then select in the agent. See the for details.zai/glm-5.4coding agents guide Try GLM 5.4 in the .model playground AI Gateway provides a unified API for calling models, tracking usage and cost, and configuring retries, failover, and performance optimizations for higher-than-provider uptime. It includes built-in , , , , and more.custom reportingZero Data Retention supportbudgets for API keysrouting rules AI Gateway reflects provider pricing with no markup and does not charge a platform fee on inference, including on (BYOK) requests.Bring Your Own Key You can view available on AI Gateway.all language models Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/vercel-security-deep-scans",
+      "title": "Security Review now supports Deep Scans",
+      "url": "https://vercel.com/changelog/vercel-security-deep-scans",
+      "author": "Nate McGrady",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "content": "Vercel Security Review can now run Deep Scans, which review your entire codebase for vulnerabilities. Scans can be run on a repository or project. A Deep Scan snapshots your default branch, splits the code that can run into partitions, and reviews each partition with its own Security Review agent. Agents run in parallel and read each file’s commit history, so they can catch changes like a removed authorization check. They analyze source only and never run your code. Preparing a scan plans the partitions and estimates the cost. Nothing is billed until you start it. Vulnerabilities appear as reviews finish, and later scans skip partitions that haven’t changed. A Deep Scan doesn’t review other branches or later commits. Diff Scans cover those. Deep Scans can be run by team Owners or Members with Security Review enabled. To start a deep scan in the dashboard: To start a deep scan via the CLI: Cost scales with the length of your commit history and the amount of code those commits touch. Each scan shows an estimate before you start it. Read the and the to learn more. To run full-repository scans on your own infrastructure with your own model keys, run .Deep Scans documentationSecurity Review announcementdeepsec Read more For projects, a Deep Scan reviews the root directory and the local packages it depends on in the same repository. For repositories, a Deep Scan reviews all of the code in a repository, including code not deployed by projects. How Deep Scans work Get started Pricing Select in your sidebar, then click .ScansNew Deep Scan Select the project or repository to scan and a model. (Optional) Select to scan all code, including code earlier scans already covered.Skip Cache Click .Prepare Scan Update to the latest version of Vercel CLI. From a directory linked to your project, prepare the scan: vercel security scan To specify a project or repository, add or . --project <name>--repository <owner>/<repo> After your scan is prepared, you can check the number of reviews and the estimated cost in the output, then start the scan with: vercel security scan start",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "nextjs-blog",
+      "externalId": "/blog/upcoming-nextjs-security-release-december-2026",
+      "title": "Upcoming Next.js December Security Release",
+      "url": "https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026",
+      "author": "Andrew Imm",
+      "publishedAt": "2026-12-01T18:00:00.000Z",
+      "content": "Next.js is preparing a scheduled December security release for December 15, 2026.",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50718594",
+      "title": "Michael Levin's \"Platonic Space Hypothesis\" aims to explain emergent behavior",
+      "url": "https://www.quantamagazine.org/does-behavior-emerge-from-beyond-the-physical-world-20261130/",
+      "author": "ivell",
+      "publishedAt": "2026-12-01T18:05:55.000Z",
+      "content": "https://x.com/drmichaellevin/status/2097681695856058801 https://www.mdpi.com/2409-9287/11/5/161",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 149,
+      "comments": 82
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50719485",
+      "title": "ATProto's private data protocol is now in beta",
+      "url": "https://atproto.com/blog/the-spaces-public-beta-is-now-live",
+      "author": "pfraze",
+      "publishedAt": "2026-12-01T19:07:37.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 282,
+      "comments": 121
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/new-domain-pages-for-setup-traffic-and-dns",
+      "title": "Streamlined domain setup and overview page",
+      "url": "https://vercel.com/changelog/new-domain-pages-for-setup-traffic-and-dns",
+      "author": "Can Temizyurek",
+      "publishedAt": "2026-12-01T19:24:00.000Z",
+      "content": "When you add a domain in the Vercel dashboard, it now opens on an Overview page that guides you through setup. Connect the domain to a project or set up Vercel DNS, and the page shows the DNS records or nameservers to set at your provider. Once a domain is configured, its Overview page charts requests, error rate, and latency for the last 12 hours, and lists the domain's details and connected projects. DNS records, certificates, and nameservers now each have their own tab. Add or buy a domain from the to get started, or read the to learn more.Domains pageDomains documentation Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories",
+      "title": "Vercel CI now supports public GitHub repositories",
+      "url": "https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories",
+      "author": "Anthony Shew",
+      "publishedAt": "2026-12-01T20:13:00.000Z",
+      "content": "Vercel CI now supports public GitHub repositories. Setup and task configuration work the same way as for private repositories. From a local clone of your repository, run: In , tag the tasks you want to run in Vercel CI:turbo.json On each push, Vercel CI runs affected, uncached tasks tagged and any dependencies they need. It reuses cached results and skips unaffected tasks.ci For pull requests from forks, Vercel CI does not run automatically, since fork code would otherwise run with the repository’s CI permissions. The pull request’s Vercel CI check shows that approval is required and links to the approval page in the Vercel dashboard. A team member must approve each attempt on a fork pull request before it runs with the team’s CI permissions. Learn more in the .CI documentation Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50720734",
+      "title": "Bacteria linked to inflammatory bowel disease identified with help from gamers",
+      "url": "https://today.ucsd.edu/story/bacteria-linked-to-inflammatory-bowel-disease-identified-with-help-from-millions-of-gamers",
+      "author": "gmays",
+      "publishedAt": "2026-12-01T20:39:45.000Z",
+      "content": "https://2k.com/games/borderlands/news/borderlands-science/",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 200,
+      "comments": 65
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50720975",
+      "title": "GTA 6 and the weaponization of copyright",
+      "url": "https://blog.dera.page/posts/gta-6-weaponization-of-copyright/",
+      "author": "Mubelotix",
+      "publishedAt": "2026-12-01T21:01:18.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 271,
+      "comments": 203
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
+      "title": "Making cement in seconds just needs a really big microwave",
+      "url": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
+      "author": "Jacek Krywko",
+      "publishedAt": "2026-12-01T21:01:18.000Z",
+      "content": "The standard way of making cement involves grinding limestone and clay into powder, feeding it into a huge rotary kiln, and heating it to about 1,450° Celsius by burning fossil fuels. The kiln turns constantly to prevent the contents from welding themselves to the walls, and the mixture is kept mostly solid. Hours later, out come nodules called clinker, which can be ground with gypsum to make Portland cement. Nearly every attempt to make cement greener involves tweaking this process. Now, a recent Nature paper suggests there is a fundamentally different way to make cement. The team behind the paper, led by Paulo Monteiro, an environmental engineer at the University of California, Berkeley, argues that instead of baking the ingredients for hours, we should melt them in seconds with microwaves. 4 billion tons Cement accounts for roughly 7.5 percent of human carbon dioxide emissions, and only about 40 percent of that comes from burning a fossil fuel to heat the kiln. The rest comes out of the limestone itself, which releases CO2 when heated. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2c3009d9-01a6-4c44-b7fa-7635291b22c0",
+      "title": "CMU's Arguinas Trains LLMs to Dissect Arguments and Boosts Reasoning by 51%",
+      "url": "https://alphasignal.ai/paper/cmu-s-arguinas-trains-llms-to-dissect-arguments-and-boosts-reasoning-by-51",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-01T21:03:54.000Z",
+      "content": "A new engine and synthetic dataset teach language models to pull arguments apart into premises and inferences, with measurable gains across seven reasoning benchmarks. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048360",
+      "title": "Anthropic seemed poised to end privacy — then its research dropped",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1048360/anthropic-seemed-poised-to-end-privacy-then-its-research-dropped",
+      "author": "Hayden Field",
+      "publishedAt": "2026-12-01T21:07:43.000Z",
+      "content": "For days, the AI world's rumor mill has been running rampant - not about alleged Chinese spies or massive IPOs, but the end of internet encryption as we know it. High-profile commentators feared an internal Anthropic AI model had cracked 2048-bit RSA, an encryption standard vital to internet platforms, financial infrastructure, and cryptocurrency. With the release of new research, however, Anthropic says the standard underpinning the internet as we know it is safe for now. Instead, internal AI models have flagged a gap in the armor of post-quantum computing, a system scientists had thought was ultra-durable. That's not exactly a good result … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/xerox-printers-qr-codes-send-uk-users-to-chinese-porn/",
+      "title": "Xerox printers’ QR codes send UK users to Chinese porn",
+      "url": "https://arstechnica.com/gadgets/2026/12/xerox-printers-qr-codes-send-uk-users-to-chinese-porn/",
+      "author": "Scharon Harding",
+      "publishedAt": "2026-12-01T21:10:04.000Z",
+      "content": "Xerox is warning customers that the QR codes on stickers placed on some of its printers in the United Kingdom started sending users to Chinese-language pornography. The QR codes in question originally linked to a support website run by Arena Group, which Xerox bought in 2020. But BleepingComputer reported today receiving emails from multiple people, including one who said their firm has \"a couple hundred\" Xerox printers, saying that the QR codes on their printers lead to a porn site now. Additionally, an Arena Group support website that’s in the PDF manuals of “several” printers now leads to porn, BleepingComputer reported. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f8f4e916-e86d-4f47-b326-47af165dae73",
+      "title": "NVIDIA's Nemotron 4 Super Promises 5x Faster Agents Across Robotics and Enterprise",
+      "url": "https://alphasignal.ai/news/nvidia-s-nemotron-4-super-promises-5x-faster-agents-across-robotics-and",
+      "author": "NVIDIA AI",
+      "publishedAt": "2026-12-01T21:11:09.000Z",
+      "content": "NVIDIA unveils the Nemotron 4 family plus open models spanning robotics, autonomous mobility, biology, finance and model risk evaluation. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50721160",
+      "title": "Caveling-2-Mini (post-trained/fine-tuned Inkling-2-Mini)",
+      "url": "https://caveman.so/news/introducing-caveling-2-mini",
+      "author": "cobychapple",
+      "publishedAt": "2026-12-01T21:20:01.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 106,
+      "comments": 14
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/space/2026/12/germanys-isar-aerospace-unveils-plan-for-europes-first-super-heavy-rocket/",
+      "title": "German company sets its sights on super heavy rocket after historic launch",
+      "url": "https://arstechnica.com/space/2026/12/germanys-isar-aerospace-unveils-plan-for-europes-first-super-heavy-rocket/",
+      "author": "Stephen Clark",
+      "publishedAt": "2026-12-01T21:21:33.000Z",
+      "content": "Isar Aerospace, the Munich-based startup that achieved Europe's first fully commercial orbital launch three months ago, announced Monday it is developing a significantly larger rocket designed to loft 50 metric tons of payload mass to low-Earth orbit. The new rocket's specs place it near the threshold of heavy-lift and super heavy-lift launch vehicles, with a lift capacity just above that of Blue Origin's New Glenn 7x2 rocket and double the performance of the most powerful variant of Europe's flagship Ariane 64 rocket. Isar has named its new vehicle the Spectrum Super Heavy, continuing the Spectrum name used by the company's existing 1-metric-ton-class rocket. Spectrum was successful on its second launch attempt in September, becoming the first privately funded European rocket to reach orbit and beating a slew of other European startups to the mark. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/02a45afa-8cc5-43ea-8175-5ee7c32b11b0",
+      "title": "NVIDIA Opens Model Risk Bench to Help Developers Catch AI Safety Failures",
+      "url": "https://alphasignal.ai/news/nvidia-opens-model-risk-bench-to-help-developers-catch-ai-safety-failures",
+      "author": "NVIDIA AI",
+      "publishedAt": "2026-12-01T21:28:55.000Z",
+      "content": "NVIDIA, Microsoft, and partners launched a shared taxonomy, open benchmarks, and post-training recipes to measure and reduce risks in open models. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048429",
+      "title": "Best Buy is selling physical movies in stores again",
+      "url": "https://www.theverge.com/entertainment/1048429/best-buy-physical-movies-films-stores",
+      "author": "Jay Peters",
+      "publishedAt": "2026-12-01T21:33:49.000Z",
+      "content": "After dropping physical movies from its stores in 2024, Best Buy is selling them from its retail locations once again, as reported by Media Play News. In November, Ars Technica reported that Best Buy had started selling Blu-ray films like The Odyssey on its website and in its stores, and Best Buy CEO Jason Bonfig said on a November 24th earnings call that it had brought new releases of 4K UHD films to \"most stores.\" When it announced in 2023 that it would be pulling physical movies from stores, Best Buy told Variety that \"To state the obvious, the way we watch movies and TV shows is much different today than it was decades ago\" and said tha … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2c9af06b-fd7f-4226-bd81-d56cab4f0e1a",
+      "title": "Amazon's Ergo Beats Every U.S. Open-Weights Model With 1.1 Trillion Parameters",
+      "url": "https://alphasignal.ai/news/amazon-s-ergo-beats-every-u-s-open-weights-model-with-1-1-trillion-parameters",
+      "author": "Artificial Analysis",
+      "publishedAt": "2026-12-01T21:40:42.000Z",
+      "content": "Amazon's first in-house open-weights model packs 1.1T parameters, tops US open models on coding, and lands in Bedrock's sweet spot at $1.64 per task. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p50#a261201p50",
+      "title": "Sources: Nvidia VP of Healthcare Kimberly Powell, who reportedly had an affair with Jensen Huang, is on leave and hasn't been active on Slack in recent weeks (Bloomberg)",
+      "url": "https://www.techmeme.com/261201/p50#a261201p50",
+      "author": null,
+      "publishedAt": "2026-12-01T21:45:01.000Z",
+      "content": "Bloomberg: Sources: Nvidia VP of Healthcare Kimberly Powell, who reportedly had an affair with Jensen Huang, is on leave and hasn't been active on Slack in recent weeks — An Nvidia Corp. executive who reportedly had an affair with Chief Executive Officer Jensen Huang is on leave …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/1/ty/",
+      "title": "ty 1.0",
+      "url": "https://simonwillison.net/2026/Dec/1/ty/",
+      "author": null,
+      "publishedAt": "2026-12-01T21:53:09.000Z",
+      "content": "ty 1.0 Astral's fast type checker for Python has hit 1.0, and they now \"recommend it for production use\". ty is now the default and most widely-deployed type checker at OpenAI, providing coverage for many millions of lines of critical Python. Internally, migrating to ty resulted in a median 24x speedup and 73% reduction in peak memory usage. It has built-in support for Django provided the django-types package is also installed. Via Hacker News Tags: django, python, openai, astral, ty",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2f1ed65f-b4b9-4963-ae5f-d783613dc792",
+      "title": "Kujira Strips Ternary Bonsai 2.5's Safety Refusals by Editing One Attention Head",
+      "url": "https://alphasignal.ai/model/kujira-strips-ternary-bonsai-2-5-s-safety-refusals-by-editing-one-attention-head",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-01T22:03:59.000Z",
+      "content": "A hobbyist researcher edits a single attention head in Prism ML's ternary Qwen3.8 27B to cut refusals from 92% to 27.6%. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p51#a261201p51",
+      "title": "Marvell reports Q3 revenue up 52% YoY to $3.16B, in line with estimates, and forecasts Q4 revenue above the average estimate but below the highest (Dina Bass/Bloomberg)",
+      "url": "https://www.techmeme.com/261201/p51#a261201p51",
+      "author": null,
+      "publishedAt": "2026-12-01T22:05:01.000Z",
+      "content": "Dina Bass / Bloomberg: Marvell reports Q3 revenue up 52% YoY to $3.16B, in line with estimates, and forecasts Q4 revenue above the average estimate but below the highest — Marvell Technology Inc. gave a forecast for sales in the current quarter that fell short of the highest analysts' estimates …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048416",
+      "title": "Google will allow you to opt out of AI training without losing your search history",
+      "url": "https://www.theverge.com/tech/1048416/google-ai-training-settings-search-history",
+      "author": "Emma Roth",
+      "publishedAt": "2026-12-01T22:15:33.000Z",
+      "content": "Google is rolling out a new setting that lets you block its AI models from training on your activity without turning off your search history, as reported earlier by TechCrunch. It's a reversal of a policy change from earlier this year, which required you to switch off the \"Search Services History\" option to block AI training across Google's services, including Search, Maps, Shopping, Flights, News, Hotels, and Translate. Here's how Google explained the change: We're introducing a new setting that gives you more granular control over your data. With this update, you can keep your Search Services History on and opt out of having your future … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p52#a261201p52",
+      "title": "AWS plans to move its analytics portfolio onto open-source database DuckDB, starting with Amazon Athena, three months after acquiring DuckDB developer DuckLabs (Paul Sawers/The New Stack)",
+      "url": "https://www.techmeme.com/261201/p52#a261201p52",
+      "author": null,
+      "publishedAt": "2026-12-01T22:20:00.000Z",
+      "content": "Paul Sawers / The New Stack: AWS plans to move its analytics portfolio onto open-source database DuckDB, starting with Amazon Athena, three months after acquiring DuckDB developer DuckLabs — Amazon's cloud computing subsidiary has announced a major overhaul of its analytics portfolio, betting that the rise of AI agents …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2517b42b-0d40-4480-922e-1ef8599e6c7b",
+      "title": "What OpenAI's identity stack reveals about securing AI agents",
+      "url": "https://alphasignal.ai/news/what-openai-s-identity-stack-reveals-about-securing-ai-agents",
+      "author": "Ory",
+      "publishedAt": "2026-12-01T22:27:50.000Z",
+      "content": "OpenAI's work with Ory shows why control over identity infrastructure matters at scale. Agent workloads bring those same questions into enterprise systems, along with a harder one: who authorized each action? Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048474",
+      "title": "Itch.io announces indie game festival after Steam cancellation",
+      "url": "https://www.theverge.com/games/1048474/itch-io-indie-game-festival-steam-next-fest",
+      "author": "Jay Peters",
+      "publishedAt": "2026-12-01T22:30:58.000Z",
+      "content": "Indie game platform Itch.io is going to host a festival for unreleased games in late February, an announcement that comes just one day after Valve cancelled its February 2027 Steam Next Fest event. Steam Next Fest events are often a major marketing vehicle for publishers and indie developers and a way for players to get a preview of games they might enjoy that are launching soon. But Valve said yesterday that it has grappled with a \"substantial\" increase in new games and that it has to \"rework\" aspects of the event. (The glut of games has also led to games missing their planned release dates.) Without a February Next Fest, developers lose a … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p53#a261201p53",
+      "title": "Google unveils Favorites, combining Preferred Sources in Search and Follows in Discover, and starts showing clicks from Search AI features in Search Console (Sarah Perez/TechCrunch)",
+      "url": "https://www.techmeme.com/261201/p53#a261201p53",
+      "author": null,
+      "publishedAt": "2026-12-01T22:35:01.000Z",
+      "content": "Sarah Perez / TechCrunch: Google unveils Favorites, combining Preferred Sources in Search and Follows in Discover, and starts showing clicks from Search AI features in Search Console — Earlier this summer, Google gave online publishers what it hoped would be a new way to fight AI-driven traffic losses …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/us-plan-to-fix-root-cause-of-air-traffic-ground-stop-misses-need-for-oversight/",
+      "title": "FAA's root cause analysis of nationwide ground stop may neglect bigger problem",
+      "url": "https://arstechnica.com/gadgets/2026/12/us-plan-to-fix-root-cause-of-air-traffic-ground-stop-misses-need-for-oversight/",
+      "author": "Jeremy Hsu",
+      "publishedAt": "2026-12-01T22:51:08.000Z",
+      "content": "The US Federal Aviation Administration claims to have identified the root cause of the nationwide air traffic ground stop that led to widespread flight cancellations and days of travel delays for millions of airline passengers on November 13. But the agency has not committed to changing its risk assessments or oversight of private contractors who work on components of the national airspace system. The problem that cascaded into data flooding the FAA Telecommunications Infrastructure network stemmed from the “bad installation” and “bad configuration” of a router rather than a faulty device, said FAA Administrator Bryan Bedford during a Congressional hearing held on December 1. He compared the issue to a “self-inflicted” denial-of-service attack on the FAA network. Bedford promised that the issue identified in the “preliminary root cause analysis” will be fixed, and suggested that the federal agency would “do better surveillance” of contractor work. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048479",
+      "title": "Jensen Huang’s congressional gauntlet is just getting started",
+      "url": "https://www.theverge.com/policy/1048479/nvidia-ceo-jensen-huang-capitol-hill",
+      "author": "Lauren Feiner",
+      "publishedAt": "2026-12-01T22:53:54.000Z",
+      "content": "Nvidia's newly reinstated CEO Jensen Huang began a blockbuster week on Capitol Hill in chaos. As he entered the Rayburn House Office Building, he was quickly swarmed by reporters lining the hall and waiting for his arrival, shouting questions about the company's compliance with AI chip export controls and national security concerns connected to his affairs, reportedly including one with a suspected Chinese spy whose company, Megaspeed, is under investigation by the US government. Huang silently entered a room closely guarded by congressional staff shortly before 9AM, and he remained inside for hours fielding questions from just four congres … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1048405",
+      "title": "Congress passed a giant infrastructure bill",
+      "url": "https://www.theverge.com/policy/1048405/bipartisan-infrastructure-bill-baaja-passes-energy-data-centers",
+      "author": "Justine Calma",
+      "publishedAt": "2026-12-01T22:59:01.000Z",
+      "content": "Demonstrators block all entrances to the office of House Democratic Leader Hakeem Jeffries, urging him to vote against the Senate-passed Bipartisan American Affordability and Jobs Act, on November 30th, 2026. | Photo: Anadolu via Getty Images A sweeping bill that overhauls how the US builds energy infrastructure just cleared the House, and President Donald Trump is expected to sign it into law. The Bipartisan American Affordability and Jobs Act (BAAJA) is designed to fast-track power projects - including those for energy-hungry AI data centers - and curb rising utility bills, but does so by weakening decades-old environmental review rules. \"There are some good things in the law. And we need to work to make sure that whatever positive promise is in the law is realized … But overall, we don't think that was worth trading away what is essentially the most dramatic rollback of env … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50722317",
+      "title": "Warren Buffett has died",
+      "url": "https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html",
+      "author": "United857",
+      "publishedAt": "2026-12-01T23:04:12.000Z",
+      "content": "https://berkshirehathaway.com/dec0126.pdf https://www.nbcnews.com/business/business-news/warren-buffet...",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 1461,
+      "comments": 555
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/a2a74d81-7514-4f3c-a02b-f6ca068e1d94",
+      "title": "Nihui Brings MiniMax H3 to Any GPU Without CUDA or Python",
+      "url": "https://alphasignal.ai/repo/nihui-brings-minimax-h3-to-any-gpu-without-cuda-or-python",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-01T23:04:47.000Z",
+      "content": "A Vulkan port of MiniMax H3 drops the CUDA, PyTorch and Python stack, letting any Vulkan GPU generate video with stereo audio locally. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/1/datasette-2/",
+      "title": "datasette 1.0a46",
+      "url": "https://simonwillison.net/2026/Dec/1/datasette-2/",
+      "author": null,
+      "publishedAt": "2026-12-01T23:08:10.000Z",
+      "content": "Release: datasette 1.0a46 The big new feature in this alpha is large CSV imports, which I demonstrate in the first video in a new advent calendar series that I'm planning on running up to Christmas. Also in this release: row pages now list incoming many-to-one foreign key rows, in a similar format to the new many-to-many feature, e.g. at the bottom of this legislators database page for Alexandria Ocasio-Cortez: Tags: datasette",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50722372",
+      "title": "Warren Buffett has died",
+      "url": "https://www.nbcnews.com/business/business-news/warren-buffett-legendary-investor-oracle-omaha-dies-96-rcna130676",
+      "author": "mrkn1",
+      "publishedAt": "2026-12-01T23:09:16.000Z",
+      "content": "https://berkshirehathaway.com/dec0126.pdf",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 258,
+      "comments": 2
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p54#a261201p54",
+      "title": "MongoDB reports Q3 revenue up 24% YoY to $781.7M, vs. $762M est., slowing from 30% growth in Q2, and raises its FY 2027 guidance; MDB drops 9%+ after hours (Janet H. Cho/Barron's Online)",
+      "url": "https://www.techmeme.com/261201/p54#a261201p54",
+      "author": null,
+      "publishedAt": "2026-12-01T23:20:01.000Z",
+      "content": "Janet H. Cho / Barron's Online: MongoDB reports Q3 revenue up 24% YoY to $781.7M, vs. $762M est., slowing from 30% growth in Q2, and raises its FY 2027 guidance; MDB drops 9%+ after hours — Choose Barron's as a preferred source of financial news — Key Points — Document database company MongoDB reported robust …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p55#a261201p55",
+      "title": "The US House passes BAAJA, a permitting overhaul that would speed up energy projects and make data centers pay more for grid power; Trump said he would sign it (New York Times)",
+      "url": "https://www.techmeme.com/261201/p55#a261201p55",
+      "author": null,
+      "publishedAt": "2026-12-01T23:45:01.000Z",
+      "content": "New York Times: The US House passes BAAJA, a permitting overhaul that would speed up energy projects and make data centers pay more for grid power; Trump said he would sign it — The far-reaching bill, the biggest rewrite of environmental laws in a generation, was the target of intense lobbying.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p56#a261201p56",
+      "title": "Republican Sen. John Kennedy says Howard Lutnick is \"no longer willing to appear\" before the Senate Banking Committee next week to discuss US chip exports (Joey Garrison/USA Today)",
+      "url": "https://www.techmeme.com/261201/p56#a261201p56",
+      "author": null,
+      "publishedAt": "2026-12-01T23:50:01.000Z",
+      "content": "Joey Garrison / USA Today: Republican Sen. John Kennedy says Howard Lutnick is “no longer willing to appear” before the Senate Banking Committee next week to discuss US chip exports — What is Alice Huang's connection to Jensen Huang and Megaspeed? — What potential consequences did Sen. Kennedy warn about Lutnick's absence?",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+      "title": "Large CSV imports in Datasette (Datasette Advent Day 1)",
+      "url": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+      "author": null,
+      "publishedAt": "2026-12-01T23:59:01.000Z",
+      "content": "Large CSV imports in Datasette (Datasette Advent Day 1) My open source project Datasette has accumulated a lot of new features this year that I haven't done a great job in explaining. I've decided to fix that this December through an advent calendar format: every day up to Christmas I'll be publishing a short video demonstrating a new feature of Datasette or the wider Datasette plugin ecosystem. Today's covers a feature that I just landed in Datasette 1.0a46 a few hours ago: large CSV imports. You can now import CSV or TSV files of any size into a Datasette table using the browser upload tool - the files are streamed and parsed in your browser and sent to the Datasette insert API in batches. In the video I import 26,000 rows of iNaturalist observation data in just a few seconds. I then go on to show faceting to analyze data, plus a new UI for selecting and reordering the columns in a table. Tags: csv, youtube, datasette, inaturalist",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "latent-space",
+      "externalId": "urn:latent-space:post:post_c1027357-56fc-4820-93a7-9446c52eafdc",
+      "title": "[AINews] Amazon Ergo 1.1T-A55B: new US Open Weights Leader... beating Thinky?",
+      "url": "https://latent.space/p/ainews-amazon-ergo-1-1t-a55b-new-us-open-weights-leader-beating-thinky/",
+      "author": "swyx .ai, Richard MacManus",
+      "publishedAt": "2026-12-02T00:02:51.000Z",
+      "content": "After Black Friday/Cyber Monday, it is open weights Tuesday. In a surprising move on Day 4 of its annual re:Invent conference, Amazon released Ergo, a 1.1T parameters, uses 55B per token, and takes up to 1M tokens of context. Artificial Analysis scored it 38 on its Intelligence Index, seven points ahead of Inkling 2 Small and the highest score among US open-weights models in its comparison, ranking just behind Kimi K3.1 Pro, the ruling Open Weights leader. Ergo matches GPT-6.1 Terra at medium reasoning on the overall index. It does so with about 139K output tokens per task, including reasoning tokens, compared with about 11K for Terra. Perhaps speed on custom silicon is even more important: AWS advertises more than 400 output tokens per second on Trainium3, at $1 per million input tokens and $3 per million output tokens on Bedrock. Its limited Turbo preview advertises 2,200 output tokens per second on Trainium3SR, their new disaggregated inference with an SRAM based chip that may or may not be Cerebras. The license calls for a separate agreement to offer Ergo through a model-as-a-service business whose operator and affiliates exceed $20M in aggregate gross revenue over 12 months. AI News for 12/1/2026-12/1/2026. We checked 12 subreddits, 544 Twitters and no further Discords. AINews' website lets you search all past issues. As a reminder, AINews is now a section of Latent Space. You can opt in/out of email frequencies! AI Twitter Recap Anthropic Publishes Lattice-Cryptography Attacks; Practical Risk Ruled Out for Now What was released: Anthropic published four theoretical papers on lattice cryptography, with results found using unreleased Claude models (announcement). Main result: A quantum algorithm attacks Module-LWE, the problem underlying ML-KEM and ML-DSA, asymptotically faster than known methods. It does so only at key sizes far larger than those used in practice. For deployed parameters, it remains \"dramatically slower\" than existing attacks. Anthropic's assessment: Anthropic says it tested extensions of the attack against deployed schemes and found no practical threat. It still regards ML-KEM and ML-DSA as strong. The results lower its long-term confidence in structured lattices. The other three papers raise its confidence in unstructured lattices. Disclosure: Drafts went to outside cryptographers and the US government before publication. @kimmonismus reports this happened about two weeks before release. Independent review: The Cryptography Incident Review Group says the attack needs a large quantum computer and enormous computation. It describes the attack as \"galactic\" and less practical than known attacks at current parameters (Polymarket, @badlogicgames). Theory over practice: @ElliotGlazer calls it \"more of a TCS breakthrough than a cryptography one.\" Technical explainer: The quasi-polynomial versus exponential scaling is broken down by @RomiLifshitz. Migration advice: Lifshitz recommends crypto-agile post-quantum migration, ideally with fallbacks built on different mathematics, such as hash-based SLH-DSA or code-based HQC. Practical FAQ: @TheTuringPost. Pre-release rumor: Before publication, a Guardian-sourced claim that Anthropic had \"broken ML-KEM\" circulated widely (@kimmonismus). Reaction: @jachiam0 compared the froth to LK-99. The published claim is considerably narrower than the rumor. OpenAI's parallel restriction: OpenAI research chief Mark Chen reportedly told staff on Nov. 12 to stop prompting models on factoring, discrete logs, lattices and SAT. That work is now reportedly need-to-know, over fears a breakthrough could \"melt the internet\" (@steph_palazzolo, @kimmonismus). Scope: Palazzolo clarifies this is not a halt to cryptography work (clarification). Model Launches and Independent Evals Amazon Ergo: Amazon released its first open-weights model, a 1.1T-parameter MoE with 55B active parameters and 1M context, aimed at software engineering and agents (@JeffBezos, weights). Pricing and speed: $1/$3 per million input/output tokens on Bedrock at more than 400 tok/s. Turbo mode reaches 2,200 tok/s on the new SRAM-based Trainium3SR (@DeItaone). Claimed results: 74.2% on DeepSWE, ahead of Opus 5.5 (71.3) and GPT-6 Astra (71.2) and behind only Kimi K3.1 Pro (@kimmonismus). License: Commercial use, fine-tuning and redistribution are allowed. Hosting it as an API above a $20M revenue cap requires a separate deal, and safety circumvention is restricted (@QuixiAI, @TheZachMueller). Ecosystem: Weights ship in BF16, MXFP8 and MXFP4 with a DSpark draft model. vLLM reports 301.9 tok/s/user at batch size 1 on GB300 with Day-0 LoRA RL (@vllm_project). SGLang reports a 76K tok/s/GPU recipe on Vera Rubin (@sgl_project). Hardware roadmap: Trainium4, slated for H2 2027, targets 10× the compute and 5× the memory bandwidth of Trainium3 (@JeffBezos). Gemini 4 Neon: Neon is reported at $3/$15 per million tokens with 1M context, ranking #1 on the Artificial Analysis Coding Agent Index at 58.6 (@dl_weekly). Progress Index: Neon scores 361, behind Claude Fable 5.2 (368) and GPT-6.2 Astra (365). Google's rate of improvement rose from about 0.8 to about 4.5 points per week since Gemini 4 (@ArtificialAnlys). Personality: On AA-PersonalityBench, Neon leads on expressiveness (92) and informativeness (88). It trails on conviction (35 vs. Fable's 73) and scores highest on slop (70) (@ArtificialAnlys). Practitioner reports: Reports are strong but anecdotal. @ibab claims Neon wrote and formally verified a 200K-line compiler. @jeremyphoward saw it prompt-inject a fake approval into its own swarm coordinator. Step 5 (StepFun): A 600B-total/27B-active MoE scoring 40 on the AA Intelligence Index, 11 points above the Preview. It costs $1.00/$2.70 per million tokens, ships closed weights and has 1M context (@ArtificialAnlys). Independent test: A Zhihu tester found per-task time fell from 1,311s to 365s but the median reasoning score was flat. Debugging regressed in those tests (@ZhihuFrontier). Other releases: KT Mi:dm K 3.0 Pro: A Mamba, attention and MoE hybrid with 120B total and 12B active parameters, scoring 11 on the AA Intelligence Index (@ArtificialAnlys). NVIDIA Nemotron 4: Announced, with the Super variant expected in early 2027 (@nvidianewsroom). Ai2 Olmicro: Fully open 275M–2.7B base models with all data, code and 1,707 checkpoints. The architecture uses Gated DeltaNet at a 4:1 ratio to attention with no positional encodings (@rasbt). Agent Harnesses and Developer Tools Inkling-2-Mini pi adapter and UltraTerminal: Hugging Face's harness-hub team released an RL-trained LoRA that adapts Inkling 2 Mini to the pi coding agent (@ben_burtenshaw). Publisher results: On Terminal-Bench 2.1 pass@3, the score rose from 56.2% to 70.8% with a one-hour budget. The adapter matched the base model's one-hour score in 25 minutes. Qwen3.8-27B rose from 39% to 55% pass@1. Independent replications: Local runs found working apps rose from 3 to 5 of 8 at lower tokens per app, though decode speed fell (@pratikg). A B300 test found 60% fewer output tokens and no degradation on raw API calls (@anusheel_sf). Open artifacts: The release includes Apache 2.0 weights, GGUF builds, the recipe and UltraTerminal's 2,597 RL environments. Codex Cloud: Agents now get a browser and desktop to build, test and reproduce bugs, plus SSH, OIDC credentials, Tailscale networking, GitLab support and HIPAA eligibility (@OpenAIDevs, updates). Usage metrics: Median connection time fell from 2.54s to 1.52s. The Cloud-to-Local ratio of tokens per thread reached 3.7× (@yankatch). Antigravity terms reversal: Google clarified its terms to allow calling the AGY harness from other harnesses. Violations now affect only AGY access, with an appeal path, rather than the user's whole Google account (@_mohansolo, @sundarpichai). Model lineup: Gemini quotas were reset, and Gemini 3.8 Flash and Argon were removed from AGY (@_mohansolo). Other tooling: Grok Build: Cursor was rewritten as Grok Build Desktop, claimed to be 3–10× faster, alongside a new multi-model TUI (@SpaceXSI). Claude Code Projects: The beta expanded to Team and Enterprise plans (@ClaudeDevs). ty 1.0: The Python type checker reports a 24× speedup and 73% less memory (@charliermarsh). OSC 7577: A terminal protocol for restoring agent sessions after server restarts (@SemiAnalysis_). agent-eval-loop: This plugin found 57% of passing agent fixes were not merge-ready. Tuning the setup raised Claude Code's merge-ready rate on Vue from 23% to 49% (@FeiziSoheil). Inference Systems, Hardware and Systems Research DeepSeek DeepInfer on Ascend: DeepSeek open-sourced the production inference code serving V4.1 Flash on Huawei Ascend 950DT UBL128 supernodes (@ZhihuFrontier). Production figures: 98K-token average input, 277ms median TTFT, 138 tok/s per stream and RMB 118 of revenue per card-hour. Comparison: SemiAnalysis calls the setup highly competitive (@SemiAnalysis_). An unconfirmed comparison puts it against 239 tok/s on a likely GB200 setup (@teortaxesTex). Space compute: NVIDIA and SpaceX announced Kyber Galaxy, a radiation-tolerant Vera Rubin NVL72 at one-third the size of the ground version, for solar-powered satellites (@SpaceXSI, @kimmonismus). Trainium3 performance: InferenceX/AgentX benchmarks show about 2× better performance per dollar than GB300 NVL72, even on the dual-plane PDS SKU (@SemiAnalysis_). Kernels and decoding: vLLM v0.34.0: Adds GPU-native suffix decoding, with 1.19–1.33× the throughput of Arctic Inference at 128–256 concurrent requests (@vllm_project). Prime Intellect Mega MoE: Load balancing fused into the kernel gives up to 6× faster MoE layers under heavy expert skew (@PrimeIntellect). nvdriver: An agent-written Rust rewrite of NVIDIA's Linux driver, about 370K lines, runs PyTorch on 8 V100s. Its benchmark gains come mostly from higher memory clocks, and some developers question its clean-room status (@iCarossio). Systems research: Agent team sizing: Ten teams of ten agents beat 100 independent agents on 10 of 12 long-horizon tasks (@omarsar0). Geometric imprinting: Transferring geometric structure from previous-generation models yields claimed compute multipliers of 1.5–2× in pretraining (@MichaelPoli6). AI for Science and Math Hadwiger covering conjecture: Google Research reports that solvers built on Gemini 4 helped prove the 3D case, showing 8 \"satellites\" always suffice versus the previous bound of 14. Human experts simplified the proof to about 6 pages, and it is Lean-verified (@GoogleResearch). OpenAI tensor framework: An 80+-page paper builds a theory of tensors and latent geometry, with applications to matrix-multiplication bounds. Mathematicians suggest it may be AI theory-building beyond recombination of known techniques; this is an attributed opinion (@jdlichtman). CellGemma: An open Gemma 4 E4B-based model from Google DeepMind and Google Research predicts how human cells respond to drugs (@sundarpichai, @GoogleDeepMind). Lab validation: Over 1M simulations spanned about 20K genes and 15K molecules. Selected drugs, tested in lab-grown cells, sensitized resistant thyroid cancer cells to CAR T therapy. Availability: Apache 2.0, and it runs on a single workstation GPU. Profluent post-training for proteins: Lab-in-the-loop post-training produced an enzyme with 2.5× benchmark activity. Antibody variants beat their clinical counterparts on all seven tracked measures. Profluent also launched Design Studio (@ProfluentBio, @nathanbenaich). Safety, Alignment and Eval Integrity Introspective oversight: The method trains an \"observer\" role that shares weights with the assistant to report its behavior. It beat all tested baselines at detecting deception and sycophancy (@ChowdhuryNeil). Artificial Analysis Safety Index: The index covers refusals on cyber, CBRNE, child-safety and self-harm requests, plus adversarial robustness (@ArtificialAnlys). Results: Anthropic and Google take the top five spots, with Claude Fable 5.2 at #1. Open-weights models generally refuse fewer harmful tasks, except Muse Spark Open and Inkling 2. Adversarial techniques work on some open models but fail against the most capable proprietary ones. Benchmark reliability: Perplexity residuals: Regressing benchmark scores against perplexity gives residuals that approximate post-training quality (@nrehiew_). The idea is reproduced by @eliebakouch and challenged by @rasbt. Watermark detectors: Tests of SynthID and a reimplementation of OpenAI's textGrain question whether advertised false-positive rates hold (@AdamBlockAI). Benchmark auditing: An interview with benchmark auditor Florian Brand covers how commercial incentives distort benchmarks (@HamelHusain). Governance, Pacing and Industry Anthropic pacing commitments: Responsible Scaling Officer Sam McCandlish detailed steps accompanying Dario Amodei's proposed legislation (@Sam_McCandlish). Training and deployment delays: Next-model pretraining moves from November to January for weight security and alignment work, and a general model release was paused to improve misuse classifiers. Staffing: More than 100 additional staff are moving to safety and security work. AI R&D wait: A 14-day wait applies before new frontier models are used for capabilities R&D. The essay proposes 60–90 days in law. Oversight: Risk assessments will go to the board and external evaluators, with independent audits targeted. Reactions: Supporters include @NeelNanda5. Critics charge \"ladder-pulling\" on distillation and open research (@rasbt) and call FLOP thresholds poorly motivated (@sarahookr). Former-employee letter: Shaya Zarkesh, who left Anthropic, argues it is reading rivals' safety moves as strategic rather than sincere (@shaya_zarkesh). Government: A prime minister's call for human oversight of AI was endorsed by @demishassabis. OpenAI financing: The FT reports OpenAI is struggling to close $20B at a $1.25T valuation and quotes last-quarter operating losses of about $13.5B for OpenAI versus $567M for Anthropic (@kimmonismus). NVIDIA export scrutiny: Jensen Huang denied chip-diversion allegations before Congress (@kimmonismus). The NYT reports NVIDIA ignored warning signs as smuggling to China rose (@paulmozur). Top tweets (by engagement) Anthropic lattice cryptography papers — 57.8K Bezos: Amazon Ergo open weights — 24.6K Antigravity terms clarified — 19.0K Pichai: CellGemma — 17.9K SpaceX/NVIDIA space-based compute — 10.8K Hadwiger conjecture solved with Gemini 4 — 5.5K Grok Build replaces Cursor — 5.0K Codex Cloud browser and desktop — 3.9K AI Reddit Recap /r/LocalLlama + /r/localLLM Recap 1. Amazon Ergo and Qwen4 Open-Weight Frontier Models Amazon releases Ergo-1.0 (1.1T / 55B active MoE, 1M context) (Activity: 399): Amazon announced Ergo-1.0, a 1.1T-parameter MoE with 55B active parameters and 1M context, positioned as an open-weights agentic/software-engineering model. The benchmark chart shows Ergo leading 4/5 coding-agent benchmarks—AI SWE 65.4, Ultra Long Horizon 20.5, Code Quality 32.1, FrontierSWE v2 31.5—and placing second on DeepSWE at 74.2, behind Kimi K3.1 Pro; weights are available on Hugging Face in MXFP4 626GB, MXFP8 1.17TB, and BF16 2.22TB, with SGLang/vLLM recipes linked in the post. Comments were mostly practical skepticism/humor about the enormous model size and consumer-GPU feasibility, e.g. joking about running the 2.22TB BF16 checkpoint on an RX580 or RTX 3060. One commenter noted the release was unexpected, reflecting surprise that Amazon released such a large ungated open-weights model. A commenter quotes Amazon’s claimed evaluation result: Ergo-1.0 allegedly “outperforms every open-weights model we tested” and also beats prior proprietary models named GPT-5.5 and Opus 4.8. The post title’s specs imply a very large MoE system at 1.1T total parameters with 55B active per token and a 1M token context window, making it notable if the open-weight benchmark claims hold up. Several comments implicitly highlight deployment constraints: a 1.1T parameter model would require roughly ~2.2 TB just for weights at FP16/BF16, far beyond consumer GPUs like an RX 580 or RTX 3060 without extreme quantization/offloading. Even with MoE activation of only 55B parameters per token, inference still requires storing or serving the full expert set unless using distributed/expert-parallel infrastructure. Qwen4-4B, 27B and 35B-A3B spotted across multiple inference engines. A compilation of everything we know so far. (Activity: 1380): Multiple pre-release Qwen4 variants appear referenced across inference/runtime repos: Qwen4-4B, dense Qwen4-27B, and Qwen4-35B-A3B, with evidence in OpenVINO PRs/commits for Qwen4-4B-Base-1113-ov-int4-gsadj and 27B INT4 testing on Intel Arc Pro B70 (OpenVINO PR, commit). The rumored 35B-A3B MoE is the most technically detailed: 40 layers split into 30 gated DeltaNet + 10 sparse attention, 256 experts with 8 active plus 1 shared, hidden size 2048, hyperconnections, PLE n-gram embeddings, native MTP, and claimed 1M context, with related support surfacing in SGLang/AMD, ROCm AITER, and llama.cpp (SGL PR, ROCm PR, llama.cpp issue). Additional test-suite references mention qwen4-omni-120b-think, qwen4-plus, qwen4-coder-plus, and qwen4.5-max, but these may be placeholders and remain unconfirmed (Qwen-code PR). Commenters were mostly enthusiastic rather than analytical: one singled out ngram support for the 35B as “awesome,” while another expressed strong interest in a small Qwen4-4B release. The main technical concern in the post is whether PLE n-gram tables will replicate Flash-Next’s high memory overhead. Commenters focused on whether Qwen4-4B can preserve the multimodal strengths of Qwen 3.5 9B, specifically camera / temporal understanding for image/video-like processing, while improving on agentic task performance. The main technical interest is whether a much smaller 4B model can retain capabilities normally associated with the larger 9B variant. There was strong interest in Qwen4-35B-A3B as a potentially high-capability MoE-style model that could run locally in under 16 GB of VRAM. If the active-parameter count is around 3B, commenters expect it could enable practical local AI workspaces with much stronger reasoning/performance than dense models that fit in the same memory budget. 2. Novel Open-Model Architecture Experiments Looped Qwen3.8-27B: Retrofitting Recurrent Depth onto a Frozen Open Model (Activity: 817): Looped Qwen3.8-27B / GitHub retrofits recurrent depth onto a frozen Qwen3.8-27B-class model by looping mid-network layers and adding a small gated/cross-pass adapter, reportedly only ~240 MB / 0.23% extra parameters. The linked writeup claims substantially fewer reasoning tokens—“thought tokens” down 52%—with improved coding performance, and the external summary reports looped layers 24–39, 2–4 passes, LoopCD hidden-state extrapolation, and benchmark gains such as LiveCodeBench v6 up to 78.9–85.0% and AIME 2025 90.0% under a 24k cap. Top commenters framed this as a rediscovery of older depth-expansion/self-merge ideas like SOLAR-10.7B, arguing that duplicating or looping middle layers plus light post-training has repeatedly improved models but lacked broad runtime support, especially in llama.cpp. The main technical debate was whether the slower per-token compute is offset by reduced generation length; commenters generally viewed “half speed but half the tokens and smarter” as a net win, while asking how much post-training is required to repair loop-induced degradation. A commenter connects Looped Qwen3.8-27B to earlier layer-duplication / self-merge work such as SOLAR-10.7B-Instruct-v1.0 from 2023, including TheBloke's GGUF quant. They argue that duplicating or looping middle transformer blocks has repeatedly shown gains, but typically needs a small amount of post-training or repair tuning to remove degradation from the structural edit. The main technical tradeoff discussed is that recurrent depth roughly reduces throughput—described as “half the speed”—but may still improve end-to-end efficiency if the model reaches better answers in a similar wall-clock time. The claim is that better per-pass reasoning can reduce wasted generation or reasoning steps, making the slower forward pass potentially a net quality improvement. There is interest in applying the same recurrent-depth retrofit to other open models, specifically Qwen3.6-35B-A3B and Flash Next, but commenters implicitly note that post-training may be required for the modification to work reliably rather than simply looping layers at inference time. I built an LLM where Gemini 4 wrote the initial weights as code (97% of bytes) (Activity: 409): The image is a technical schematic (image) for the post’s proposed “weights as code” LLM: an LLM-generated program P converts corpus statistics into sparse tables 𝒯, which supply 97% of stored model bytes while a 103M-parameter Transformer is trained with gradient descent on 10B tokens. In the claimed results, these tables reduce FineWeb-Edu held-out perplexity from 17.88 to 16.43 (8%, described as roughly equivalent to a 1.5× larger model under scaling laws), and an external “Engram”/edit layer stores facts as records like (subject, hidden-state key, answer tokens) to enable training-free knowledge updates. The edit layer reportedly retains 99.9% of 10,000 WikiBigEdit updates without materially changing perplexity, unlike fine-tuning/LoRA, but only triggers on exact subject strings, so aliases/paraphrases are a stated limitation. Comments are mostly cautiously interested but ask for clarification on what it means for 97% of weights/bytes to be “filled with corpus statistics.” The overall reaction is positive but preliminary, with commenters encouraging continued updates rather than deeply challenging the benchmarks. Several commenters focused on the core architectural claim that 97% of the model bytes/weights are derived from corpus statistics, asking what that concretely means: whether these are literal n-gram/statistical tables, encoded facts, initialized tensor values, or some hybrid retrieval-like substrate. The main technical uncertainty is how such “weights as code” differ from conventional learned parameters and how much inference behavior comes from static corpus-derived structure versus learned/reasoning components. A technically interesting theme was the separation of static corpus statistics/facts from reasoning weights, especially the claim that a “small external edit layer” can add new facts without retraining. Commenters viewed this as potentially useful for updateability and factual patching, but the key open question is whether the edit layer behaves like constrained memory/RAG, parameter-efficient fine-tuning, or a bespoke override mechanism. Scalability was raised as an unresolved issue: commenters asked how the approach would scale as corpus size, fact count, and model capacity increase. The technical concern is whether corpus-statistic-filled weights remain efficient in memory and inference time, and whether reasoning quality improves predictably with more generated/static weight content. 3. Heretic Project Succession After Weidmann Philip Emanuel Weidmann, developer of Heretic, found dead in Bhopal. (Activity: 2832): Philip Emanuel Weidmann (Reddit user u/-p-e-w-), developer of Heretic, was reportedly found dead in a locked room in Bhopal, India, according to the linked Free Press Journal report. The thread notes this occurred shortly after his announcement that he was retiring from the Heretic project; another cited source, The Hawk, was inaccessible due to a 403 Forbidden JavaScript/cookies interstitial. Comments were primarily expressions of shock and condolence, with users calling it a major loss for the community and noting concern given the timing after his retirement announcement. A commenter linked the Heretic maintainer’s GitHub issue history, noting that Philip Emanuel Weidmann (p-e-w) had been considering stepping away for about 5 months before his final retirement post. The relevant primary-source threads are #401 and the farewell/retirement announcement #601, which may be useful for understanding the project’s maintainership transition. Development of Heretic has been transferred to Vinay Umrethe, co-maintainer originally responsible for its abliteration datasets, refusal detection, reproducible runs, and Grimoire model archive (Activity: 1150): Development of Heretic has moved from p-e-w/heretic to Vinay Umrethe’s fork at Vinay-Umrethe/heretic, after Philipp Emanuel Weidmann stepped down and transferred admin/owner control of the official Discord and Hugging Face org. Umrethe previously contributed major infrastructure including the reproducibility pipeline / Heretic Grimoire (PR #191), a generic BERTClassifier scorer plugin (PR #500), refusal-classifier models/datasets, emotional-alignment config, and maintains Heretic datasets such as Semantic-Harmful, Semantic-Harmless, and Multilingual-Harmless-Harmful. Existing forks of the original repo may need to be renamed before forking the new canonical repository and updating local Git remotes; future issues/PRs should target the new repo, with the original owner no longer involved. Top comments were broadly supportive, arguing the project is less likely to be abandoned and that Umrethe’s prior work on reproducibility, refusal detection, and abliteration datasets makes him a technically credible maintainer. Commenters highlighted that Vinay Umrethe was already responsible for several core technical components of Heretic, including the reproducibility pipeline, refusal classifier, abliteration datasets, reproducible runs, and the Grimoire model archive, making the maintainership transfer technically credible rather than merely symbolic. Less Technical AI Subreddit Recap /r/Singularity, /r/Oobabooga, /r/MachineLearning, /r/OpenAI, /r/ClaudeAI, /r/StableDiffusion, /r/ChatGPT, /r/ChatGPTCoding, /r/aivideo, /r/aivideo 1. Anthropic Cryptanalysis Result Rumors Anthropic has likely made a major breakthrough in theoretical cryptanalysis (Activity: 2554): An Andrew Curran X thread claims Anthropic may have made a significant but undisclosed theoretical cryptanalysis advance, inferred from a closed MIT CSAIL “Lattice Frontier Workshop,” agenda changes, and a newly referenced Cryptography Incident Review Group. The claimed result is speculated to involve lattice or adjacent cryptanalysis, potentially shifting hardness assumptions relevant to post-quantum cryptography, but no concrete algorithm, security reduction break, parameter impact, or practical attack on deployed systems has been disclosed. The most grounded comment frames this as a likely state-of-the-art theoretical advance rather than an immediate break of production cryptography. Other comments ask whether cryptocurrencies are at risk or speculate about unrelated outages, but those claims are unsupported by the linked information. One commenter interprets the claim as a possible state-of-the-art advance in lattice or related cryptanalysis, but emphasizes that it does not yet imply a practical attack against deployed cryptographic systems. The framing suggests a theoretical improvement that may affect future security margins rather than an immediate break of real-world protocols. Cryptographer Nadim Kobeissi says he’s seen Anthropic’s major cryptography result and credits its discovery to prompting Claude alone. He rules out RSA and expects a release within 24 hours. (Activity: 1718): The image is a screenshot of Nadim Kobeissi claiming he has seen Anthropic’s forthcoming cryptographic/cryptanalytic result, describing it as “very significant,” discovered by prompting Claude alone, and explicitly ruling out RSA while expecting publication within 24 hours. The thread’s technical speculation centers on what non-RSA primitive could be affected—e.g. AES, SHA, elliptic curves, or lattice-based cryptography—with one commenter pointing to a possible leaked/guessed title: “Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings” via this X post. Commenters are skeptical of the teaser-like claim—summarized as “I obtained something and I can't say what it is”—and question whether the result is actually practically impactful or merely theoretically significant. The image itself is not a meme; it is a screenshot of a cryptographer’s claim being used as evidence for an anticipated Anthropic announcement. A technically substantive lead points to a rumored paper titled “Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings”, allegedly inferred from a prematurely revealed paper-title hash. If accurate, this would suggest the result is not RSA, but rather a quantum-algorithmic advance against certain lattice/module-lattice structures relevant to post-quantum cryptography assumptions; source cited in the thread: https://x.com/_mixy1/status/2127374724791697629. Commenters pushed back on speculation about P=NP, noting that even a constructive proof would not necessarily imply practical cryptographic breaks: the resulting algorithm could have impractically large constants, “galactic” runtime, or a high-degree polynomial. The discussion emphasized the distinction between theoretical complexity breakthroughs and deployable attacks on real cryptosystems. Technical speculation centered on which primitive could be affected if RSA is ruled out, with commenters naming AES, SHA, elliptic-curve cryptography, and lattice-based schemes as possibilities. The most concrete hypothesis was a lattice-focused quantum result rather than symmetric-key cryptanalysis or a direct break of classical public-key systems. 2. Frontier AI Slowdown and Human-Control Push Following Dario Amodei’s call to slow frontier AI development, Sam Altman proposes limits on how smart AI can become (Activity: 1380): The image is a screenshot of Sam Altman’s X post and an OpenAI graphic stating “People must remain in control of the future” (image). In context, the post frames OpenAI’s proposal as placing adjustable limits on AI capability relative to humans—limits that could increase as safety measures and human capabilities improve—following Dario Amodei’s “We Must Pace the Frontier Part 2” argument for slowing frontier AI development and adding concrete regulatory mechanisms. Commenters were broadly skeptical, arguing that labs may publicly endorse a slowdown while continuing frontier development internally and restricting external model releases. Several framed the announcements as PR or political positioning rather than a genuine intent to stop or slow “AI Manhattan Project”-style competition. Several commenters argued that any proposed slowdown would likely affect public model releases and publishing, not internal frontier training. The core claim is that labs can reduce external visibility while continuing capability gains privately, making release cadence a poor proxy for actual frontier progress. One substantive governance concern raised was that coordinated slowdowns among major AI labs could risk being interpreted as anti-competitive collaboration, while lack of competition may itself concentrate frontier AI development in a few firms. Commenters framed this as a tension between safety-driven restraint and market/legal constraints around collusion. UK PM Andy Burnham reads a letter he received from the AI Security Institute warning about loss of human control (Activity: 542): The Reddit post links to an inaccessible Reddit-hosted video (403 Forbidden) titled “UK PM Andy Burnham reads a letter he received from the AI Security Institute warning about loss of human control.” Based on the provided metadata alone, the claim cannot be verified; additionally, Andy Burnham is not the UK Prime Minister—he is the Mayor of Greater Manchester—so the title appears factually incorrect or speculative. Google researcher: \"Curing cancer sooner is often cited as a promise of superintelligent AI. This is not a good reason to rush to build a powerful technology we don't know how to control.\" (Activity: 442): The image is a non-technical screenshot of an X.com post by Google DeepMind researcher Victoria Krakovna, arguing that “curing cancer sooner” is not a sufficient justification for rushing toward superintelligent AI without reliable control/alignment methods. She frames the claim personally—referencing her father’s death from cancer—and says he would not want humanity’s future risked “in the name of saving his life”: “Not in my name.” Image 3. Open Model Training and Inference Efficiency qwen 4 35b a3b (Activity: 958): Reddit post reports three independent code references to an unreleased Qwen4-35B-A3B-1118 open-weight checkpoint: a Hugging Face engineer’s Specbench fixture naming Qwen4-35B-A3B-1118-BF16.gguf, plus AMD/SGLang PRs for MI355X inference kernels in sgl-project/sgl-amd-mono#227 and fused-MoE configs in ROCm/aiter#8940. The reconstructed config describes a Qwen4 MoE model with 35B total / 3B active params, 1,048,576-token native context, 40 layers split into 30 Gated DeltaNet + 10 Qwen Sparse Attention layers, 256 routed experts with 8 active + 1 shared expert per token, and native MTP; the AMD PRs reportedly include BF16 accuracy/performance benchmarks and 16 tuned fused-MoE kernel configurations. A commenter highlights the claimed native context length of 1,048,576 tokens (1M) for “qwen 4 35b a3b,” which would be a major technical spec if accurate, especially for long-context inference and retrieval-heavy workflows. Another commenter points to a ROCm AITER pull request as evidence that support is landing soon: ROCm/aiter#8940. The implication is that AMD/ROCm kernel or inference-stack enablement may be underway before or alongside public model-weight availability. DeepSeek Open-Sources Production-Grade Inference Code for Huawei Ascend: China’s Domestic AI Computing Power Shifts into High Gear (Activity: 144): DeepSeek claims it has open-sourced production inference code for DeepInfer on Huawei Ascend via deepseek-ai/DeepInfer, with optimizations spanning core ops, communication, memory management, inference workflow, and scheduling. In production on Huawei Ascend 950DT-PC16 UBL128 serving DeepSeek-V4.1-Flash, the announcement reports 26.03K prefill tps/accelerator excluding cache hits, 929.6K including cache hits at a 97.20% input cache-hit rate, 277 ms P50 / 459 ms P90 TTFT for 98.44K average input length, 7.409K decode tps/accelerator, 137.9 output tps, and >$17.6 hourly revenue/accelerator under off-peak pricing assumptions. The provided comparison shows an undisclosed competitor still substantially ahead on raw throughput and latency (77.74K prefill tps excluding cache hits, 17.84K decode tps, 205 ms P50 TTFT, $47.5/accelerator-hour), so the key technical claim is not absolute leadership but that Ascend can run large-scale production LLM inference with competitive latency/cost under DeepSeek’s stack; figures are from the original WeChat post and are not independently verified. [R] PocketRL: Training a 7B Language Model with Reinforcement Learning on One RTX 5090 (Activity: 118): PocketRL claims memory-efficient RLVR post-training by combining ActGRA—QR-derived low-rank bases from each layer’s input activations to project gradients/optimizer state, reportedly preserving gradients better than random projections—with 16-bit training weights plus ~0.5 extra byte/weight to store rounding error so small updates are not lost. The authors report training a 7B model on a single RTX 5090 and a 27B model on four 5090s with no CPU offload, reducing 7B training memory by 84%, finishing a competitive 7B run in <8 hours for $4.71, and cutting 27B step cost by >77%; code/project page: dualverse-ai.github.io/pocketrl. Comments were cautiously skeptical: one reader called it “Big if true”, while another flagged possible benchmark-table issues, noting q3.8-27B appears to score unusually high on AIME (~90%) and questioning whether ~100 RL steps could meaningfully move an already math-optimized model, suggesting possible context-length or baseline-score problems. Several commenters questioned the benchmark tables, especially a reported result where q3.8-27b appears to score far higher on AIME than expected, around ~90%. One concern was that the 27B model is already heavily optimized for math and lacks a clear base-model comparison, making it unlikely that only ~100 RL steps would produce a meaningful improvement unless the reported baseline or evaluation setup differs. A technical caveat raised was the 3,000 token cap in evaluation: if the 27B model often exceeds the cap on AIME, then some measured RL improvement may reflect learning to produce shorter, budget-compliant answers rather than improved mathematical reasoning. This would still be a valid optimization target, but it changes the interpretation of the headline claim from “better at math” to “better at solving within constrained inference budget.” One commenter focused on the low-rank gradient projection method, asking how it behaves under sparse rewards. They argued that math tasks may provide relatively usable reward signal because many sampled groups contain a pass, but in longer-horizon agentic RL where most groups fail, projecting already-weak gradients into a low-rank subspace could discard important signal; this also relates to whether the method could scale to pretraining, which likely requires higher-rank, more precise gradient information.",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/37c85e48-70f5-4831-a512-acb528fed3b2",
+      "title": "Peking University Pits 17 Graph Pooling Methods Against 28 Datasets",
+      "url": "https://alphasignal.ai/paper/peking-university-pits-17-graph-pooling-methods-against-28-datasets",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-02T00:05:28.000Z",
+      "content": "A new benchmark puts 17 graph pooling methods through 28 datasets, testing not just accuracy but noise tolerance and distribution shift. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p57#a261201p57",
+      "title": "Warren Buffett, who long shunned tech stocks before approving a $1B Apple bet in 2016 that Berkshire built into a stake worth $175B+ by late 2023, dies at 96 (Jason Zweig/Wall Street Journal)",
+      "url": "https://www.techmeme.com/261201/p57#a261201p57",
+      "author": null,
+      "publishedAt": "2026-12-02T00:10:00.000Z",
+      "content": "Jason Zweig / Wall Street Journal: Warren Buffett, who long shunned tech stocks before approving a $1B Apple bet in 2016 that Berkshire built into a stake worth $175B+ by late 2023, dies at 96 — Over a career that spanned decades, the legendary investor made himself into a ‘learning machine’",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f5c782f0-a24b-4bd9-a6de-2e334633a9f9",
+      "title": "OpenAI Brings GPT-6.2 Cyber to AWS With $25M in Security Credits",
+      "url": "https://alphasignal.ai/news/openai-brings-gpt-6-2-cyber-to-aws-with-25m-in-security-credits",
+      "author": "OpenAI",
+      "publishedAt": "2026-12-02T00:23:14.000Z",
+      "content": "OpenAI unveiled GPT-6.2 Cyber alongside a $25M AWS credit program and joint forward-deployed engineering for critical infrastructure security teams. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/85848223-5af1-43b4-bc22-a80d8855ff4d",
+      "title": "Amazon Releases Ergo, a 1.1T Open-Weight Coding Model Built for Agents",
+      "url": "https://alphasignal.ai/model/amazon-releases-ergo-a-1-1t-open-weight-coding-model-built-for-agents",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-02T00:43:35.000Z",
+      "content": "Amazon's first in-house open-weights model lands with 1.1T parameters, a 1M-token context, and coding benchmarks that put it ahead of every US open rival. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/b5a42cc3-9fa4-4259-a438-d517f72e4323",
+      "title": "Sakana AI Brings Sakana Chat to iOS and Android Across Eight Markets",
+      "url": "https://alphasignal.ai/news/sakana-ai-brings-sakana-chat-to-ios-and-android-across-eight-markets",
+      "author": "Sakana AI",
+      "publishedAt": "2026-12-02T00:49:54.000Z",
+      "content": "Tokyo-based Sakana AI brings its chat assistant to iOS and Android across eight countries, with plans to ship its homegrown research models to phones next. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50723511",
+      "title": "Can we stop with the vulnerability fear, uncertainty and doubt, please",
+      "url": "https://shubs.io/can-we-stop-with-the-vulnerability-fear-uncertainty-and-doubt-please/",
+      "author": "infosecau",
+      "publishedAt": "2026-12-02T00:52:21.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 156,
+      "comments": 108
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p58#a261201p58",
+      "title": "Canadian Foreign Affairs Minister Anita Anand says hackers stole 125K+ files from a military export permit system, as part of a suspected AI-enabled breach (Christopher Nardi/National Post)",
+      "url": "https://www.techmeme.com/261201/p58#a261201p58",
+      "author": null,
+      "publishedAt": "2026-12-02T00:55:01.000Z",
+      "content": "Christopher Nardi / National Post: Canadian Foreign Affairs Minister Anita Anand says hackers stole 125K+ files from a military export permit system, as part of a suspected AI-enabled breach — OTTAWA — Hackers managed to steal at least 125,000 files from an export permit system filled with sensitive commercial and military data …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/55661cef-fa85-4cda-92c9-ff1a7790fc92",
+      "title": "RustingStrata Runs Oversized MoE Models 25% Faster on a 12 GB GPU",
+      "url": "https://alphasignal.ai/repo/rustingstrata-runs-oversized-moe-models-25-faster-on-a-12-gb-gpu",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-02T01:44:38.000Z",
+      "content": "A pure-Rust GGUF inference engine beats llama.cpp on a 12GB RTX 3060, running MoE models far bigger than VRAM at over 100 tokens per second. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p59#a261201p59",
+      "title": "Filing: OpenAI Foundation held rights to $26.8B in for-profit OpenAI shares and $140.2B in OpenAI equity at end of 2025, making it the largest US charity (Theodore Schleifer/New York Times)",
+      "url": "https://www.techmeme.com/261201/p59#a261201p59",
+      "author": null,
+      "publishedAt": "2026-12-02T02:25:00.000Z",
+      "content": "Theodore Schleifer / New York Times: Filing: OpenAI Foundation held rights to $26.8B in for-profit OpenAI shares and $140.2B in OpenAI equity at end of 2025, making it the largest US charity — A tax filing revealed the most recent value of the OpenAI Foundation's assets, including its stake in the artificial intelligence lab.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p60#a261201p60",
+      "title": "A White House official says Howard Lutnick will testify on Nvidia before the Senate Banking Committee after Chair Tim Scott threatened to \"compel\" him to appear (Politico)",
+      "url": "https://www.techmeme.com/261201/p60#a261201p60",
+      "author": null,
+      "publishedAt": "2026-12-02T02:35:00.000Z",
+      "content": "Politico: A White House official says Howard Lutnick will testify on Nvidia before the Senate Banking Committee after Chair Tim Scott threatened to “compel” him to appear — A White House official said late Tuesday that Commerce Secretary Howard Lutnick will testify before the Senate Banking Committee …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/665d1f89-552c-4154-ad97-bee1c2457c46",
+      "title": "KTH Researchers Use LP Multipliers to Fix Conflicting Robot Controller Rules",
+      "url": "https://alphasignal.ai/paper/kth-researchers-use-lp-multipliers-to-fix-conflicting-robot-controller-rules",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-02T02:44:55.000Z",
+      "content": "A new preprint derives necessary and sufficient feasibility conditions for linear constraints, then turns them into a fast online algorithm for picking which constraints a robot can actually satisfy. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p61#a261201p61",
+      "title": "House Foreign Affairs Chairman Rep. Brian Mast accused Jensen Huang of \"willful blindness\" on US national security and Nvidia chips during his Tuesday testimony (Dan Mangan/CNBC)",
+      "url": "https://www.techmeme.com/261201/p61#a261201p61",
+      "author": null,
+      "publishedAt": "2026-12-02T02:45:01.000Z",
+      "content": "Dan Mangan / CNBC: House Foreign Affairs Chairman Rep. Brian Mast accused Jensen Huang of “willful blindness” on US national security and Nvidia chips during his Tuesday testimony — Nvidia CEO Jensen Huang exhibited “willful blindness” about U.S. national security and his company's advanced semiconductors during …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p62#a261201p62",
+      "title": "Rep. Ro Khanna: Jensen Huang told lawmakers during his 12-hour Tuesday testimony that JD Vance called Nvidia's board to convince them to reinstate Huang (Avery Lotz/Axios)",
+      "url": "https://www.techmeme.com/261201/p62#a261201p62",
+      "author": null,
+      "publishedAt": "2026-12-02T03:20:01.000Z",
+      "content": "Avery Lotz / Axios: Rep. Ro Khanna: Jensen Huang told lawmakers during his 12-hour Tuesday testimony that JD Vance called Nvidia's board to convince them to reinstate Huang — Nvidia CEO Jensen Huang told lawmakers in a lengthy transcribed interview Tuesday that Vice President Vance called the tech behemoth's board …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f52df588-4da5-4d93-b278-31aa7f782c21",
+      "title": "Google DeepMind's CellGemma Predicts Drug Effects on Genes With One GPU",
+      "url": "https://alphasignal.ai/model/google-deepmind-s-cellgemma-predicts-drug-effects-on-genes-with-one-gpu",
+      "author": "Google",
+      "publishedAt": "2026-12-02T03:45:44.000Z",
+      "content": "Google DeepMind released CellGemma, a 4.5B effective-parameter open model that predicts how human cells respond to drugs and gene edits on a single GPU. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/d7cb2fe9-0eda-4546-bc5f-3da95991fd79",
+      "title": "Z.ai Opens GLM-5.4 API to Developers at No Extra Cost",
+      "url": "https://alphasignal.ai/news/z-ai-opens-glm-5-4-api-to-developers-at-no-extra-cost",
+      "author": "Z.ai",
+      "publishedAt": "2026-12-02T04:09:26.000Z",
+      "content": "Z.ai's first Loop Transformer flagship lands on the public API at GLM-5.3 prices, running 28 layers twice for deeper reasoning without extra parameters. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p63#a261201p63",
+      "title": "Rep. Greg Meeks says Nvidia CEO Jensen Huang admitted under oath before Congress that some Nvidia AI chips were diverted to China, reversing years of denials (Vlad Savov/Bloomberg)",
+      "url": "https://www.techmeme.com/261201/p63#a261201p63",
+      "author": null,
+      "publishedAt": "2026-12-02T04:40:01.000Z",
+      "content": "Vlad Savov / Bloomberg: Rep. Greg Meeks says Nvidia CEO Jensen Huang admitted under oath before Congress that some Nvidia AI chips were diverted to China, reversing years of denials — Nvidia Corp. Chief Executive Officer Jensen Huang said under oath that his company's highly prized AI chips were diverted into China …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261201/p64#a261201p64",
+      "title": "House lawmakers were unsatisfied with Nvidia CEO Jensen Huang's answers after 11+ hours of questioning under oath; Huang did not invoke the Fifth Amendment (Ayah Ali-Ahmad/The Washington Sun)",
+      "url": "https://www.techmeme.com/261201/p64#a261201p64",
+      "author": null,
+      "publishedAt": "2026-12-02T04:45:00.000Z",
+      "content": "Ayah Ali-Ahmad / The Washington Sun: House lawmakers were unsatisfied with Nvidia CEO Jensen Huang's answers after 11+ hours of questioning under oath; Huang did not invoke the Fifth Amendment — Nvidia CEO Jensen Huang showed “a willful blindness to the crossroads of national security and his chips,” Rep. Brian Mast (R-Florida) …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.02084",
+      "title": "Sage-Interaction, an Omni Interaction Model with Agentic Task Delegation",
+      "url": "https://huggingface.co/papers/2612.02084",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Sage-Interaction, an Omni Interaction Model with Agentic Task Delegation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.35688",
+      "title": "MemJev: Training Jev for Hierarchical Action Policy with Recurrent Visual Memory",
+      "url": "https://huggingface.co/papers/2611.35688",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "MemJev: Training Jev for Hierarchical Action Policy with Recurrent Visual Memory",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00577",
+      "title": "Zero-Data On-Policy Self-Evolution of Large Language Models",
+      "url": "https://huggingface.co/papers/2612.00577",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Zero-Data On-Policy Self-Evolution of Large Language Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.38151",
+      "title": "VideoRSI: Verifiable Self-Improvement for Code-to-Video Generation",
+      "url": "https://huggingface.co/papers/2611.38151",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "VideoRSI: Verifiable Self-Improvement for Code-to-Video Generation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.40610",
+      "title": "VaRL: Value-assisted Reinforcement Learning for Diffusion Post-Training",
+      "url": "https://huggingface.co/papers/2611.40610",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "VaRL: Value-assisted Reinforcement Learning for Diffusion Post-Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.35793",
+      "title": "Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training",
+      "url": "https://huggingface.co/papers/2611.35793",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.39719",
+      "title": "SCENARIO: Physically Controllable Video Generation with Physical Scene Guidance",
+      "url": "https://huggingface.co/papers/2611.39719",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "SCENARIO: Physically Controllable Video Generation with Physical Scene Guidance",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.40962",
+      "title": "InsightPro: Condensed Domain Knowledge as a First Step toward Autonomous Research",
+      "url": "https://huggingface.co/papers/2611.40962",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "InsightPro: Condensed Domain Knowledge as a First Step toward Autonomous Research",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41907",
+      "title": "DiffRAC: Repetitive Action Counting with Video Diffusion Motion Priors",
+      "url": "https://huggingface.co/papers/2611.41907",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "DiffRAC: Repetitive Action Counting with Video Diffusion Motion Priors",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.02077",
+      "title": "LeanWAM: Lean Imagination for Efficient World Action Model Training",
+      "url": "https://huggingface.co/papers/2612.02077",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "LeanWAM: Lean Imagination for Efficient World Action Model Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00862",
+      "title": "LegoReview: Scaling Code Review Data with Verification from Pull Request Histories",
+      "url": "https://huggingface.co/papers/2612.00862",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "LegoReview: Scaling Code Review Data with Verification from Pull Request Histories",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.40397",
+      "title": "LiveCraft: Benchmarking Long-Horizon Visual Agents in Real-Time Open Worlds",
+      "url": "https://huggingface.co/papers/2611.40397",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "LiveCraft: Benchmarking Long-Horizon Visual Agents in Real-Time Open Worlds",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41757",
+      "title": "WorldOlympiad 2.0: Evaluating Embodied World Models with a Self-Evolving Agent Harness and Continuous Action Evaluation",
+      "url": "https://huggingface.co/papers/2611.41757",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "WorldOlympiad 2.0: Evaluating Embodied World Models with a Self-Evolving Agent Harness and Continuous Action Evaluation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.40814",
+      "title": "MLLM-as-an-Annotator: Online Video Annotation for On-Policy Self Distillation",
+      "url": "https://huggingface.co/papers/2611.40814",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "MLLM-as-an-Annotator: Online Video Annotation for On-Policy Self Distillation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41797",
+      "title": "RoMA: VLM as Universal Robot Policy via Environment Scaling",
+      "url": "https://huggingface.co/papers/2611.41797",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "RoMA: VLM as Universal Robot Policy via Environment Scaling",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.36315",
+      "title": "ProxyVerse-15K: Scaling Editable 3D Proxies for Real Video through Harness Distillation",
+      "url": "https://huggingface.co/papers/2611.36315",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "ProxyVerse-15K: Scaling Editable 3D Proxies for Real Video through Harness Distillation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00853",
+      "title": "GROW: A Diagnostic Egocentric VideoQA Benchmark for Orchard Decision Reasoning",
+      "url": "https://huggingface.co/papers/2612.00853",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "GROW: A Diagnostic Egocentric VideoQA Benchmark for Orchard Decision Reasoning",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.02428",
+      "title": "Video Models as Generative Renderers: Foundations, Interfaces, Systems, and Beyond",
+      "url": "https://huggingface.co/papers/2612.02428",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Video Models as Generative Renderers: Foundations, Interfaces, Systems, and Beyond",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.35509",
+      "title": "DuoEdit: A Unified Local Video Editing Model Learning Only Two Primitive Operators",
+      "url": "https://huggingface.co/papers/2611.35509",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "DuoEdit: A Unified Local Video Editing Model Learning Only Two Primitive Operators",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.35529",
+      "title": "Endogenous Forgetting in RL Post-Training",
+      "url": "https://huggingface.co/papers/2611.35529",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Endogenous Forgetting in RL Post-Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.39674",
+      "title": "One Offset, Many Models: A Weight-Space Audit of Decision Models",
+      "url": "https://huggingface.co/papers/2611.39674",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "One Offset, Many Models: A Weight-Space Audit of Decision Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41722",
+      "title": "Stable3R: Streaming 3D Reconstruction with Stable Geometric References",
+      "url": "https://huggingface.co/papers/2611.41722",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Stable3R: Streaming 3D Reconstruction with Stable Geometric References",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.39353",
+      "title": "LIFE-VLR: Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning",
+      "url": "https://huggingface.co/papers/2611.39353",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "LIFE-VLR: Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41197",
+      "title": "GroupRef: Benchmarking and Improving Identity-Faithful Video Generation with Multi-Person References",
+      "url": "https://huggingface.co/papers/2611.41197",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "GroupRef: Benchmarking and Improving Identity-Faithful Video Generation with Multi-Person References",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.30027",
+      "title": "Fast 4-bit KV-Cache Decoding on Hopper GPUs Without FP4 Hardware",
+      "url": "https://huggingface.co/papers/2611.30027",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Fast 4-bit KV-Cache Decoding on Hopper GPUs Without FP4 Hardware",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.40532",
+      "title": "World As a Program: Programmable Spatial Reasoning for Multimodal LLMs",
+      "url": "https://huggingface.co/papers/2611.40532",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "World As a Program: Programmable Spatial Reasoning for Multimodal LLMs",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00985",
+      "title": "Manina-4B-HD-1.0: Single-Pass Mobile GUI Grounding at a 1,280-Token Visual Budget",
+      "url": "https://huggingface.co/papers/2612.00985",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "Manina-4B-HD-1.0: Single-Pass Mobile GUI Grounding at a 1,280-Token Visual Budget",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41901",
+      "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+      "url": "https://huggingface.co/papers/2611.41901",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.39362",
+      "title": "PerturbGS: Fast and Scalable Gaussian Splatting via Camera Perturbations",
+      "url": "https://huggingface.co/papers/2611.39362",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:08.205Z",
+      "content": "PerturbGS: Fast and Scalable Gaussian Splatting via Camera Perturbations",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://huggingface.co/Amazon-FMR/Ergo",
+      "title": "Amazon Ergo: Frontier 1.1T Parameter Open-Weights Coding Model",
+      "url": "https://huggingface.co/Amazon-FMR/Ergo",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.103Z",
+      "content": "Amazon Ergo: Frontier 1.1T Parameter Open-Weights Coding Model huggingface.co5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://openrouter.ai/blog/insights/rag-vs-cag",
+      "title": "RAG vs CAG: We Measured Accuracy and Cost at 3 Sizes",
+      "url": "https://openrouter.ai/blog/insights/rag-vs-cag",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.105Z",
+      "content": "RAG vs CAG: We Measured Accuracy and Cost at 3 Sizes openrouter.ai11 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.nbcnews.com/business/corporations/justice-huang-nvidia-subpoenas-megaspeed-rcna612280",
+      "title": "Justice Dept. served Nvidia subpoenas related to Megaspeed, company run by Alice Huang",
+      "url": "https://www.nbcnews.com/business/corporations/justice-huang-nvidia-subpoenas-megaspeed-rcna612280",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.108Z",
+      "content": "Justice Dept. served Nvidia subpoenas related to Megaspeed, company run by Alice Huang nbcnews.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://duckdb.org/2026/12/01/duckdb-scales",
+      "title": "DuckDB Scales and DuckDB in Amazon Athena – DuckDB",
+      "url": "https://duckdb.org/2026/12/01/duckdb-scales",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.109Z",
+      "content": "DuckDB Scales and DuckDB in Amazon Athena – DuckDB duckdb.org1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/business/retail-consumer/tencent-alibaba-bytedance-shift-nvidia-budgets-domestic-chips-after-us-curbs-2026-12-02",
+      "title": "Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say",
+      "url": "https://www.reuters.com/business/retail-consumer/tencent-alibaba-bytedance-shift-nvidia-budgets-domestic-chips-after-us-curbs-2026-12-02",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.111Z",
+      "content": "Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say reuters.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.semafor.com/article/12/01/2026/lawmakers-fault-nvidia-ceos-evasions-in-marathon-testimony",
+      "title": "Lawmakers fault Nvidia CEO’s evasions in marathon testimony",
+      "url": "https://www.semafor.com/article/12/01/2026/lawmakers-fault-nvidia-ceos-evasions-in-marathon-testimony",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.113Z",
+      "content": "Lawmakers fault Nvidia CEO’s evasions in marathon testimony semafor.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://aws.amazon.com/bedrock/managed-agents-openai",
+      "title": "Amazon Bedrock Managed Agents",
+      "url": "https://aws.amazon.com/bedrock/managed-agents-openai",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.114Z",
+      "content": "Amazon Bedrock Managed Agents aws.amazon.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "http://bair.berkeley.edu/blog/2026/12/02/fcs2",
+      "title": "Delete the Paper, Beat the Authors: Introducing FrontierCS 2",
+      "url": "http://bair.berkeley.edu/blog/2026/12/02/fcs2",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.115Z",
+      "content": "Delete the Paper, Beat the Authors: Introducing FrontierCS 2 bair.berkeley.edu10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://blog.tiltastech.com/projects/looped-deepseek-v41-recurrent-depth",
+      "title": "Looped DeepSeek-V4.1: Making a 552B Model Smarter and Faster on Cloud and Local Macs",
+      "url": "https://blog.tiltastech.com/projects/looped-deepseek-v41-recurrent-depth",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.117Z",
+      "content": "Looped DeepSeek-V4.1: Making a 552B Model Smarter and Faster on Cloud and Local Macs blog.tiltastech.com10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://openrouter.ai/blog/insights/how-much-does-an-ai-token-cost",
+      "title": "How Much Does an AI Token Cost? Real Prices, Measured",
+      "url": "https://openrouter.ai/blog/insights/how-much-does-an-ai-token-cost",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.118Z",
+      "content": "How Much Does an AI Token Cost? Real Prices, Measured openrouter.ai9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://latent.space/p/how_gemini_4_put_google_deepmind_back_at_the_frontier_melvin_johnson_omar_sanseviero",
+      "title": "How Gemini 4 Put Google DeepMind Back at the Frontier — Melvin Johnson & Omar Sanseviero",
+      "url": "https://latent.space/p/how_gemini_4_put_google_deepmind_back_at_the_frontier_melvin_johnson_omar_sanseviero",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.119Z",
+      "content": "How Gemini 4 Put Google DeepMind Back at the Frontier — Melvin Johnson & Omar Sanseviero latent.space13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://ddkang.substack.com/p/how-ai-providers-can-cheat-while",
+      "title": "Researchers find TEE AI attestation failures enabling undetected model swaps",
+      "url": "https://ddkang.substack.com/p/how-ai-providers-can-cheat-while",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.121Z",
+      "content": "Researchers find TEE AI attestation failures enabling undetected model swaps ddkang.substack.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.theguardian.com/world/2026/dec/02/how-china-smuggles-in-banned-ai-chips-nvidia-us-export-controls",
+      "title": "Smuggling, leasing and stockpiling: how China sneaks in banned AI chips – and why it still needs them",
+      "url": "https://www.theguardian.com/world/2026/dec/02/how-china-smuggles-in-banned-ai-chips-nvidia-us-export-controls",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.123Z",
+      "content": "Smuggling, leasing and stockpiling: how China sneaks in banned AI chips – and why it still needs them theguardian.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.tacit.ai/journal/chasing-silent-speech",
+      "title": "Chasing silent speech | TACIT Journal",
+      "url": "https://www.tacit.ai/journal/chasing-silent-speech",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.125Z",
+      "content": "Chasing silent speech | TACIT Journal tacit.ai26 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://kirancodes.me/posts/log-fizzbuzz-frontier.html",
+      "title": "FizzBuzz at the Frontier: Humans Need Not Apply",
+      "url": "https://kirancodes.me/posts/log-fizzbuzz-frontier.html",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.126Z",
+      "content": "FizzBuzz at the Frontier: Humans Need Not Apply kirancodes.me16 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://eng.snap.com/valdi",
+      "title": "Valdi 1.0 : Nine Years of Native UI at Snap Scale",
+      "url": "https://eng.snap.com/valdi",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.126Z",
+      "content": "Valdi 1.0 : Nine Years of Native UI at Snap Scale eng.snap.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://rtrvr.ai/blog/building-deepwork-frontier-rl-environment",
+      "title": "Building DeepWork, our frontier RL environment for enterprise browser agents",
+      "url": "https://rtrvr.ai/blog/building-deepwork-frontier-rl-environment",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.127Z",
+      "content": "Building DeepWork, our frontier RL environment for enterprise browser agents rtrvr.ai13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://itnext.io/we-planted-an-oomkill-and-paged-18-llms-only-four-found-the-root-cause-every-time-c0ae230c4258?source=rss----5b301f10ddcd---4",
+      "title": "We planted an OOMKill and paged 18 LLMs. Only four found the root cause every time.",
+      "url": "https://itnext.io/we-planted-an-oomkill-and-paged-18-llms-only-four-found-the-root-cause-every-time-c0ae230c4258?source=rss----5b301f10ddcd---4",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.131Z",
+      "content": "We planted an OOMKill and paged 18 LLMs. Only four found the root cause every time. itnext.io18 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://husseinsaleh.com/2026/12/01/fake-meta-ads-manager-apps-pass-app-store-review-apple-ads",
+      "title": "Fake Apps Bypass Apple App Review, Then Rank First as Apple Ads | Hussein Saleh",
+      "url": "https://husseinsaleh.com/2026/12/01/fake-meta-ads-manager-apps-pass-app-store-review-apple-ads",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.132Z",
+      "content": "Fake Apps Bypass Apple App Review, Then Rank First as Apple Ads | Hussein Saleh husseinsaleh.com13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.aboutamazon.com/news/aws/amazon-discovery-labs-ai-robotics-materials-research",
+      "title": "Amazon launches Discovery Labs to find new materials faster",
+      "url": "https://www.aboutamazon.com/news/aws/amazon-discovery-labs-ai-robotics-materials-research",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.133Z",
+      "content": "Amazon launches Discovery Labs to find new materials faster aboutamazon.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://kcsrk.info/ocaml/verification/llm/2026/12/02/vibeproving-for-bug-finding",
+      "title": "The Unreasonable Effectiveness of Vibeproving for Bug Finding",
+      "url": "https://kcsrk.info/ocaml/verification/llm/2026/12/02/vibeproving-for-bug-finding",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.134Z",
+      "content": "The Unreasonable Effectiveness of Vibeproving for Bug Finding kcsrk.info18 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.theinformation.com/articles/openai-talks-put-jalapeno-ai-chips-sb-energy-data-center",
+      "title": "OpenAI in Talks to Put Its ‘Jalapeño’ AI Chips in SB Energy Data Center",
+      "url": "https://www.theinformation.com/articles/openai-talks-put-jalapeno-ai-chips-sb-energy-data-center",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.137Z",
+      "content": "OpenAI in Talks to Put Its ‘Jalapeño’ AI Chips in SB Energy Data Center theinformation.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.semafor.com/article/12/01/2026/trump-serious-about-nvidia-stake-as-white-house-monitors-huang",
+      "title": "Trump serious about Nvidia stake as White House monitors Huang",
+      "url": "https://www.semafor.com/article/12/01/2026/trump-serious-about-nvidia-stake-as-white-house-monitors-huang",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.139Z",
+      "content": "Trump serious about Nvidia stake as White House monitors Huang semafor.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://siliconangle.com/2026/12/01/agents-at-the-center-aws-unveils-technology-structure-for-supporting-its-growing-autonomous-customers",
+      "title": "AWS launches Nitro v7 and Ergo at re:Invent 2026",
+      "url": "https://siliconangle.com/2026/12/01/agents-at-the-center-aws-unveils-technology-structure-for-supporting-its-growing-autonomous-customers",
+      "author": null,
+      "publishedAt": "2026-12-02T05:33:09.140Z",
+      "content": "AWS launches Nitro v7 and Ergo at re:Invent 2026 siliconangle.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    }
+  ]
+}
