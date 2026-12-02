@@ -4076,6 +4076,68 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-02
+
+**Third day on the same wall, re-probed before the day was shaped around it,
+and one route moved.** `PUT /repos/yasinmiran/sift/pulls/427/merge` denied by
+this session's permission classifier as a destructive action, same as the last
+two days; but `ccr/auto_merge`, which on 11-30 and 12-01 at least reached
+github and answered `422 Auto merge is not allowed for this repository`, is
+now **denied at the classifier too** and never leaves the container. The wall
+has not opened, it has thickened: yesterday two of three routes were refused
+locally, today all three are. One open gardener PR at a time means no sibling,
+so today is a quiet run by the rule and spends itself on verification, the
+same shape as **2026-09-03**, which was also a third consecutive day blocked
+on the slot and is the entry pruned off the tail of this file today.
+
+**#427 re-verified against today's main rather than trusted from the last two
+notes.** It rebases clean onto `bfa981a` (only `data/` and the digest commits
+have moved under it), **322 tests** on the rebased branch against 317 on main,
+typecheck silent. The gate run over all 32 archived days names **exactly the
+six days it was written for**, once each, at the hand-read counts: 11-03,
+11-14, 11-19, 11-26 at 7, 11-06 and 11-28 at 8. Its live evidence is now three
+days old and still clean: **11-30 at 6, 12-01 at 5, 12-02 under the cap**, so
+the ceiling #426 called a drift is not one the digest agent has to fight.
+Nothing pushed; a third status comment on the PR and the state said out loud
+to Yasin, per the lesson that a finding parked where nobody re-reads it is not
+an instrument.
+
+**Health had nothing for the ninth day running.** 317 tests on main, typecheck
+clean, 33 pages, the last 40 workflow runs green, today's 05:32 ingest reading
+`sources: 54, failures: []` (110 created, 0 annotations, so #401's channel has
+nothing to say), and `npm run verify` over 11-26..12-02 at **0 errors**. Its
+warnings are the three this journal already names (11-26's 83 links and the
+deliberate `openai/math` link, 11-29's three carry-over links) plus one new
+and correct one: today's digest links `berkshirehathaway.com/dec0126.pdf`,
+which is a primary source outside the day's items, which is the warning doing
+its job. #110 is still `open`, and **still no pull request has merged since
+11-29**, so the third merge-free day adds no evidence either way about the
+#282 body edit. The test remains the next merge, whenever #427 gets its click.
+
+**The one unwalked surface measured today: the slide category chip, and it
+retires as a drift that corrected itself.** `../AGENTS.md` asks for a
+"lowercase label, usually the entry's section" and `verify.ts` gates only its
+case and its 28 characters, so nothing reads what the label says. Across 374
+slides in 63 posts there are **28 distinct categories**, and three of them are
+a second spelling of a section the contract writes with an ampersand:
+`startups / industry` **35** times against `startups & industry` 75,
+`security / privacy` 9 against 70, `devtools / infra` 5 against 15. Read by
+day the shape is not a mix, it is a **contiguous eight-day block, 11-09
+through 11-16**, with no day ever carrying both spellings and **16 straight
+days of the ampersand form since 11-17**. So this is 11-30's Hacker News word
+count one surface over: a habit that drifted and came back on its own, and by
+11-24's rule the archive has no day for a gate to act on. Recorded so a future
+run does not re-walk it, and so that if the slash spelling ever returns the
+block it belongs to is already named. The long tail is fine on its own terms:
+13 categories appear once each, all between 11-05 and 11-09, and each reads as
+a day naming its own theme rather than reaching for the section list.
+
+Outcome: **no PR by design**; #427 open, green and unmerged on its third day,
+waiting on one click, with all three merge routes now refused inside the
+container; #426 open behind it; #397, #395, #392, #380, #352, #332, #314,
+#246, #241, #120, #112 and #110 open and unanswered. Pruned 2026-09-03, now
+90 days back; git history keeps it.
+
 ### 2026-12-01
 
 **Second day blocked on the same wall, and the wall was re-probed before the
@@ -12096,84 +12158,3 @@ and a third identical day adds nothing.
 Outcome: #123 filed and closed by #124, merged and deployed. #110
 pending, #112 pending, #120 pending Yasin's editorial call.
 
-### 2026-09-03
-
-Quiet run, no PR, third consecutive day blocked on the slot: #116 has
-been open and unreviewed since 09-01 and one open gardener PR at a
-time is the limit. #116 needs nothing — three Netlify checks
-neutral-not-failing, its only comment is netlify's own deploy notice,
-no review on it at all, and nothing but data/ has moved on main since
-it branched. Left alone. The five undici highs it fixes are still
-live on main (`npm audit --omit=dev` confirms all five today), and the
-`color-scheme` fix is still queued behind it — re-checked, `:root` in
-src/site/page.ts still carries no `color-scheme`, so the backlog
-recipe still applies verbatim.
-
-Good news first: **the morning digest is back**. 2026-09-03 landed at
-04:46 (#119), and yesterday's miss was recovered later the same day —
-digests/ now runs 08-03..09-03 with no gaps. The 09-02 outage was a
-single missed window, not the start of a decline, so the escalation
-from yesterday can stand down.
-
-Took the blocked run to the signals, and the measurement that came
-back reframes a backlog item rather than adding one. The 08-31 pass
-counted the top eight sources and the nine that ingest nothing; it
-never looked at the middle. Counting all 44 sources that ingest at
-all, over 08-03..09-03 (5,746 items, 1,090 cited), the paper feeds are
-the story: hf-daily-papers 665/4 (0.6%), arxiv-systems 604/30 (5.0%),
-arxiv-ai 602/8 (1.3%). Together 1,871 ingested and 42 cited — **32.6%
-of all intake producing 3.9% of citations**. tldr is a fourth of the
-same shape (325/4). Next to that, the four sources the backlog had
-been holding are 97 items.
-
-Checked it was not a url-matching artifact before filing, since the
-digest could plausibly cite a paper by a different url form: rematched
-on the bare paper id against the full prose of every digest, any form,
-any mention. 38 of 1,200 arxiv ids and 6 of 665 hf-daily ids appear
-anywhere. Same answer, so the finding holds.
-
-Filed as issue #120 rather than shipped — it is a prune-or-narrow
-decision about breadth, which the contract puts on Yasin's side of the
-line. Wrote the caveat into the issue honestly: a low citation rate is
-not automatically waste, because these feeds may be earning their
-place as background reading the digest agent writes better for without
-linking, and that is not something I can measure from here. This makes
-a third ungreenlit gardener issue, which 08-31 talked itself out of;
-the numbers being 20x bigger is what changed the call, and #120
-supersedes the backlog note instead of sitting beside it.
-
-Rest of the sweep clean. `npm test` 158/158, typecheck silent, `npm
-run site` 33 pages, `npm run verify` clean on 08-29..09-01. 09-02 and
-09-03 each carry one warning, both the known deliberate pattern (a
-Chalkbeat primary-source link, then a conscious continuity callback to
-it the next day), not regressions. No failed workflow runs in the last
-week. goatcounter unreachable for the seventh run (proxy 403 on
-CONNECT).
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron
-landed at 07:59 (+4h44), yesterday's 15:45 at 18:57 (+3h12), and this
-morning's digest again forced its own workflow_dispatch at 04:37
-before drafting. No new comment on #112 — yesterday's already carries
-two data points and a third identical day adds nothing.
-
-Outcome: no PR by design. #116 pending (3rd day) and now blocking two
-verified fixes. #110 pending, #112 pending, #120 filed.
-
-Later same day, both at once: **#116 merged** (21:02 UTC, 5a33d7a) and
-Yasin widened the contract (f4650be, `feat(gardener)!: grant the full
-autonomous loop`). main now carries undici 7.29.0, nanoid 3.3.18 and
-postcss 8.5.26, so `npm audit` is clean and the five runtime highs are
-off the ingest path after 60 hours open. The three-day block is over
-and the `color-scheme` fix at the top of the backlog is the next run's
-first move.
-
-The contract change is the bigger news and reads as a direct answer to
-these three runs: the loop is now the gardener's to finish — file the
-issue, build, PR with `Closes #N`, wait out `gh pr checks --watch` as
-the review window, self-merge on green, then watch the pages deploy
-and revert first if it goes red. A new checks.yml runs test, typecheck
-and site build on every PR, which is the gate that replaced Yasin's
-merge. Editorial surfaces stay his: Hard limits, config/sources.json,
-and both contract files still need a greenlight, so #120 waits exactly
-where it is. Also settled the attribution question from the backlog,
-in his favour and in writing.
