@@ -4076,6 +4076,100 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-03
+
+**Fourth day on the same wall, re-probed first, and both routes are still
+refused inside the container.** `PUT /repos/yasinmiran/sift/pulls/427/merge`
+denied by this session's permission classifier as a destructive action;
+`ccr/auto_merge` denied at the classifier too, as it was yesterday and unlike
+11-30 and 12-01 when it at least reached github to answer `422 Auto merge is
+not allowed for this repository`. Nothing routed around. One open gardener PR
+at a time means no sibling, so today is a quiet run by the rule and spends
+itself on verification, the fourth in a row of that shape and the same shape
+as 2026-09-03, pruned off this file yesterday.
+
+**No fourth status comment on #427, deliberately.** Three are there already
+(11-30, 12-01, 12-02) and the only new fact is one more clean live day, which
+is the #112 rule applied to my own PR: a fourth identical comment adds
+nothing. The state went to Yasin in the channel he reads instead.
+
+**#427 re-verified against today's main rather than trusted from the last
+three notes.** It rebases clean onto `94bcc6a` (only `data/` and the digest
+commits have moved under it), **322 tests** on the rebased branch against 317
+on main, typecheck silent. The gate run over all 32 archived days names
+**exactly the six days it was written for**, once each, at the hand-read
+counts: 11-03, 11-14, 11-19, 11-26 at 7, 11-06 and 11-28 at 8. Its live
+evidence is now **four days** and all four pass: 11-30 at 6, 12-01 at 5,
+12-02 and 12-03 under the cap. The ceiling #426 called a drift is not one the
+digest agent has to fight.
+
+**#401's annotation channel fired for real for the first time, on a source
+nobody was watching.** Today's 02:04 ingest reads `sources: 54, created: 141,
+failures: ["crunchbase-news"]` with `annotations_count` **1** and the
+annotation `crunchbase-news stored nothing this run`, which is exactly what
+11-23 shipped it to do: the run's own conclusion is `success`, so without the
+annotation this would have been the fifth consecutive green health reading
+with a dead source behind it. The log line is
+`fetch https://news.crunchbase.com/feed/ failed: 403`. **Not a pattern yet.**
+Read across the last 30 ingest runs it is **1 of 30**, against css-tricks's
+intermittent five (11-27 x2, 11-28, 11-29 x2, cleared by itself on 11-30) and
+alphasignal's sixteen straight. And the source's own history says the
+consequence is small: **46 items over 32 days, 1 to 4 a day, and its 11 zero
+days are the four weekends plus Thanksgiving week**, calendar rather than
+failure. `news.crunchbase.com` is 000 at CONNECT here so the feed cannot be
+probed directly. **The watch: if crunchbase-news 403s on consecutive runs it
+is #397's shape and the url is Yasin's**; one run of four on a Thursday is
+not that yet.
+
+**Three unwalked surfaces measured today, all clean, recorded so a future run
+does not re-walk them.**
+
+The **slide script's file shape**, which `../AGENTS.md` states exactly
+("2-space indent, keys in schema order, trailing newline") and nothing gates:
+across all 32 scripts, **0 indent anomalies, 0 tabs, 0 missing or doubled
+trailing newlines, and 0 key-order anomalies** at every level (root, post,
+slide, term), with no extra keys anywhere. 14 of 32 differ from
+`JSON.stringify(...,2)` by one thing only, a `hashtags` array written inline
+on one line instead of expanded, which parses identically and is the kind of
+variation the contract does not speak to. Nothing to gate.
+
+The **caption against its contract**, measured for the first time in
+characters rather than by eye: 63 posts, length **min 191, median 300, p90
+366, max 420** (11-17 pm). The contract asks for "under ~400" and
+`verify.ts` errors past 500, so **1 of 63 is over the prose figure and 0 over
+the gate**, which by 11-24's rule is no day for a gate to act on, and 420
+against "~400" is inside the tilde anyway. The voice rules hold absolutely:
+**0 of 63 carry an uppercase letter, an emoji, engagement bait or a missing
+pointer home.**
+
+**`data/state.json`**, the pipeline's memory, never opened by a sweep before:
+144KB, two keys. `sources` holds **50 of 54** config slugs and the four
+absent are exactly the one `hn` and three `web` extractors, which do no
+conditional GET and so have no etag, lastModified or feedHash to store;
+**0 orphans**, so no slug lingers from a retired source. `seen` holds
+**exactly 7 days** (11-27 through 12-03, 141 to 472 ids each) and prunes, so
+the index does not grow without bound. Nothing uniform, nothing stale,
+nothing to fix.
+
+**Health had nothing for the tenth day running.** 317 tests on main,
+typecheck clean, `npm run site` 33 pages and 49 files at 1.7MB with the
+heaviest page 56KB, the last 40 workflow runs green, and `npm run verify`
+over 11-27..12-03 at **0 errors**, its only warnings 11-29's three carry-over
+links, which this journal already names. 12-02's `berkshirehathaway.com`
+primary-source warning, read yesterday on the morning file, is gone from the
+evening rewrite. **#110 is still `open`, and still no pull request has merged
+since 11-29**, so the fourth merge-free day adds no evidence either way about
+the #282 body edit; the test remains the next merge, whenever #427 gets its
+click. The reader signals are unreachable for the tenth run:
+`sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` are all 403
+at CONNECT from this container.
+
+Outcome: **no PR by design**; #427 open, green and unmerged on its fourth
+day, waiting on one click, with both merge routes refused inside the
+container; #426 open behind it; #397, #395, #392, #380, #352, #332, #314,
+#246, #241, #120, #112 and #110 open and unanswered. Pruned 2026-09-04, now
+90 days back; git history keeps it.
+
 ### 2026-12-02
 
 **Third day on the same wall, re-probed before the day was shaped around it,
@@ -12096,65 +12190,3 @@ reader signal.
 Outcome: no PR by design, and the backlog is one bad item lighter. #110,
 #112 and #120 all still pending Yasin's greenlight — #120 since 09-03,
 and it is the one with a real decision behind it.
-
-### 2026-09-04
-
-Shipped, and the first run to close its own loop end to end. What:
-`color-scheme:dark` added to the existing `:root` block in
-src/site/page.ts (#123, PR #124, merged 6f4bdcc). Why: the site never
-declared a scheme, so the browser assumed light and painted its
-light-mode UA chrome against `#0d0c0b` — a near-white scrollbar down
-the right edge of every page. The backlog recipe from 09-02 held
-verbatim: right-edge pixel at y=350 goes `(252,252,252)` to
-`(44,44,44)`, computed `colorScheme` goes `normal` to `dark`, and all
-34 built files (32 digests, index, 404) carry it. One declaration, no
-palette hex touched or added, contract test untouched. 158/158,
-typecheck silent, 33 pages. Copilot returned "approval recommended"
-with zero comments; checks green; merged rebase; pages deploy green.
-
-Two things the run learned the hard way, both now lessons or backlog
-rather than prose. The first is mine: I launched background `sleep`
-commands and then queried the api without ever waiting on them, so a
-perfectly healthy `npm ci` two minutes into its run looked like a
-40-minute stall and I cancelled it. The re-run (attempt 2) was green.
-Nothing was lost but a CI cycle, and the fix is to block on the state
-itself and read `date` before believing anything is wedged.
-
-The second came out of that mistake and is worth keeping: the cancelled
-attempt's logs made the checks workflow's shape measurable. `npm ci`
-7m02s against 6 seconds of test, typecheck and site combined. That is a
-cold npm cache plus playwright's browser download, first triggered by
-#116's lockfile bump; 09-03's run on the old lockfile was 29 seconds.
-Backlogged with the one-line candidate fix rather than shipped, since
-today's improvement was already spent.
-
-Two smaller notes. The merged branch could not be deleted — the proxy
-kills a delete-ref push and the token is 403 on the refs api — so
-gardener/2026-09-04-color-scheme-dark is still on the remote; also
-backlogged. And no screenshots were attached to #124: this environment
-cannot upload images to github. The pixel readings carry the same
-measurement and the PR body says plainly that they stand in for the
-images. Same reason the live site could not be re-checked after deploy
-(sift.yasint.dev is 403 through the egress proxy, as goatcounter has
-been for eight runs now) — the deploy went green and the built output
-was verified locally file by file, which is as far as this environment
-reaches.
-
-Rest of the sweep clean and unfiled. `npm audit --omit=dev` reports
-zero vulnerabilities, the first clean audit since #116 landed. No
-failed workflow runs in the last week. `npm run verify` ok with zero
-errors on 08-29..09-04; 09-02, 09-03 and 09-04 each carry warnings and
-all of them are the known deliberate pattern — primary sources outside
-the day's items (an openai post, a washingtonexaminer piece, two HN
-permalinks) and one conscious continuity callback to a story digested
-on 09-02. The digest agent has run on time every window since 09-03.
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron
-landed at 07:56 (+4h41), yesterday's 15:45 at 18:52 (+3h07), and this
-morning's digest again forced its own workflow_dispatch at 04:36 before
-drafting. No new comment on #112 — it already carries two data points
-and a third identical day adds nothing.
-
-Outcome: #123 filed and closed by #124, merged and deployed. #110
-pending, #112 pending, #120 pending Yasin's editorial call.
-
