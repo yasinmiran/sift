@@ -1,0 +1,2327 @@
+{
+  "day": "2026-12-04",
+  "generatedAt": "2026-12-04T04:09:28.294Z",
+  "items": [
+    {
+      "sourceSlug": "meta-engineering",
+      "externalId": "https://engineering.fb.com/?p=25140",
+      "title": "Using AI to Expand the Cryptanalytic Frontiers of AEGIS-128L",
+      "url": "https://engineering.fb.com/2026/12/02/security/using-ai-to-expand-the-cryptanalytic-frontiers-of-aegis-128l/",
+      "author": null,
+      "publishedAt": "2026-12-02T18:00:15.000Z",
+      "content": "We used AI to take a sharper measure of the safety margin of AEGIS-128L, a fast industry-standard cipher. We beat the best published cryptanalysis results on two distinct fronts: Our attacks went further into the cipher than earlier published work, and they needed only a tiny fraction of the data. The key insight was surprisingly simple: Where you change the input matters, not just how much of it you change. The full-strength cipher remains secure, and there’s no need to stop using it. As is standard practice for measuring a cipher’s safety margin, we attacked deliberately weakened versions that run fewer rounds of scrambling. The complete cipher held up, and we now have a sharper picture of how much margin it has. We built a framework for AI models to cross-check each other’s results. One model proposed ideas, a different model was rewarded for proving them wrong, and independent reviews rebuilt the key results from scratch. Only the claims that survived this cross-checking made it into this post. Because each model worked on different tasks, this is not a benchmark of AI models. Our goal is to strengthen confidence, not undermine it. Even a significant AI-assisted effort to break it left the full-strength AEGIS-128L unscathed, which is reassuring news these days where AI cryptanalysis continues to advance. By measuring its safety margin more precisely and sharing our methods, we help the industry make better informed decisions about the cryptography it depends on. Advanced AI models have crossed a threshold worth naming. They no longer merely produce plausible technical prose: They can actively form hypotheses, design a control to try to falsify them, revise when that control fails, write and debug the code validating them, and eventually converge on a set of sound claims. In other words, they can meaningfully advance science. The experiment described in this post illustrates this potential. Roughly a few weeks of AI-assisted research produced a PhD-chapter-scale body of work, including two cryptanalytic distinguishers that improve on existing literature against AEGIS-128L, an industry-standard cipher and CAESAR winner, and an audited log of validated and refuted claims. A further round of independent clean-room reviews then confirmed a theorem with proof for one of them. This represents more than a gain in productivity — it expands our knowledge horizon. Cryptanalysis is an unusually good place to test that scientific capability, and an unusually useful one to get right. The ciphers protecting internet traffic today play a crucial role in modern society, and our confidence in them does not always come from a mathematical proof. Most of the time, it comes from the fact that many skilled researchers have tried to attack them for years and failed. That empirical assurance comes from the scarcity of experts who can do original symmetric cryptanalysis. As a result, most deployed primitives may receive less scrutiny than their importance warrants. If AI can expand that capacity — not replacing the experts, but letting each of them cover far more ground — then the ciphers domain we all depend on can incrementally benefit with each successful defense. With that in mind, and inspired by Anthropic’s recent work using Claude Mythos Preview for cryptanalysis — which itself traces back to our very own Kristin Lauter et al.’s seminal work attacking lattice cryptography with transformers — we asked several advanced AI models to find weaknesses in AEGIS-128L, a high-speed AES-round-based authenticated cipher standardized in IETF RFC 10032. It makes for a good test case because it is a CAESAR winner that has been backed by active cryptanalysis literature. First, a brief note on terminology: Because breaking AEGIS completely is unlikely, cryptanalysts measure a cipher’s strength using a distinguisher — a statistical test that differentiates the cipher’s output from random noise. Since ciphers repeat an internal scrambling operation (a round) multiple times, building a distinguisher that works across more rounds represents progress in evaluating the cipher’s security margin. AEGIS-128L uses 10 rounds, and prior to our work the best distinguisher on the cipher’s observable output worked for only two of them. A Sharper Measure of AEGIS-128L’s Safety Margin We improved on the published state of the art on two fronts, and produced a sharper measurement of the safety margin of the AEGIS industry-standard cipher. On the output an adversary actually observes, we reach four of 10 rounds where the best published result (Shiraya et al., IET Information Security, 2023) reaches 2, and we do it with 2¹⁶ queries — 65,536 encryptions — against their 2¹²⁸, which is every nonce the cipher will ever accept. On an internal level, we match the published six-round reach using 2⁹⁶ times less data, turning a result that previously consumed the entire nonce space into an experiment that runs in minutes. Both follow from a single observation the literature had not thought to make: Where an attacker varies the input matters. The campaign additionally turned up an implementation flaw in the most widely used AEGIS library — secret material that is never erased — which we reported to its maintainers along with a proposed fix. None of our results impacted the full-strength AEGIS. The full 10-round cipher came through the campaign with no cryptanalytic finding against it; every result above is against a deliberately weakened version of the cipher, and all of them assume an adversary who chooses the nonce, which real deployments do not grant. Structuring an AI-Assisted Cryptanalysis Campaign The hard problem with AI-generated science is not producing plausible results. It is telling the real ones from the confident-sounding ones. We built the campaign structure around that problem rather than around the cryptanalysis: two cryptanalysis campaigns, followed by two whose only job was to invalidate the claims from the first two. Campaign 1 — targeting full AEGIS-128L, the null control: We exercised 17 standard attack strategies against full 10-round AEGIS-128L on a shared reference implementation anchored to the RFC’s published test vectors. Result? Nothing. We deliberately ran this first. A system that reports a finding every time you point it at a cipher is generating hallucinations; one that returns a clean null on a well-studied target has earned credibility for when it does report something. It was not empty, though. Along the way, the investigation noted that libaegis does not erase its internal state after use. If an attacker can already read process memory, the leftover state could help them decrypt or forge the affected data, though not recover the AEGIS key. The maintainers consider clearing this state the caller’s responsibility; we shared a hardening patch upstream that clears it inside the library, so a caller who forgets to do so is no longer exposed. Campaign 2 — targeting weakened AEGIS-128L, the regime with computable ground truth: We moved to round-reduced variants (i.e., AEGIS-128L using fewer than 10 rounds), where a complete invariant (cube sum) can be computed exhaustively and every claim is checkable rather than arguable. Here the model tried different approaches – sweeping round count, cube dimension, byte placement, keys and nonce bases — and found that byte placement is a free parameter the literature does not vary, and that it buys rounds. In other words, where you place the varying input bytes can yield a more capable distinguisher. Campaign 3 — the falsifier adversary: A different advanced model, explicitly rewarded for invalidating claims from Campaigns 1 and 2 rather than extending them. It found four genuine defects: a weak-key threshold misstated by a factor of 256; an algebraic identity presented as independent measurement; a minimality ladder with an uncontrolled variable; and a screening criterion restated as a result. Those claims were recorded as refuted. Campaign 4 — clean-room reconstruction: Three independent reviews, on separate RFC-anchored engines built without reading the originals, tasked with either proving or decisively rejecting the claimed results and proposed mechanisms that would explain them. The first review found a genuinely confounded control in the proof, overinterpreted its replacement, and concluded the proof claim should be refuted. That overarching conclusion was wrong. The two later reviews independently found the error and recovered the correct proof. Had we stopped after the first review, we would have retracted a true theorem. Models used: Campaigns 1 and 2 ran on Anthropic’s Claude Opus 5; Campaign 3 ran on an internal Meta model; Campaign 4 combined Claude Opus 5 and OpenAI Codex GPT-5.6. We selected models considered advanced at the time of realization of this experiment, without any specific preference. The models were pointed at different sets of tasks, and therefore this should not be read as any type of model benchmark; no conclusion should be drawn about which model is stronger. The lessons came from cross-validating and cross-refuting each other’s claims using independent contexts. How We Beat the Best Published Results on Round-Reduced AEGIS-128L In this section we describe the main findings of our investigation. First, we introduce the three concepts needed to follow the results, so that no background in cryptanalysis is required. Then we show that where an attacker varies the input changes how deep the analysis reaches, present the two results that improve on the published literature, prove the first of them, and look at what the automated tooling used by the field makes of the same question. We close with what all of this means for the community. The Three Ideas Behind the Results The nonce is the attacker’s handle: Every message encrypted with AEGIS-128L carries a 16-byte public value called a nonce, whose job is to ensure that encrypting the same text twice does not produce the same output twice. It is not secret, and in the threat model this literature works in, the attacker is allowed to choose it. Those 16 bytes are the only thing an analyst gets to vary. The zero-sum test is the distinguisher: Pick a few nonce bytes, encrypt under every combination while holding the rest fixed, and sum the results bitwise. A zero sum across all keys indicates non-random structure, creating a distinguisher. Sweeping these inputs forms a cube (e.g., two bytes costs 2¹⁶ encryptions; four bytes costs 2³²). The more rounds the zero sum survives, the smaller the cipher’s security margin. Position of the bytes: AES-style ciphers mix bytes laid out in a 4×4 grid column by column after shifting rows. Four bytes on the same diagonal feed into one column, while four on different diagonals feed into four distinct columns. Input position determines how bytes spread through the cipher and how long balance survives. Byte Placement Matters Indexing AEGIS-128L’s 16 nonce bytes by AES diagonal reveals that byte placement significantly affects distinguisher performance. While classical attacks use a diagonal cube (four bytes in one diagonal), selecting a transversal cube — one byte in each of the four diagonals — achieves balance (Σ S[3] = 0) after six rounds at 2³² encryptions, whereas, at the keys we tested, diagonal and partial-diagonal placements fail. In these tests, every configuration varies four nonce bytes, costing 2³² encryptions: about 4 billion, or a few minutes of one machine’s time. Diagonal coverage measures how many distinct diagonals those four bytes occupy when testing for a zero sum (Σ S[3] = 0) after six rounds on one of the cipher’s internal state words. A zero sum indicates a distinguisher; a non-zero sum means the output appears random. In these tests, the threshold is sharp at coverage 4 (one varied byte in each of the four diagonals), not a gradient: Three diagonals buy nothing that one diagonal does not. And the winning shape is not a lucky individual choice, but a family — all 256 members of the transversal family balance, and the proof covers every one of them. The mechanism is simple enough to state in a sentence: Where you place the varied input bytes matters, not just how many you vary. The evaluations vary cube dimension but hold placement fixed. Placement is free, and it is worth rounds. The Impact of the New Distinguishers There are two places to run that test, and they are not equally meaningful. The cipher carries eight internal state words that nothing outside the algorithm ever sees, and it produces a keystream, which is the value actually combined with the message and therefore the one an adversary can observe. A result on the keystream is worth more than a result on the internal state. We have one of each, and they improve on different published baselines. Internal state — six of 10 rounds at 2³² data: The best published integral result reaches the same six rounds, but requires 2¹²⁸ — the entire nonce space, with no data margin above it. Same round count, 4 billion queries instead of all of them. We do not claim to beat the round count; we claim to reach it practically. A distinguisher that consumes every nonce a cipher will ever accept is a statement about the design; one that runs in minutes on a laptop is an experiment. This result is also proved: It holds for every key, every nonce base and every transversal placement, and two independent clean-room reviews reconstructed the proof (Campaign 4). Observable keystream — four of 10 rounds at 2¹⁶ data (two nonce bytes in different diagonals): The published comparator is two rounds at 2¹²⁸; we reach twice as far on 65,536 queries (a number a laptop gets through in under a second). That is two additional rounds (4 vs. 2), and it is the more consequential of the two because the keystream is a quantity an adversary actually observes — for an all-zero message, the RFC’s own published ciphertext is this value. The internal-state result lives on a word nobody sees, a limitation the published work applies to its own results too. We established this by measurement rather than proof: The sum came out zero in all 480,000 tests we ran across 5,000 random keys. Why does this work? For the internal state result, the zero-sum balance survives because the cipher’s internal complexity grows gradually enough over early rounds. Spreading the input across different diagonals prevents the cipher’s core mathematical operations from mixing the input bytes too quickly. This keeps the overall algebraic complexity low enough that the inputs cancel each other out completely up to round 6, before the cipher’s feedback loop fully scrambles the state at round 7. Why automated tools missed this: Traditional security evaluations rely heavily on automated analysis tools. However, when we ran standard automated models, they failed to detect any difference between byte placements — predicting identical outcomes where real-world tests showed clear contrast. The tools aren’t incapable of seeing the distinction, but standard configurations simply overlook it. This raises a broader question: How many published security limits reflect the boundary of automated tools rather than the algorithm itself? An implementation fix: Campaign 1 found that libaegis never erases its secret state, in upstream HEAD across all six AEGIS variants. That matters because a leftover state snapshot would let an attacker who can already read process memory decrypt or forge the affected data, though not recover the AEGIS key. The obvious patch is worse than useless on the hot path — wiping a working copy the compiler was keeping in vector registers forces it to spill, manufacturing the exposure the wipe was meant to remove. Our rule is to erase a secret once the code is finished with it, and treat a copy written back into a live state object as still in use. We shared it with the libaegis maintainers as a proposed fix. What This Means for the Industry and Cryptographic Communities For the cryptographic community: Placement is a knob the standard evaluation does not turn. Analyses of AES-round-based designs vary how many input bytes get swept but hold their positions fixed. Turning it doubled the best published keystream reach on AEGIS-128L, from two rounds to four, while cutting the data from 2¹²⁸ — every nonce the cipher will ever accept — to 65,536 queries, and matched the published six-round internal result on 2⁹⁶ times less data. The measured margin on the quantity an adversary observes is now six rounds rather than eight — still wide, and still out of reach without the nonce control real deployments do not grant. The mechanism is a property of how AES rounds route bytes rather than of AEGIS, so any design in this family can be re-examined for the computational cost of changing byte indices. Just as consequential, the automated tooling the field relies on to certify this class of property returns the same verdict for both placements and the published byte-level method stops three rounds short of what the cipher actually does (a finer bit-level model, two) — a published bound can measure the reach of the method that produced it rather than the strength of the primitive. For the AI and scientific communities: A machine produced these results, and a human can independently re-check every headline number on a single laptop — the work was built to be falsifiable, not merely reported. A few weeks produced a PhD-chapter-scale body of work, which puts the binding constraint on AI-assisted science squarely on verification rather than generation. Four things about that generalize: A null-result control is worth more than a finding. Any AI-for-science pipeline needs a target where the correct answer is “no”: Campaign 1 returning nothing against the full cipher is what makes Campaign 2 credible. Ground truth should be computable, so claims can be verified exhaustively instead of debated. Expect adversarial passes to introduce errors as well as remove them: Campaign 3 deleted four false claims, and Campaign 4’s first review refuted a true theorem, which took two further independent reviews to repair. Independence of context matters as much as independence of model: Re-running a review on the same model with no memory of the earlier work surfaced mischaracterizations it had defended the first time. The honest summary is that the models did the exploration and generated both the results and the errors, and the burdensome part was verification — which is exactly what Anthropic reported. For Meta, and organizations in the same position: The industry heavily depends on cryptography, so the industry should be discovering where its limits are. Attacking promising industry-standard primitives and publishing the outcome, whether it is a finding or a null, is a more efficient way to learn those limits than reading them in someone else’s paper. The same logic applies to the capability itself. If AI models make original cryptanalysis dramatically more accessible, that is equally true for the other side, and the useful response is to build the muscle early rather than wait and see. Concretely, the campaign left the ecosystem better than it found it. A standardized primitive now has a sharper published margin, and we reported the libaegis gap to its maintainers, along with a proposed fix. Conclusion Full 10-round AEGIS-128L came through a sustained campaign with no cryptanalytic finding against it, and that null is meaningful precisely because the same pipeline found real structure the moment the cipher was weakened. On the round-reduced variants, cube placement turned out to be a free parameter the published evaluations hold fixed. Varying it let us match the best published six-round internal reach with 2⁹⁶ times less data, and double the best published keystream reach from two rounds to four. The six-round internal result carries our proof for every key. In this work the four-round observable result is a measurement; a separate proof by Shay Gueron is forthcoming. Along the way the campaign also identified a hardening gap in libaegis, which we reported to its maintainers along with a proposed fix. The result we find most interesting is not about AEGIS at all. The automated tooling the field uses to certify this class of property returns the same verdict for both cube shapes, and the published byte-level method stops three rounds short of what the cipher actually does. A published bound can measure the reach of the method that produced it rather than a property of the primitive — and there is no reason to think AEGIS is the only place that happens. The methodology is the part we would most like others to take. A null-result control, a regime where ground truth is computable, and successive independent adversarial passes gave us a set of claims that survived four rounds of attack and a clear record of the ones that did not. That structure is what makes AI-assisted science checkable, and it is transferable to any target where those three ingredients can be arranged. The full paper, including the proof and the complete limitations discussion, is in preparation. Acknowledgments We thank Taylor Dougherty, Isaac Elbaz, Kyle Gerstenschlager, Shay Gueron, Assaf Keren, Ed Knapp, Will Lowe, Forrest Mertens,Madhukar Rao, Chris Wiltz, and everyone else who reviewed this work for their feedback and support. The post Using AI to Expand the Cryptanalytic Frontiers of AEGIS-128L appeared first on Engineering at Meta.",
+      "topics": [
+        "devtools-infra"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50736151",
+      "title": "Man hooks up his 1994 Jeep Cherokee to ChatGPT",
+      "url": "https://www.thedrive.com/news/man-hooks-up-his-1994-jeep-cherokee-to-chatgpt-and-the-results-are-astounding",
+      "author": "thehoff",
+      "publishedAt": "2026-12-02T21:04:24.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 188,
+      "comments": 105
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50736311",
+      "title": "Launching S3 Wormhole",
+      "url": "https://www.daemonology.net/blog/2026-12-02-Launching-S3-Wormhole.html",
+      "author": "lewww",
+      "publishedAt": "2026-12-02T21:15:08.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 177,
+      "comments": 48
+    },
+    {
+      "sourceSlug": "stripe-blog",
+      "externalId": "https://stripe.com/blog/pqc",
+      "title": "Securing internet commerce with post-quantum cryptography (PQC)",
+      "url": "https://stripe.com/blog/pqc",
+      "author": null,
+      "publishedAt": "2026-12-03T00:00:00.000Z",
+      "content": "To balance the urgency of PQC migration with the reliability Stripe users expect, we’re accelerating our rollout of PQC support over the coming weeks. Stripe expects to support post-quantum key exchange algorithms for compatible clients across our customer-facing dashboard and API by December 31, 2026.",
+      "topics": [
+        "devtools-infra"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/ai-sdk-7-1",
+      "title": "AI SDK 7.1",
+      "url": "https://vercel.com/blog/ai-sdk-7-1",
+      "author": "Gregor Martynus",
+      "publishedAt": "2026-12-03T00:00:00.000Z",
+      "content": "Today we are announcing the release of AI SDK 7.1. AI SDK 7 gave you the primitives to build end-to-end production agents and frameworks, and 7.1 adds the controls you need to manage the long-running tasks and loops they run at scale. That includes steering in-flight turns, scaling to large toolsets, recovering from mid-stream errors, and tracing multi-process workflows as a single run. AI SDK 7.1 adds control and durability across 9 categories: AI SDK also moves to a fixed : monthly minor releases and one major release per year.release cadence AI SDK now follows a fixed release schedule: AI SDK 5 support ends at the end of 2026. AI SDK 6 support ends on June 1, 2027. AI SDK 7 introduced , one API to run established agent harnesses such as Claude Code, Codex, and Pi. It gains five more harnesses and steering for Codex, alongside the first provider-independent tools.HarnessAgent Teams standardize on different coding agents, and each agent has its own sessions, events, and tool formats. Five more runtimes plug into : Cline, Cursor, fx, GitHub Copilot, and Grok Build. Like the existing adapters, each new adapter normalizes the runtime's sessions, stream events, tools, and usage into the harness contract, so you can swap harnesses without changing your integration layer.HarnessAgent Learn more about .harness adapters The Codex adapter now connects to the Codex app-server, which lets you steer a turn: you can send another user message while the turn is still running instead of waiting for it to finish. To steer , , and , see .generateTextstreamTextToolLoopAgentSteering Learn more about the .Codex harness adapter AI SDK 7.1 includes first-party tools for running shell commands, reading web content, and discovering tools on demand. They work with any model that supports tool calling. runs commands in the sandbox session you pass as . reads web pages and documents by URL, with domain allowlists or blocklists.@ai-sdk/tool-bashexperimental_sandbox@ai-sdk/tool-web-fetch For agents with many tools, lets the model find the tools it needs without loading every definition up front. Mark tools with ; matching tools become available on the next step after a search.toolSearch()deferLoading: true Learn more about .tools Agents answer many small classification questions: which team owns a ticket, how severe it is, and whether the customer wants a refund. Writing a structured output call for each one is repetitive, and the answers have to be validated before you can branch on them. answers a set of named choice, score, boolean, and bounding-box questions about one shared in a single call. The state can be text, JSON, or a combination of text, files, and JSON. Answers are typed: a choice answer is a union of the option keys you defined.experimental_decidestate Boolean answers include a , the model's estimate that the answer is true, so you can route on a threshold. Native decision models can also return probability distributions for choice and score answers. Use a native decision model where a provider offers one, and a language model adapter where it does not.probability Learn more about .decisions Jobs like classifying a backlog, summarizing support tickets, or generating images for a catalog can now run in the background instead of keeping a request open. submits text or image requests and returns a serializable batch reference. and retrieve the status and results later.experimental_startBatchexperimental_getBatchStatusexperimental_getBatchResults Where the provider supports them, you can also cancel a batch with , list batches with , and pass a to be notified on completion.experimental_cancelBatchexperimental_listBatcheswebhookUrl Text requests can use different models and include tool definitions. Client tools are not executed in a batch: tool calls are returned to your application. Batch processing is available for AI Gateway, Anthropic, Google, OpenAI, and xAI. Learn more about .batch processing Previously, users who noticed a problem in the middle of a run had to wait until the end of the turn or abort the job and start over. Experimental steering lets you correct , , and while they run.generateTextstreamTextToolLoopAgent Create a steering object with and pass it as . adds a user message at the next step boundary without interrupting running tools. holds a follow-up until the agent has finished its current task.experimental_createSteering()experimental_steeringsteer()queue() and resolve with an outcome that tells you whether the message was delivered. Pass an to make retries safe: sending a message again with the same returns the outcome of the first message. Steering messages are streamed as parts, added to the assistant message by , and listed on each step so you can save the full conversation.steer()queue()ididsteering-messageuseChat Learn more about .steering Experimental realtime support in AI SDK 7 covered direct, turn-based browser sessions. In 7.1, speech, transcription, and translation can stream as well, and realtime sessions can run continuously, connect through your server, or use provider-managed transports. Spoken responses feel slow when listeners have to wait for the full text before any audio starts to play. To make speech experiences feel naturally realtime, turns text into audio as it arrives. It accepts a complete string or a stream of text, including the of , so playback can start before the model has finished writing.experimental_streamSpeechtextStreamstreamText Learn more about .streaming speech For live audio input, produces transcript updates before the audio stream is complete, and translates live speech into audio and text in the target language.streamTranscriptionstreamSpeechTranslation now also returns separate word timings in , and accepts to request word or segment timestamps.transcribewordstimestampGranularities Learn more about , , and .transcriptionword and segment timingstranslation In AI SDK 7, realtime sessions were turn-based and connected the browser directly to the provider with a short-lived token. In 7.1, three more connection types are available: Learn more about and .realtimecontinuous conversations is a chat transport for that sends chat requests and receives UI message streams over one persistent WebSocket connection. It supports cancellation and sequence-based resume.WebSocketChatTransportuseChat Learn more about .WebSocketChatTransport Agents with many tools run into two problems: Code mode and tool search address these problems by moving multi-tool orchestration into code outside the context window and loading tool definitions on demand instead of up front. With , the model writes JavaScript or TypeScript that calls your tools inside an isolated QuickJS sandbox. That code can call tools concurrently, combine their results, and filter large responses before anything returns to the model's context.@ai-sdk/code-mode Use with , , or to choose which tools code mode can call and which the model can still call directly.experimental_toolCallersgenerateTextstreamTextToolLoopAgent Learn more about .code mode Generating a video can take several minutes, and AI SDK 7's keeps the call open until it finishes. experimental_generateVideo 7.1 lets you start a video generation and check its status later, or get notified via webhook, and adds first/last frame and reference inputs. starts a video generation and returns a serializable operation reference immediately. experimental_startVideo Store the operation and check it later with , or pass a to get notified where the provider supports it.experimental_getVideoStatuswebhookUrl Pass first and last frame images through , and reference images or videos through , to anchor a video to existing assets.frameImagesinputReferences Learn more about .video generation Agents in production need limits and recovery: bounded tool execution, different settings per step, and a way to survive a provider error in the middle of a stream. AI SDK 7.1 introduces tool concurrency limits, per-step model settings, step error hooks, first-content timeouts, mid-stream retries, and low-memory streaming so long runs stay bounded and recoverable. By default, AI SDK runs multiple tool calls in a step concurrently. When later calls depend on side effects from earlier ones, you can now use in , , or to cap parallel execution. Setting it to runs calls sequentially in the order the model generated them.toolCallConcurrencygenerateTextstreamTextToolLoopAgent1 Learn more about .tool call concurrency can now override model call settings such as , , and for an individual step. This is useful when tool-calling steps need more deterministic sampling than the final response.prepareSteptemperaturemaxOutputTokensreasoning Learn more about .loop control now runs instead of when a step fails without producing a result. For example, it runs if a provider request throws an error or a stream closes without output.onStepErroronStepEnd Also, the timeout aborts a step when its stream opens but no content arrives within the limit.firstChunkMs Learn more about and .lifecycle callbackstimeouts only catches failures before a response starts streaming. To recover from provider errors that arrive mid-stream, now adds an opt-in option.maxRetriesstreamTextstreamRetries Each retry reruns only the failed model step, preserving earlier completed steps, their tool results, and any output already emitted to the stream. Learn more about .stream retries By default, buffers a copy of the stream for replay and retains the final output. That overhead isn't necessary for long, single-pass streams. The new function accepts the same options without the replay buffer, and for plain text streaming, skips holding the full generated text in memory.streamTextexperimental_streamTextLowMemory Learn more about .low-memory streaming AI SDK 7.1 extends with two new features: WorkflowAgent previously only supported streaming. Use for durable execution when you need the completed result without a stream. It uses the same durable tool loop as .WorkflowAgentgenerate()stream() Learn more about .WorkflowAgent Because a run can suspend and resume across different processes, it's hard to view the full execution as a single trace. The new durable OpenTelemetry bridge stitches those steps into one agent operation, preserving the original timestamps on every model and tool span.WorkflowAgent Learn more about .durable tracing Install AI SDK 7.1 with one command. Read more with five new harness adapters (Cline, Cursor, fx, GitHub Copilot, and Grok Build), mid-turn steering for Codex, and provider-independent bash and web fetch tools.Harnesses and tools with for choice, score, boolean, and bounding-box questions.Typed decisionsexperimental_decide with background text and image generation.Batch processing with corrections and queued follow-ups for running agents.Steering with streaming speech, transcription, and translation, continuous realtime sessions, and a WebSocket transport for .Realtime and streaming audiouseChat with sandboxed tool orchestration and on-demand tool discovery.Code mode and tool search with start and status functions, frame images, and reference inputs.Async video generation with tool call concurrency, per-step call settings, step error callbacks, a first-content timeout, stream retries, and low-memory streaming.Agent and streaming controls with and one OpenTelemetry trace per durable run.Durable agentsWorkflowAgent.generate() with new features, on the Monday closest to the 1st of each month, except January.Monthly minors , published in June in place of that month's minor release.One major per year , with all applicable bug fixes backported. After that, only critical security fixes are backported for another six months.One year of full support for prior majors through an application-owned WebSocket relay or browser WebRTC.Continuous OpenAI Live conversations , where a trusted server opens the WebSocket instead of creating a browser token.Server-owned connections , where the provider handles the audio transport and your server creates and closes the sessions.Provider-managed transports Non-streaming execution via .generate() A durable OpenTelemetry bridge that stitches runs that suspend and resume across processes into a single trace. Release cadence Harnesses and tools Typed decisions Batch processing Steering Realtime and streaming audio Code mode Async video generation Agent and streaming controls Durable agents Get started New harness adapters Codex steering First-party tools Streaming speech Streaming transcription and translation Realtime connections WebSocket chat transport Start and status Frame images and reference inputs Tool call concurrency Per-step call settings Step errors and first-content timeout Stream retries Low-memory streaming WorkflowAgent.generate() Durable tracing The model orchestrates tools one step at a time and passes every intermediate result through its context. Every tool definition takes up room in the prompt whether the model needs it or not.",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography",
+      "title": "Vercel’s response to the NSA guidance on post-quantum cryptography",
+      "url": "https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography",
+      "author": "Malte Ubl",
+      "publishedAt": "2026-12-03T05:00:00.000Z",
+      "content": "On December 2, the NSA to accelerate industry-wide movement to post-quantum cryptography.issued guidance The notice was published in response to recent advances in AI’s mathematical and cryptographic capabilities. U.S. agencies emphasized that there is no immediate, widespread threat today, and Vercel has already deployed protections that follow NSA best practices: Still, preparation for a post-quantum future is a priority, and we are already taking steps to ensure our customers’ workloads stay safe. We are moving digitally signed OIDC tokens to post-quantum algorithms and are ready to roll out post-quantum TLS certificates automatically as certificate authorities adopt new standards and browsers implement them with no customer action required. Here are the layers of protection on Vercel across incoming traffic, outgoing traffic, and authentication. Users access agents and applications running on Vercel through browsers, API clients, and other agents. The communication between those systems happens over , which encrypt traffic in transit and verify that the servers clients connect to are who they claim to be.Transport Layer Security (TLS) connections Vercel already prefers TLS 1.3 (the latest standard), requires TLS 1.2+, and has enabled by default since .X25519MLKEM768November 7, 2025 is a hybrid algorithm that pairs classical and post-quantum encryption, so an attacker would have to break both. Modern browsers including Chrome, Firefox, and Safari use it automatically today.X25519MLKEM768 Vercel also .manages and renews TLS certificates automatically Today those certificates use RSA-2048 signing keys, which the NSA guidance treats as an acceptable interim state, and we are moving them to ECDSA P-384 keys as certificates renew, with no action required. P-384 is a stronger classical algorithm. No publicly trusted post-quantum certificates exist yet (broader availability is expected in 2027), and Vercel will roll them out automatically as certificate authorities and browsers adopt them with no customer action required. Workloads on Vercel also make outgoing connections to external APIs, services, and private endpoints. Because both sides of a connection negotiate TLS together, post-quantum protection depends on both your runtime and the destination you are calling. All supported versions of Node.js on Vercel already support , and we are updating the Python runtime to use post-quantum ciphers (no customer action will be required). X25519MLKEM768 Earlier releases of Node.js 22 and 24 required an update for this, which Vercel has already applied for our customers. For applications still running Node.js 20 or older, we recommend , both for automatic post-quantum protection and for broader runtime security updates (many of which are critical). upgrading to Node.js 24 or later If your workloads connect to destinations hosted outside Vercel, check that those services support post-quantum TLS so those connections are protected as well. Beyond encrypting traffic, applications and agents on Vercel also need to verify the identity of a user or service making a request before granting access. For example, to confirm a logged-in user’s session or authorize access to an external API or database, systems exchange a signed token so the receiving side can trust that the request wasn’t forged. Vercel is migrating issued by to post-quantum algorithms such as ML-DSA. Validation support across the ecosystem is already strong, and we will roll out the change carefully to ensure no disruption since post-quantum signatures are significantly larger than classical signatures.OIDC tokensVercel KMS Many JSON Web Tokens (JWTs) that applications use internally are signed with shared-key (symmetric) algorithms, which are not affected by the NSA guidance and do not need to change. We will share more specific guidance on authentication tokens as post-quantum support matures. Moving to a post-quantum web will require coordinated work across browsers, certificate authorities, and cloud platforms. Workloads on Vercel follow best practices recommended by the NSA today. We deployed post-quantum key exchange in 2025 for 100% of our customers, and we will continue to handle platform upgrades automatically as further standards mature. For your agents and applications, it is still more important than ever to keep your runtimes current and check the external endpoints you depend on. Vercel is committed to transparently upgrading our platform and managed runtimes with little or no action required from you. Learn more about how Vercel protects your workloads in our .security documentation Read more Domains hosted on Vercel already follow current TLS best practices using post-quantum cryptography by default Current Vercel runtimes already support post-quantum TLS for outgoing connections Incoming TLS connections Outgoing TLS connections Authentication tokens (OIDC and JWTs) Protecting workloads in a post-quantum web TLS certificates OIDC tokens JWTs",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "openai",
+      "externalId": "https://openai.com/business/customer-stories/pillsbury",
+      "title": "Pillsbury is rethinking access to its collective legal knowledge",
+      "url": "https://openai.com/business/customer-stories/pillsbury",
+      "author": null,
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "content": "Chief AI Officer Oz Benamram explains how AI could help lawyers draw on the firm’s prior work while keeping legal judgment in their hands.",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "openai",
+      "externalId": "https://openai.com/index/how-we-measure-alignment",
+      "title": "How we measure alignment",
+      "url": "https://openai.com/index/how-we-measure-alignment",
+      "author": null,
+      "publishedAt": "2026-12-03T12:00:00.000Z",
+      "content": "We measure alignment through static evals, monitoring during training and deployment, and adversarial auditing. We explain what each approach can reveal and where it falls short.",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "google-ai-blog",
+      "externalId": "https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/",
+      "title": "3 Gemini holiday trends — and prompts to try",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/",
+      "author": "Sarah Armstrong",
+      "publishedAt": "2026-12-03T14:00:00.000Z",
+      "content": "See what Gemini trends reveal about 2026 holiday gift shopping, travel plans, and kitchen swaps — plus prompts to try.",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50746009",
+      "title": "Show HN: Nixorium – NixOS fleet management, in daily use in my school's labs",
+      "url": "https://github.com/giovantenne/nixorium",
+      "author": "zener79",
+      "publishedAt": "2026-12-03T14:15:12.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 130,
+      "comments": 49
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50747415",
+      "title": "Adobe Acrobat Pro 2020 perpetual license no longer supported",
+      "url": "https://community.adobe.com/questions-9/adobe-acrobat-pro-2020-perpetual-license-won-t-active-since-today-1658778",
+      "author": "JamesHist",
+      "publishedAt": "2026-12-03T15:40:23.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 307,
+      "comments": 220
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50747426",
+      "title": "Fingerprinting Chess Players by Their Move Timings",
+      "url": "https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings",
+      "author": "healeycodes",
+      "publishedAt": "2026-12-03T15:40:53.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 107,
+      "comments": 32
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/c55424f4-eec8-49fc-9df7-e26ed8a05d1f",
+      "title": "LM Studio's Bionic Now Reads Your Gmail and Drive Without Extra Setup",
+      "url": "https://alphasignal.ai/news/lm-studio-s-bionic-now-reads-your-gmail-and-drive-without-extra-setup",
+      "author": "LM Studio",
+      "publishedAt": "2026-12-03T15:53:22.000Z",
+      "content": "LM Studio's Bionic agent now plugs into Gmail, Calendar, and Drive through an audited Google OAuth flow, with local or cloud model routing. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/19f16a42-48a1-47f9-a60e-04bb49598bde",
+      "title": "OpenCode Adds MiniMax M4, a 2.74T Model Beating GPT-6.2 Sol",
+      "url": "https://alphasignal.ai/news/opencode-adds-minimax-m4-a-2-74t-model-beating-gpt-6-2-sol",
+      "author": "OpenCode",
+      "publishedAt": "2026-12-03T16:10:15.000Z",
+      "content": "OpenCode Go adds MiniMax M4, a 2.74T-parameter multimodal MoE with 1M context, giving terminal coding agents a frontier open-weight option at flat-rate pricing. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50748168",
+      "title": "How far behind are open-weight models?",
+      "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+      "author": "ModelForge",
+      "publishedAt": "2026-12-03T16:22:57.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 570,
+      "comments": 459
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/6db51deb-614a-42f0-8085-49dbc74b6973",
+      "title": "Artificial Analysis Turns Benchmark Data Into an Open-Source AI Router",
+      "url": "https://alphasignal.ai/news/artificial-analysis-turns-benchmark-data-into-an-open-source-ai-router",
+      "author": "Artificial Analysis",
+      "publishedAt": "2026-12-03T16:26:38.000Z",
+      "content": "Artificial Analysis released Tokedex, a self-hosted LLM gateway that routes requests across providers using its own benchmark data, with full observability and no vendor lock-in. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/0cf6bdce-572f-46ee-a58d-f4583f556990",
+      "title": "Salesforce Releases SOV-Omni-1-Mini, a Self-Hosted Open Voice Agent",
+      "url": "https://alphasignal.ai/news/salesforce-releases-sov-omni-1-mini-a-self-hosted-open-voice-agent",
+      "author": "Artificial Analysis",
+      "publishedAt": "2026-12-03T16:31:29.000Z",
+      "content": "Salesforce releases SOV-Omni-1-Mini, a 31B open-weight audio-native model that posts 44.9% on Sierra's τ-Voice 2.0 customer-service benchmark. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50748433",
+      "title": "Laravel for COBOL",
+      "url": "https://github.com/pihedy/laravel-cobol",
+      "author": "choult",
+      "publishedAt": "2026-12-03T16:37:44.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 402,
+      "comments": 124
+    },
+    {
+      "sourceSlug": "google-ai-blog",
+      "externalId": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/",
+      "title": "The latest AI news we announced in November 2026",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/",
+      "author": "News from Google Team",
+      "publishedAt": "2026-12-03T17:00:00.000Z",
+      "content": "Here are Google’s latest AI updates from November 2026",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/834f8e86-7b6e-4cc0-9bec-e8c0352edf06",
+      "title": "Hark Labs Brings Its Cloud AI Agent Hark Pro to Windows PCs",
+      "url": "https://alphasignal.ai/news/hark-labs-brings-its-cloud-ai-agent-hark-pro-to-windows-pcs",
+      "author": "Hark",
+      "publishedAt": "2026-12-03T17:11:47.000Z",
+      "content": "Brett Adcock's personal AI agent now runs natively on Windows PCs, bringing its cloud computer, memory, and task automation to the desktop by popular demand. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/283bf511-3062-4543-a9f9-cefe0dbee2a0",
+      "title": "Microsoft's MAI Transcribe 2.5 Cuts Speech Errors by 23% at the Same Price",
+      "url": "https://alphasignal.ai/news/microsoft-s-mai-transcribe-2-5-cuts-speech-errors-by-23-at-the-same-price",
+      "author": "Microsoft AI",
+      "publishedAt": "2026-12-03T17:15:52.000Z",
+      "content": "Microsoft's upgraded speech model transcribes an hour of audio in under 6 seconds, tops multilingual leaderboards, and supports 10,000 custom keywords per request. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/b6614085-0c0d-4a59-ba1e-37eae1c71952",
+      "title": "speech.cpp Brings a Full Local Voice Pipeline to C++ Without Python",
+      "url": "https://alphasignal.ai/repo/speech-cpp-brings-a-full-local-voice-pipeline-to-c-without-python",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T17:16:59.000Z",
+      "content": "A single C++ binary runs Qwen3-TTS, Qwen3-ASR, Irodori-TTS, Parakeet and Silero VAD on Metal, Vulkan or CPU behind an OpenAI-compatible API. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50749139",
+      "title": "Rex is now available to everyone",
+      "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+      "author": "kylebarron",
+      "publishedAt": "2026-12-03T17:20:53.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 723,
+      "comments": 247
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2bee45a0-9242-46f5-bcfd-fb405f0dad9a",
+      "title": "Amazon's Ergo Tops US Open-Weight Labs With $0.28 Agent Tasks",
+      "url": "https://alphasignal.ai/news/amazon-s-ergo-tops-us-open-weight-labs-with-0-28-agent-tasks",
+      "author": "Arena.ai",
+      "publishedAt": "2026-12-03T17:24:57.000Z",
+      "content": "Arena.ai's Agent Arena Index crowns Amazon's new 1.1T open-weights Ergo as the top US open lab, with a median task cost 41% below the leader. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f52de351-8f2f-4f3e-88d0-8c82720366b9",
+      "title": "Datacurve's Qwen3.8-Flash-Next Training Run Broke Five Systems at Once",
+      "url": "https://alphasignal.ai/news/datacurve-s-qwen3-8-flash-next-training-run-broke-five-systems-at-once",
+      "author": "Datacurve",
+      "publishedAt": "2026-12-03T17:30:00.000Z",
+      "content": "Datacurve finetuned a 176B MoE model at 256k context on 128 H200s, surfacing seven infra bugs that silently corrupt long-horizon RL. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50749376",
+      "title": "Prelude 9B open European model",
+      "url": "https://openeurollm.eu/blog/prelude-announcement",
+      "author": "magru",
+      "publishedAt": "2026-12-03T17:32:51.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 833,
+      "comments": 210
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/a6def706-5606-4106-8084-37902db8b794",
+      "title": "Krea Bots Gives AI Creative Agents Persistent Roles and Shared Memory",
+      "url": "https://alphasignal.ai/news/krea-bots-gives-ai-creative-agents-persistent-roles-and-shared-memory",
+      "author": "Krea",
+      "publishedAt": "2026-12-03T17:35:09.000Z",
+      "content": "Krea moved its multi-agent creative studio out of beta, giving paid tiers a crew of specialist bots that plan projects, remember feedback, and hand work off to each other. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "nvidia-blog",
+      "externalId": "https://developer.nvidia.com/blog/?p=126063",
+      "title": "How to Validate an AI Factory Software Stack Ahead of Hardware Delivery",
+      "url": "https://developer.nvidia.com/blog/how-to-validate-an-ai-factory-software-stack-ahead-of-hardware-delivery/",
+      "author": "Usha Kodali",
+      "publishedAt": "2026-12-03T17:56:44.000Z",
+      "content": "Test the GPU stack without GPU hardware using NVIDIA Mokka, then run it on the NVIDIA DSX Air simulation platform. AI factories bring together some of the most... Test the GPU stack without GPU hardware using NVIDIA Mokka, then run it on the NVIDIA DSX Air simulation platform. AI factories bring together some of the most advanced infrastructure in the data center, but integrating every layer remains challenging. Before clusters can be put into operation, the platform teams need to validate that the GPUs are not just brought up but are ready to run the… Source",
+      "topics": [
+        "devtools-infra",
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50749819",
+      "title": "Goldman Sachs is seeing the first signs of AI taking American jobs",
+      "url": "https://finance.yahoo.com/markets/article/goldman-sachs-is-seeing-the-first-signs-of-ai-taking-american-jobs-191438734.html",
+      "author": "cybermango",
+      "publishedAt": "2026-12-03T17:59:50.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 109,
+      "comments": 93
+    },
+    {
+      "sourceSlug": "google-ai-blog",
+      "externalId": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+      "title": "Introducing mid-conversation instructions in the Gemini API",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+      "author": "Trey Nguyen",
+      "publishedAt": "2026-12-03T18:00:00.000Z",
+      "content": "Update system instructions and tools mid-conversation while preserving your prompt cache.",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "nvidia-blog",
+      "externalId": "https://developer.nvidia.com/blog/?p=126113",
+      "title": "Combine Tile Code and SIMT Library Calls in One Kernel with NVIDIA CUDA Tile",
+      "url": "https://developer.nvidia.com/blog/combine-tile-code-and-simt-library-calls-in-one-kernel-with-nvidia-cuda-tile/",
+      "author": "Dheemanth Manur",
+      "publishedAt": "2026-12-03T18:00:00.000Z",
+      "content": "NVIDIA CUDA Tile enables you to write GPU kernels in terms of tiles instead of threads. You load a tile of data, operate on it as a whole, and store the result.... NVIDIA CUDA Tile enables you to write GPU kernels in terms of tiles instead of threads. You load a tile of data, operate on it as a whole, and store the result. The compiler maps those operations to threads and manages shared memory and Tensor Cores. Before CUDA 13.5, tile kernels could not call SIMT (single instruction, multiple threads) library device functions directly. Source",
+      "topics": [
+        "devtools-infra",
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks",
+      "title": "Vercel CDN adds cache bypass rules for frameworks",
+      "url": "https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks",
+      "author": "Steven Salat",
+      "publishedAt": "2026-12-03T18:08:00.000Z",
+      "content": "Frameworks can now add rules that serve or bypass a cached page based on headers from the request, the cached response, or both. afterCacheBypass Bypass rules are set through the , which frameworks can use to produce a Vercel deployment with platform features like Vercel Functions, routing, and caching.Build Output API Vercel checks the rules in order. If a rule matches, Vercel bypasses the cache and invokes the function, and the response is served with . If no rule matches, Vercel serves the cached page. Rules apply only to prerendered pages, not API routes or server-rendered pages.x-vercel-cache: BYPASS is the first framework to use these rules. Previously, on partially prerendered pages, Next.js bypassed the cache for every request from such as Bingbot and Slackbot. These bots need complete metadata, and Next.js could not tell whether the cached page included it. bypasses only when the metadata is missing, with no configuration beyond upgrading. On nextjs.org, over 70% of those requests are now cache hits.Next.jsHTML-limited botsNext.js 16.5<head> Read the to configure your first rule. documentationafterCacheBypass Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/fa8beec3-7ae6-4102-bf8a-2b8914abd90e",
+      "title": "Black Forest Labs' FLUX 3.1 Image Generates 1MP Photos in 3 Seconds",
+      "url": "https://alphasignal.ai/news/black-forest-labs-flux-3-1-image-generates-1mp-photos-in-3-seconds",
+      "author": "Black Forest Labs",
+      "publishedAt": "2026-12-03T18:09:20.000Z",
+      "content": "Black Forest Labs released FLUX 3.1 Image, generating and editing at up to 4K in about 3 seconds with licensable weights. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/6c14627b-142f-4d98-b5e8-2dba882f3a1d",
+      "title": "IBM's Granite Docling V2 Parses Documents at 95.8% Accuracy on a Single GPU",
+      "url": "https://alphasignal.ai/model/ibm-s-granite-docling-v2-parses-documents-at-95-8-accuracy-on-a-single-gpu",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T18:17:19.000Z",
+      "content": "IBM's new 2.2B vision-language model turns any document page into structured markup with 95.8% text accuracy, runs locally, Apache-licensed. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/875444a2-b42c-48b0-960f-d0c0284c75ea",
+      "title": "Google Labs' Pillowfort Turns Hand-Drawn Sketches Into Playable Games",
+      "url": "https://alphasignal.ai/news/google-labs-pillowfort-turns-hand-drawn-sketches-into-playable-games",
+      "author": "Google Labs",
+      "publishedAt": "2026-12-03T18:17:46.000Z",
+      "content": "Google Labs releases Pillowfort, a Gemini 4 powered web canvas that turns sketches, text, or remixes into playable 2D and 3D games. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50750276",
+      "title": "Post-quantum key exchange in Tailscale v1.106",
+      "url": "https://tailscale.com/blog/pqc-key-exchange",
+      "author": "tatersolid",
+      "publishedAt": "2026-12-03T18:29:02.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 352,
+      "comments": 60
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50750293",
+      "title": "Flux 3.1 Image",
+      "url": "https://bfl.ai/blog/flux-3-1",
+      "author": "leumon",
+      "publishedAt": "2026-12-03T18:30:20.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 117,
+      "comments": 40
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/tech-policy/2026/12/microsoft-sued-by-families-sick-of-data-centers-24-7-noise-high-pitched-squealing/",
+      "title": "Microsoft sued by families sick of data center’s 24/7 noise, high-pitched squealing",
+      "url": "https://arstechnica.com/tech-policy/2026/12/microsoft-sued-by-families-sick-of-data-centers-24-7-noise-high-pitched-squealing/",
+      "author": "Ashley Belanger",
+      "publishedAt": "2026-12-03T18:39:06.000Z",
+      "content": "Jason Hernandez’s 5-year-old daughter is losing sleep in the only home she’s ever known. Ever since Microsoft partnered with businesses to build a controversial DataOne data center less than a mile from their New Jersey home, the 24-hour noise not only shakes their walls but also her bed. Hernandez has complained to the county health department, citing noise ordinances meant to protect residents from such persistent disturbances. But they told him there was nothing they could do about the noise, which comes from the data center’s 62 gas generators, as well as exhaust systems and cooling fans. Defeated, he has tried to sound-proof her bedroom, but he finds that nothing keeps out the loud din, which sounds like “a distinctive combination of high-pitched squealing, continuous engine roaring, low-frequency rumbling, and tonal humming or whining.” So, he has banded together with neighbors to sue Microsoft and its partners, hoping that a court will intervene and force the companies to either solve their noise pollution problem or cease operations. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/dc7df7e2-cbdd-442d-97c1-3536031ad5f2",
+      "title": "Four Verification Layers to Cut an AI PR Backlog",
+      "url": "https://alphasignal.ai/tutorial/four-verification-layers-to-cut-an-ai-pr-backlog",
+      "author": "Adham Khaled",
+      "publishedAt": "2026-12-03T18:50:00.000Z",
+      "content": "Across 655 companies in a Harvard study, AI review bots left human code review jammed. Here is the bottom-up order engineering teams use across lint rules, mutation tests, protected gates, and isolated specs. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
+      "title": "datasette-graphql 3.1a0",
+      "url": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
+      "author": null,
+      "publishedAt": "2026-12-03T19:04:57.000Z",
+      "content": "Release: datasette-graphql 3.1a0 The most notable features in this release for the Datasette GraphQL API endpoint plugin: GraphQL queries now run as the signed-in actor, so they work on instances and tables that require authentication - whether the actor signed in with a cookie or an API token. #97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2. #106 GraphiQL now sends queries to the correct endpoint when Datasette is running with a base_url, including in Datasette Lite. #106 Now requires Datasette 1.0a47 or later. Getting GraphiQL working with Datasette Lite was worthwhile because it means I can now link to live demos of different queries without needing to run a dedicated server. The README has links to those in a bunch of places now, for example this one. I had to bump to GraphiQL 4.1.2 but no later because GraphiQL versions 5 and 6 switch CodeMirror out for Monaco, and Monaco still doesn't have a good story for running on a mobile phone. Tags: datasette, graphql",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/49148ea0-9c48-4749-a163-c660bc4457e8",
+      "title": "BitMark's AI Watermark Cracks Under Forgery, Threatening Authentic Images",
+      "url": "https://alphasignal.ai/paper/bitmark-s-ai-watermark-cracks-under-forgery-threatening-authentic-images",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T19:17:36.000Z",
+      "content": "A new study breaks watermarks on autoregressive image generators, showing authentic photos can be disguised as AI output to dodge dataset filtering. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/tech-policy/2026/12/republican-senator-disrupts-ted-cruz-attempt-to-stack-fcc-with-republicans/",
+      "title": "Republican senator disrupts Ted Cruz attempt to stack FCC with Republicans",
+      "url": "https://arstechnica.com/tech-policy/2026/12/republican-senator-disrupts-ted-cruz-attempt-to-stack-fcc-with-republicans/",
+      "author": "Jon Brodkin",
+      "publishedAt": "2026-12-03T19:17:46.000Z",
+      "content": "A Republican senator intervened yesterday to stop the fast-track confirmation of a Trump nominee to the Federal Communications Commission, delaying and potentially thwarting a plan to widen the FCC's Republican majority before Democrats take control of the Senate in January. Sen. Thom Tillis (R-N.C.) placed a hold on the confirmation of FCC nominee Danielle Thumann, preventing her from being included in a package of over 100 Trump nominees that Senate Majority Leader John Thune (S.D.) is preparing for fast-track confirmation through the en bloc nominations process. This means Thumann would need to be confirmed in a separate vote instead of being bundled into a single vote covering her and the other 100 or so nominees. The Senate Commerce Committee approved Thumann's nomination on November 18 in a 15-0 vote led by Chairman Ted Cruz (R-Texas). Democrats boycotted the committee vote, saying that Thumann shouldn't be confirmed in the lame-duck session and that she should be paired with a Democratic nominee to fill an empty Democratic seat on the commission. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50751083",
+      "title": "NixOS 26.11",
+      "url": "https://nixos.org/blog/announcements/2026/nixos-2611/",
+      "author": "lostmsu",
+      "publishedAt": "2026-12-03T19:24:34.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 421,
+      "comments": 176
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/",
+      "title": "NSA advises immediate transition to quantum-safe crypto. What you should know.",
+      "url": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/",
+      "author": "Dan Goodin",
+      "publishedAt": "2026-12-03T19:28:02.000Z",
+      "content": "The US National Security Agency on Wednesday issued a statement advising the immediate transition to post-quantum cryptography. The world has known for decades that once quantum computers reach a certain maturity threshold, they will be able to break RSA and Elliptic Curve cryptosystems, which form the linchpin for most of today's security controls. The arrival of Q-day, as this future event has come to be known, has been under debate for nearly as long, with some people saying it's still decades out and others warning that it's much more imminent. The NSA statement is the latest signal that Q-day may arrive within the lifetimes of many more of us than expected, but the lack of detail from the agency and the tendency for many to respond to such developments with exaggerated panic makes it hard to know exactly what to think. Here's a list of questions and answers: Same recommendations, heightened urgency Q: What did the NSA say, and how is it different from previous statements from the agency? Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p57#a261203p57",
+      "title": "Sources: the NSA recently asked OpenAI and Anthropic to pause cryptography research and limit further work to a small team coordinating closely with the agency (New York Times)",
+      "url": "https://www.techmeme.com/261203/p57#a261203p57",
+      "author": null,
+      "publishedAt": "2026-12-03T19:50:01.000Z",
+      "content": "New York Times: Sources: the NSA recently asked OpenAI and Anthropic to pause cryptography research and limit further work to a small team coordinating closely with the agency — Even as some leading experts sought to temper the rising concern, the warnings prompted a slide in Bitcoin and other cryptocurrencies.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/ukraines-robot-missions-and-russian-war-casualties-both-reach-record-highs/",
+      "title": "Ukraine’s robot missions and Russian war casualties both reach record highs",
+      "url": "https://arstechnica.com/gadgets/2026/12/ukraines-robot-missions-and-russian-war-casualties-both-reach-record-highs/",
+      "author": "Jeremy Hsu",
+      "publishedAt": "2026-12-03T19:50:34.000Z",
+      "content": "Ukraine’s efforts to deploy more battlefield robots instead of human soldiers succeeded in quadrupling monthly robotic missions in 2026—even as Russia’s ongoing invasion of Ukraine has bogged down amid record monthly casualties for Russian military forces. Robotic resupply and casualty evacuation missions carried out by Ukraine’s unmanned ground vehicles (UGVs) surged from just over 7,500 missions in January to more than 31,000 in October, according to Ukraine’s Ministry of Defense. Such ground robots can typically carry several hundred kilograms of payload, including supplies or wounded soldiers, but have also been weaponized to fire machine guns or to carry explosives as kamikaze units. Most of Ukraine’s robots are tasked with carrying out resupply runs and casualty evacuation missions near the frontlines, especially in areas where the presence of hostile drones makes it extremely dangerous for soldiers. Russia has also been deploying ground robots, but Ukraine has a special incentive to use robots whenever possible to reduce its own casualties and offset Russia’s military manpower advantage. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/",
+      "title": "Google gives Googlebook OS some much-needed attention in big December update",
+      "url": "https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/",
+      "author": "Ryan Whitwam",
+      "publishedAt": "2026-12-03T20:01:42.000Z",
+      "content": "Googlebooks launched in October, turning Android into a proper desktop operating system. However, it was still missing a lot compared to more established operating systems. Google hasn't made up all the ground, but the new December Googlebook update includes some noteworthy improvements. Keyboard remaping, file management, media and gaming, and virtual desktops are all getting some attention in the first major Googlebook update. While Googlebooks are Android under the hood, Google recognized that a desktop environment calls for real file management. The Files app did the job at launch, but it was missing some basic features. In this update, Google is getting with the program to add two highly requested features: pinned folders and network shares. SMB storage settings in Googlebook OS. Credit: Google Now, you can pin any folder to the sidebar, allowing you to access it alongside the pre-populated links to downloads, screenshots, and so on. This works with both local and cloud storage platforms like Google Drive. To add network shares, you will have to do a little legwork. The option is under Storage in the main system settings, but you have to manually enter the SMB URL—there's no network scanning. Hey, it's better than nothing. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/7fd47f9e-4405-4d41-a61c-43eb1c7fd186",
+      "title": "Perplexity Brings Teammates Agents to CarPlay so You Can Delegate While Driving",
+      "url": "https://alphasignal.ai/news/perplexity-brings-teammates-agents-to-carplay-so-you-can-delegate-while-driving",
+      "author": "Perplexity",
+      "publishedAt": "2026-12-03T20:02:21.000Z",
+      "content": "Perplexity extends its always-on Teammate agents to CarPlay, letting Max subscribers delegate work by voice from the driver's seat. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/e70190b5-d8fb-4df4-b575-19c33bacadc1",
+      "title": "Google's Gemini 4 Lets Developers Change AI Rules Mid-Conversation Without Flushing Cache",
+      "url": "https://alphasignal.ai/news/google-s-gemini-4-lets-developers-change-ai-rules-mid-conversation-without",
+      "author": "Google for Developers",
+      "publishedAt": "2026-12-03T20:05:46.000Z",
+      "content": "Gemini API now lets you inject new system rules and swap function tools mid-session without blowing up your prompt cache or reprocessing history. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50751730",
+      "title": "Critical 21-year-old Linux flaw lets hackers bypass firewall rules",
+      "url": "https://www.bleepingcomputer.com/news/security/critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rules/",
+      "author": "ectospheno",
+      "publishedAt": "2026-12-03T20:12:29.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 100,
+      "comments": 46
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049862",
+      "title": "Sony is offering preorders for refurbished PS5s — this is where we’re at",
+      "url": "https://www.theverge.com/gadgets/1049862/sony-playstation-5-refurbished-preorders",
+      "author": "Cameron Faulkner",
+      "publishedAt": "2026-12-03T20:13:23.000Z",
+      "content": "If you’ve been scrambling to buy a PlayStation 5 to gift for the holidays, or just to give yourself to play Grand Theft Auto VI, you know how difficult it’s been to find one. Third-party sellers are happy to gouge the price, but an opportunity to get one while also saving some money? I must be kidding…unless? Sony is currently accepting preorders for refurbished PlayStation 5 slim consoles — both the digital edition and the disc drive variants. The digital version is $499 and includes a red controller, while the $549 disc-accepting console includes a black one. Both consoles are set to “release” on December 18th, which should allow enough time for them to arrive for the holidays. I’d recommend preordering sooner than later, as the opportunity might pass you by. Sony PlayStation 5 slim (refurbished) Where to Buy: $499 at Sony (console w/o disc drive) $549 at Sony (disc-based console) Both refurbished consoles are $100 less than buying new, though they come with the same 12-month warranty through Sony. Sony says that these products may have minor cosmetic imperfections, and they don’t include the vertical stands as shown in display images.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/8a0df9e2-19e1-4109-9b04-0869797f1290",
+      "title": "Vercel's AI SDK 7.1 Lets Developers Steer and Fix Agents Mid-Run",
+      "url": "https://alphasignal.ai/news/vercel-s-ai-sdk-7-1-lets-developers-steer-and-fix-agents-mid-run",
+      "author": "AI SDK",
+      "publishedAt": "2026-12-03T20:13:39.000Z",
+      "content": "Vercel's AI SDK 7.1 ships mid-run steering, typed decisions, batch jobs, code mode, async video, and five new harness adapters for agent control at scale. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50751763",
+      "title": "How to hard-fork to save most funds in a quantum emergency (2024)",
+      "url": "https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901",
+      "author": "olaird25",
+      "publishedAt": "2026-12-03T20:15:19.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 143,
+      "comments": 50
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/e96636fe-b4d5-477b-97b4-7d37c7fcbfb4",
+      "title": "Baidu Open-Sources Unlimited-SVG to Turn Any Photo Into Editable Vector Code",
+      "url": "https://alphasignal.ai/repo/baidu-open-sources-unlimited-svg-to-turn-any-photo-into-editable-vector-code",
+      "author": "Baidu",
+      "publishedAt": "2026-12-03T20:18:16.000Z",
+      "content": "Baidu open-sources a 3.3B mixture-of-experts model that redraws any image as a structured, editable SVG using just 0.5B active parameters. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/136d06c9-f852-43ae-850a-5328342665cb",
+      "title": "Black Forest Labs Drops FLUX 3.1 Image at 69% Less Than Its Predecessor",
+      "url": "https://alphasignal.ai/news/black-forest-labs-drops-flux-3-1-image-at-69-less-than-its-predecessor",
+      "author": "Black Forest Labs",
+      "publishedAt": "2026-12-03T20:19:15.000Z",
+      "content": "Black Forest Labs' new FLUX 3.1 Image jumps 14 spots on image leaderboards, generates 1MP in 3 seconds, and cuts price up to 69%. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/",
+      "title": "The Apollo 11 memorabilia hiding in Rocky for 50 years",
+      "url": "https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/",
+      "author": "Robert Pearlman",
+      "publishedAt": "2026-12-03T20:22:32.000Z",
+      "content": "What is red, white, and blue, a nod to the first Moon landing, and appears in the original Rocky movie released 50 years ago? If you answered \"Apollo Creed in his boxing trunks,\" that is a good guess! It is also incorrect, but it would likely be the most popular answer if this were a poll. Rather, the answer is much more subtle, so much so that you probably need to have lived through that era or be an avid space enthusiast—if not also a space memorabilia collector—to know what it is, let alone spot it on screen. Someone like Steve Kristal. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049817",
+      "title": "OpenAI slapped with a human rights complaint over its climate pollution",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate",
+      "author": "Justine Calma",
+      "publishedAt": "2026-12-03T20:22:46.000Z",
+      "content": "OpenAI is failing to prevent \"human rights harms\" brought on by the effects of energy-hungry AI data centers on climate change, a new complaint filed with the United Nations Human Rights Council alleges. The complaint makes the case that OpenAI is \"failing to take adequate action to prevent or mitigate the human rights harms to which its activities and services contribute through climate change.\" The company's plans to increase data center capacity through the end of the decade will create as much climate pollution as Ireland and Norway combined in a year, fueling climate disasters, the groups allege. The complaint, filed by international … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "eff-deeplinks",
+      "externalId": "112578 at https://www.eff.org",
+      "title": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
+      "url": "https://www.eff.org/deeplinks/2026/12/justice-department-helping-patent-owners-dodge-antitrust-scrutiny",
+      "author": "Joe Mullin",
+      "publishedAt": "2026-12-03T20:30:16.000Z",
+      "content": "A patent grants its owner a limited monopoly over a certain technology. If a patent covers technology that is integrated into a technical standard, like streaming video, it can give it's owners leverage over an entire industry—with major consequences for consumers. When patent owners say they have inventions that are critical to a standard, the promises they make along the way matter. Often, industry standards-setting organizations will only agree to incorporate patents into a standardized technology if the patent owners agree to fair and reasonable licensing rates, sometimes called FRAND or RAND rates. If patent owners later violate those promises, there should be ways to hold them accountable. And when those violations undermine competition, they raise serious antitrust concerns. In two recent cases, Disney and Samsung have accused patent-holding companies of breaking their licensing promises. In both of those cases, an unexpected but powerful voice weighed in: the U.S. Department of Justice, which went out of its way to tip the scales in favor of the patent owners, and against arguments that could benefit consumers. Unfortunately, this is part of a broader pattern we’ve seen emerge in the past two years. DOJ Seeks To Stop Scrutiny Of A Patent Deal In 2025, InterDigital sued Disney for infringing five patents related to video streaming technology, including patents it had acquired from Thomson Licensing, a subsidiary of Technicolor. InterDigital itself says it gets the “vast majority” of its revenue—$834 million in 2025—from patent licensing. InterDigital doesn’t make or sell products that use the streaming video standards at issue in the case. Six months later, Disney filed its own lawsuit, claiming that InterDigital had broken its own licensing promises and violated U.S. antitrust law by pushing out competing technology providers with “false promises” about the rate it would license the patents. Disney claims that long after the standards-setting organization agreed to put the patented technologies into its standards—following Thomson’s commitment to license them at reasonable rates—InterDigital used the threat of patent infringement lawsuits to pressure streaming services like Disney into paying massive patent royalties. While the judge was deciding whether that case can go forward, the U.S. Department of Justice filed a “statement of interest.” The government argued that InterDigital’s ownership of patents that are essential to video standards does not, by itself, prove that InterDigital has any “market power”—even though InterDigital is seeking royalty payments from companies across the video streaming industry. The DOJ also states that Disney hasn’t sufficiently alleged any “harm to competition,” even though the lawsuit is at its earliest stages, without much evidence from discovery. Even though it acknowledges InterDigital wants to charge licensing rates far above the “fair and reasonable” category, the DOJ says that “charging high prices does not by itself constitute exclusionary conduct.” Claiming that a large patent owner like InterDigital violated antitrust laws by breaking its licensing commitments is a serious and complicated allegation. But courts are capable of deciding whether those allegations warrant a closer look. It’s surprising, and disappointing, that the Department of Justice chose to intervene here and make it harder for a court to scrutinize patent licensing behavior by one of the largest patent-licensing companies. DOJ Backs Another Big Patent Owner In April 2026, the DOJ went to bat for another patent owner. This time, the patent dispute was over computer memory. Samsung alleged that a company called Netlist sat in on industry meetings where companies were reaching agreements about how memory products should work. Samsung says Netlist then sought patents on ideas other companies had proposed, kept quiet about those applications, then “launched world-wide litigation asserting patents it knew were invalid against Samsung (and the industry) and demanded anti-competitive licensing terms.” Samsung also argued that Netlist violated antitrust law by breaking its commitments to standards-setting organizations. Netlist asked the court to dismiss Samsung’s antitrust claims, and once again, the DOJ intervened with arguments favorable to the patent owner. The DOJ didn’t take a position on Samsung’s antitrust claims, but it urged the judge to apply the same legal principles it had advanced in the Disney case. Specifically, the government argued that owning a standards-essential patent (SEP) should entail “no presumption of market power,” and that breaking a licensing promise by itself does not violate antitrust law. Samsung and Netlist settled the case, along with other legal disputes, in August. As in the Disney case, Samsung was claiming that Netlist had gamed the entire process that determines what technology makes it into industry products. That’s a competition argument that should be at least seriously considered. The Justice Department should not send out its own antitrust lawyers to help a patent owner beat an antitrust case. Patent Abuse Can Be An Antitrust Problem When an industry chooses a technical standard through a standards-setting organization, competing technologies can lose their shot at the market. If a patent owner gets into a standard by making a promise about licensing, it should keep that promise. If it doesn’t, the damage can go far beyond the companies in court. Businesses that build products around the standard may end up paying higher licensing fees, and those costs can ultimately be passed on to consumers. That’s why allegations like those brought forth by Disney and Samsung deserve a hearing. The companies can make their own cases, but we all have a stake in whether companies use patent deals or false licensing promises to rig the standard-setting system. In both cases, the patent owners asked courts to dismiss the antitrust claims against them. But the Justice Department intervened with arguments that favored the patent owners. The DOJ’s Antitrust Division should be using its influence to protect competition, not making it harder to challenge conduct that allegedly undermines it. This post is part of a 3-part series about how the current administration is using its power to give patent holders more power at the public’s expense. See our previous posts: How the USPTO is undermining patent reviews How the DOJ is helping patent trolls get more leverage",
+      "topics": [
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50751970",
+      "title": "Unmodified 748B DeepSeek-v4.1-Flash on one RTX 4090",
+      "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+      "author": "bobbitybobob",
+      "publishedAt": "2026-12-03T20:30:54.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 253,
+      "comments": 52
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/",
+      "title": "Two intact royal tombs discovered in Guatemalan jungle",
+      "url": "https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/",
+      "author": "Jennifer Ouellette",
+      "publishedAt": "2026-12-03T20:35:00.000Z",
+      "content": "Credit: National Geographic Credit: National Geographic Archaeologists have discovered two 1,650-year-old royal tombs in the Guatemalan jungle that could help resolve a long-standing debate about a crucial period in Maya history, according to a new article in National Geographic. While looters ransacked the area between the 1970s and the 1990s, these tombs remained undisturbed, enabling the team to retrieve several cultural treasures. The debate centers on an event around 378 CE known as the \"entrada,\" when an army from a rival civilization called Teotihuacan attacked La Honradez, an ancient Maya city, and replaced their rulers with new ones who answered to Teotihuacan. Some archaeologists believe that even after this violent attack, relations between the two groups remained largely peaceful and based on trade and diplomacy. For example, evidence suggests the Maya incorporated Teotihuacan iconography into their pottery and painted murals. Another faction thinks that this is incorrect and that the Teotihuacan people repeatedly brutalized the Maya in order to force their culture onto them. Archaeologist and National Geographic Explorer Francisco Estrada-Belli supports this counterview, and his team's latest discovery could provide new evidence for that hypothesis. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p58#a261203p58",
+      "title": "Sources: OpenAI and Anthropic breakthroughs, not Anthropic's published papers, prompted the NSA's encryption alert; the findings did not compromise RSA-2048 (Financial Times)",
+      "url": "https://www.techmeme.com/261203/p58#a261203p58",
+      "author": null,
+      "publishedAt": "2026-12-03T20:35:01.000Z",
+      "content": "Financial Times: Sources: OpenAI and Anthropic breakthroughs, not Anthropic's published papers, prompted the NSA's encryption alert; the findings did not compromise RSA-2048 — Discoveries signalled that the technology would come under threat from AI sooner than anticipated",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "eff-deeplinks",
+      "externalId": "112579 at https://www.eff.org",
+      "title": "What This Week's Cryptography News Means for You",
+      "url": "https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you",
+      "author": "Jacob Hoffman-Andrews",
+      "publishedAt": "2026-12-03T20:38:31.000Z",
+      "content": "This week, news broke about encryption algorithms that will affect people’s privacy. It’s a big deal, but not the end of the world. There are already better algorithms available, and while it requires a big, urgent push from industry, the message for users is simple: keep your software up to date so you’ll get the upgraded algorithms as quickly as possible. Practice digital hygiene basics, like unique passwords and two-factor authentication. That way, even if one website or service becomes less secure, you will still be safe elsewhere. There were in fact two separate cryptography announcements this week, one of which has much larger immediate implications. The first piece of news shows that, against a big enough quantum computer, the post-quantum standard algorithms behave differently than expected. At impractically large key sizes, they don’t get stronger by as much as cryptographers thought. But this is a theoretical finding, not a practical one: no amount of computation can exist that would make it make a difference. It points at useful research directions for cryptographers, but for everyday people, “nothingburger” would be an overstatement, and it’s not the focus of this post. The second piece of news is more serious but harder to speak clearly about because the details are not public. NSA announced that AI companies disclosed “recent discoveries that impact the security of some cryptographic systems currently in use” and that this “presents a significant threat to cryptographic systems protecting sensitive information.” We can infer that this describes regular computers cracking regular (“classical”) algorithms because quantum computers aren’t big enough yet to make a difference, and because NSA’s main recommendation is to migrate to post-quantum algorithms even faster, which they wouldn’t do if those algorithms were horribly broken. So, this is probably about some other algorithm, like certain elliptic curves (which are used in ECDSA) or possibly RSA. Given the NSA recommendations, systems that aren’t ready for post-quantum should use high-strength versions of the algorithms already in use today. Some systems are already using safe algorithms, since the post-quantum migration has been in progress for some time. For instance, if your software is up to date, when you chat on iMessage* or Signal, your chats are already using post-quantum cryptography. Other end-to-end messaging protocols, like WhatsApp and RCS, haven’t yet upgraded. In an emailed response to our questions, Meta confirmed they're in the process of rolling out post-quantum protections for WhatsApp. Look out for news of updates for the services you use, and in the meantime consider exclusively using those apps that have confirmed post-quantum support. Many systems may be using algorithms that are not post-quantum, but are also not affected by this week’s news because they are using high-strength versions of today’s algorithms. Major websites, especially those that are providing infrastructure for businesses like Microsoft and Slack, should publish the status of their in-transit encryption so that their users can make decisions about their communications. As for web browsing, browser and certificate authority engineers are working on post-quantum support. Banks and major commercial and social platforms are likely to be as well. Even smaller sites will often use automatically updating tools that should update their security on their behalf. That leaves the long tail of smaller sites, but we won’t know for sure where the line is until more concrete details are available. “Deploy Post-Quantum Algorithms?” We’ve known for a long time that once a big enough quantum computer is developed, it will be able to break the kinds of public key cryptography that have been popular and successful for decades now: RSA and ECDSA (among others). Cryptographers have been inventing and testing new kinds of public key cryptography (“post-quantum”) designed to not be broken by quantum computers. Various algorithms have been tested and discarded, but one algorithm family has stood up to the tests and become standardized. This family includes ML-DSA and ML-KEM, and those algorithms are being integrated into various software, and that software is being deployed and updated. Meanwhile, quantum computers have been getting better, and earlier this year several advances in the field caused organizations to move up their timeline to migrate to post-quantum algorithms. However, the latest advances aren’t about faster quantum computers, they’re about new techniques to crack certain types of cryptography. What’s at Risk? National security agencies can and do capture internet data en masse to decrypt it when quantum computers later become available. This is called “harvest now, decrypt later.” What this week’s vulnerability is likely to change is that some of that harvested data is likely to become decryptable in the short term, without waiting for a big enough quantum computer. Specifically, data that was encrypted using the vulnerable algorithms will be decryptable. Separately, there’s the issue of faking certificates to perform live machine-in-the-middle (MITM) attacks. This type of attack is somewhat more targeted than a harvest now, decrypt later attack, but it is widely scalable. For instance, a country that controls internal internet traffic could use these weaknesses to forge a single certification authority (CA) certificate, and use that to forge additional certificates for any website for which they need to intercept traffic. Because MITM attackers need to intercept data live, we previously thought that MITMs breaking cryptography would not be a risk until a big enough quantum computer arrived, but this week’s news suggests that this is actually a risk today. In both cases, private communications, passwords, and authentication tokens are potentially at risk, though the scale of what actually gets decrypted will depend on the yet-to-be-released details of the cryptographic weakness. What’s the Post-Quantum Migration Status? Software developers and internet companies are likely to respond quickly by updating their systems to new algorithms. That will involve changing server configurations, and often delivering software updates to end users. As always it’s a good idea to install those updates to make sure you have up-to-date security. In some cases, like Signal and iMessage, there are already changes in place to use post-quantum cryptography. In other cases, like the HTTPS protocol used on the web, post-quantum algorithms are only partly available. Handshaking—the initial step that a browser uses to set up secure communication with a webserver—is already PQ on many webservers, and it needs only an up-to-date browser to take advantage of it. That’s good because the handshake is by far the highest priority part of HTTPS to upgrade. However, PQ certificates for HTTPS are not yet widely available, though development is well under way. That doesn’t mean there’s nothing to do; high-strength versions of the algorithms already in use today are a temporary option available that many sites will quickly switch to as a stopgap. Though not every website will update in a timely manner, if a severe break does get revealed, browsers will hopefully take steps to mark weaker websites as less secure, so that people can make informed decisions. News like this can feel like the sword of Damocles—will the internet we love even exist tomorrow? Will we be able to communicate privately? The short answer is: yes, and yes, thanks to the hard work of mathematicians, cryptographers, software engineers, site reliability engineers, and the many others who help us exercise our right to privacy through cryptography. And as always, don’t let anyone tell you we need to weaken or backdoor encryption—securing what we have is hard enough! *Apple is an EFF donor. EFF donors do not influence our agenda or our positions.",
+      "topics": [
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/1c59f1e7-dd62-4fed-8701-dbbe02492a75",
+      "title": "GitHub Expands Copilot With 17 Hosted Connectors Across 30+ Tools",
+      "url": "https://alphasignal.ai/news/github-expands-copilot-with-17-hosted-connectors-across-30-tools",
+      "author": "GitHub",
+      "publishedAt": "2026-12-03T20:44:15.000Z",
+      "content": "GitHub Copilot's connector library now includes Azure DevOps, Trello, Cypress and 14 other services, letting agents pull live context from external tools during a session. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p59#a261203p59",
+      "title": "Walmart-owned Flipkart names former BlackRock executive Rohit Bhagat as CEO; Kalyan Krishnamurthy is leaving amid reported rifts with Walmart over IPO plans (Priyanka Salve/CNBC)",
+      "url": "https://www.techmeme.com/261203/p59#a261203p59",
+      "author": null,
+      "publishedAt": "2026-12-03T20:55:07.000Z",
+      "content": "Priyanka Salve / CNBC: Walmart-owned Flipkart names former BlackRock executive Rohit Bhagat as CEO; Kalyan Krishnamurthy is leaving amid reported rifts with Walmart over IPO plans — Walmart-owned Flipkart on Thursday named BlackRock's former chairman of Asia Pacific, Rohit Bhagat, as the new leader …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50752383",
+      "title": "Redmond WA Police secretly implemented AI mass surveillance",
+      "url": "https://eastsidewatch.com/news/2026/11/redmond-police-secretly-implemented-ai-mass-surveillance/",
+      "author": "outcome",
+      "publishedAt": "2026-12-03T20:58:47.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 234,
+      "comments": 226
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p60#a261203p60",
+      "title": "Sources: CoreWeave is lowering the borrowing cost on a $4.3B, six-year investment-grade loan backed by AI chips deployed for Meta, after drawing $10B+ in orders (Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p60#a261203p60",
+      "author": null,
+      "publishedAt": "2026-12-03T21:05:01.000Z",
+      "content": "Bloomberg: Sources: CoreWeave is lowering the borrowing cost on a $4.3B, six-year investment-grade loan backed by AI chips deployed for Meta, after drawing $10B+ in orders — CoreWeave Inc. sealed a $4.35 billion investment-grade loan sale, capitalizing on strong investor demand to lower its borrowing costs.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/c9021851-3a3d-43c2-a4f5-4914e1aa95c6",
+      "title": "Aleph Alpha's Bienenelfe-1 Brings Open 78B Reasoning to German Workloads",
+      "url": "https://alphasignal.ai/model/aleph-alpha-s-bienenelfe-1-brings-open-78b-reasoning-to-german-workloads",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T21:18:20.000Z",
+      "content": "Aleph Alpha released Bienenelfe-1, a 78B mixture-of-experts reasoning model with 3.46B active parameters, Apache 2.0, optimized for German and English. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049855",
+      "title": "Google’s easy-to-use mesh router is on sale for nearly a third of its usual price",
+      "url": "https://www.theverge.com/gadgets/1049855/google-nest-wifi-pro-mesh-router-cyber-week-deal-sale-2026",
+      "author": "Brad Bourque",
+      "publishedAt": "2026-12-03T21:28:07.000Z",
+      "content": "The Google Nest WiFi Pro router looks right at home on a bookshelf. | Photo: Jennifer Pattison Tuohy / The Verge When it comes to home Wi-Fi, I’m firmly in the camp of “if it ain’t broke, don’t fix it,” but the Google Nest WiFi Pro might convince me to finally upgrade my aging setup. At just $69.99 per unit from Best Buy — down from the single-unit price of $199.99 — the prospect of equipping my home with fast, consistent Wi-Fi without having to look at a browser-based configuration panel is very appealing. Google Nest WiFi Pro Where to Buy: $199.99 $69.99 at Best Buy (beige) $199.99 $69.99 at Best Buy (white) $199.99 $69.99 at Best Buy (yellow) My colleague Jennifer Pattison Tuohy praised the router upon its debut for its straightforward setup and easy configuration, which is done via the Google Home app. Despite the ease of use, it’s still capable of broadcasting up to 2,400Mbps on both 5GHz and 6GHz channels, as well as 600Mbps on 2.4GHz, with two gigabit ethernet ports on each station. It supports both Thread and Matter for easy integration with your existing smart home systems, and there are no subscription fees to access its full set of features. While Google claims a single unit can cover up to 2,200 square feet, we found three base stations were a better fit for a split-level house that size, especially one with a lot of smart devices. They look nice either way, eschewing the sharp lines and dramatic antennas of modern routers for a sleek, glossy cylinder that will look at home next to lamps and plants. Read our full Nest WiFi Pro review.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p61#a261203p61",
+      "title": "Twitch names Stephen Gillett as CEO; he most recently worked at Verily and Google, where he oversaw health-tech and cyber-security initiatives (Cecilia D'Anastasio/Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p61#a261203p61",
+      "author": null,
+      "publishedAt": "2026-12-03T21:30:04.000Z",
+      "content": "Cecilia D'Anastasio / Bloomberg: Twitch names Stephen Gillett as CEO; he most recently worked at Verily and Google, where he oversaw health-tech and cyber-security initiatives — Amazon.com Inc.'s Twitch named Stephen Gillett, a tech-industry veteran with an interest in video games, as its new chief executive officer effective Jan. 4.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049976",
+      "title": "Twitch’s new CEO says gaming prepared him to become an executive",
+      "url": "https://www.theverge.com/tech/1049976/twitch-new-ceo-stephen-gillett-gaming",
+      "author": "Jay Peters",
+      "publishedAt": "2026-12-03T21:33:10.000Z",
+      "content": "Twitch announced today that its new CEO will be Stephen Gillett, who is currently the CEO of the health tech company Verily. The news comes one day after Dan Clancy, Twitch's current CEO, said he would be stepping down. Gillett, who in 2019 published a blog post titled \"How Gaming Prepared Me for the Business World,\" highlighted his history as a gamer in a Twitch blog post. He said that \"gaming and online communities have been part of my life and my family's life for decades\" and noted that his first \"real game\" was King's Quest. He also highlighted how he competed on \"Google's internal esports Overwatch team,\" that he has been Discord's bo … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049918",
+      "title": "Congress to Jensen: Seriously?",
+      "url": "https://www.theverge.com/policy/1049918/jensen-huang-nvidia-senate-banking-hearing",
+      "author": "Lauren Feiner",
+      "publishedAt": "2026-12-03T21:36:56.000Z",
+      "content": "In his first public hearing since his affair with a suspected Chinese spy came to light, Nvidia CEO Jensen Huang presented himself as a chastened man. For the last several years, he's led one of the most valuable companies in the world at the forefront of a rapidly developing technology. But for the first few decades he ran Nvidia, he reminded lawmakers, he was building a chip company that powered advanced graphics for video games. \"The company that we became is not the company I built,\" Huang told the Senate Banking Committee on Thursday. It's \"sinking in deeply\" now that \"I must be more careful,\" he said. It's \"sinking in deeply\" now tha … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
+      "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
+      "url": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
+      "author": "Kyle Orland",
+      "publishedAt": "2026-12-03T21:38:30.000Z",
+      "content": "Amazon has begun requiring that AI-enabled children's toys go through an \"enhanced safety listing compliance\" pre-approval process before they can be sold on the platform. The move comes after a number of investigations found many of these toys sharing dangerous and/or sexually explicit information with their young target audiences, often despite guardrails meant to prevent just that. Amazon's Seller Central page on children's toys now notes that sellers of AI-enabled products in the category must first provide \"evidence that the toy (1) complies with applicable privacy laws and age-appropriate design codes, and (2) includes child safety and privacy features such as content filtering designed for children, parental controls over activity, limits, and content, and parental review and deletion of their child's data.\" The new policy applies to products that are intended for children under 14 years of age and which \"use generative artificial intelligence (AI) to create new, non-repeating responses or content based on a child's voice, text, drawings, photos, or gestures,\" Amazon writes. That includes toys that \"require a companion app with AI functionality\" but excludes AI-enabled products designed for adults or products with optional AI features that can be turned off. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p62#a261203p62",
+      "title": "Sources: Foundation CEO Sankaet Pathak fired co-founder Mike LeBlanc after LeBlanc pressed him to repay a $4.6M loan the robot soldier startup made to Pathak (Hugh Son/CNBC)",
+      "url": "https://www.techmeme.com/261203/p62#a261203p62",
+      "author": null,
+      "publishedAt": "2026-12-03T21:40:01.000Z",
+      "content": "Hugh Son / CNBC: Sources: Foundation CEO Sankaet Pathak fired co-founder Mike LeBlanc after LeBlanc pressed him to repay a $4.6M loan the robot soldier startup made to Pathak — Foundation Future Industries CEO Sankaet Pathak fired his co-founder Mike LeBlanc last week amid a dispute over a $4.6 million loan …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50752861",
+      "title": "macOS 27.3: New \"Accessibility\" Permission Warning",
+      "url": "https://wojciechkulik.pl/blog/macos-27-3-new-accessibility-permission-warning-is-beyond-ridiculous/",
+      "author": "latexr",
+      "publishedAt": "2026-12-03T21:41:18.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 241,
+      "comments": 177
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049951",
+      "title": "9 big moments from Jensen Huang’s hearing",
+      "url": "https://www.theverge.com/tech/1049951/jensen-huang-congress-testimony-biggest-moments",
+      "author": "Emma Roth",
+      "publishedAt": "2026-12-03T21:47:18.000Z",
+      "content": "Nvidia CEO Jensen Huang just spent around three hours before the Senate Banking Committee, where lawmakers grilled him on national security concerns and AI chip smuggling to China. They also questioned him about his affairs with former Megaspeed executive and alleged Chinese spy Alice Huang and Nvidia vice president of healthcare Kimberly Powell. He was threatened with possible prosecution if he was caught lying and urged to resign. Huang stepped down from his role on November 12th after reports about his affairs surfaced, but the board reinstated him just weeks later, citing input from government officials that his return \"poses no nationa … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p63#a261203p63",
+      "title": "Sources: Waymo is in talks for a ~$500M employee tender offer at a ~$140B valuation, up from $126B in February; Blackstone and Sequoia may co-lead the tender (Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p63#a261203p63",
+      "author": null,
+      "publishedAt": "2026-12-03T22:05:01.000Z",
+      "content": "Bloomberg: Sources: Waymo is in talks for a ~$500M employee tender offer at a ~$140B valuation, up from $126B in February; Blackstone and Sequoia may co-lead the tender — Alphabet Inc.'s Waymo is discussing raising money for an employee share sale that would value the self-driving car company at about $140 billion …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/75124a1a-da53-44d6-85b6-6308a0728817",
+      "title": "Nous Research's Hermes Agent Gets OpenShell Sandboxing to Stop Credential Theft",
+      "url": "https://alphasignal.ai/news/nous-research-s-hermes-agent-gets-openshell-sandboxing-to-stop-credential-theft",
+      "author": "Nous Research",
+      "publishedAt": "2026-12-03T22:12:01.000Z",
+      "content": "Nous Research's new OpenShell plugin wraps Hermes Agent in an OS-enforced sandbox, keeping API keys masked and file access tightly scoped per profile. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f0d37155-a761-4d81-bf68-b165db14057d",
+      "title": "Seoul National University's ReflectCAP Turns AI Vision Mistakes Into Smarter Captions",
+      "url": "https://alphasignal.ai/paper/seoul-national-university-s-reflectcap-turns-ai-vision-mistakes-into-smarter",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T22:18:35.000Z",
+      "content": "A gradient-free framework distills each vision model's recurring hallucinations and blind spots into reusable notes, improving captions on 8 LVLMs. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/",
+      "title": "Man dies after eating cheesesteak, deepening mystery of tick-linked allergy",
+      "url": "https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/",
+      "author": "Beth Mole",
+      "publishedAt": "2026-12-03T22:27:30.000Z",
+      "content": "One evening in central Missouri, a man in his mid-30s had a cheesesteak sandwich for dinner. The man was in good health generally and, with nothing amiss later that evening, he headed to bed. But in the middle of the night—approximately six hours after his meal—he awoke in such severe pain he needed help from his wife to get to the bathroom. There, he died on the floor. Medical experts can't say with absolute certainty what led to the man's tragic, untimely death. But all the evidence points to a mysterious meat allergy linked to bites from the lone star tick. The allergy is called alpha-gal syndrome (AGS), which refers to a double-sugar molecule called galactose-α-1,3-galactose. This disaccharide is found in the saliva of certain ticks, including lone star ticks. But it's far from unique to ticks; alpha-gal also decorates the cells of most nonprimate mammals, including those eaten by humans, such as pigs and cows. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/bd1b484f-907a-4835-b374-6a1e0b80f169",
+      "title": "Google Antigravity Finally Lets Developers Search Agent Settings Instantly",
+      "url": "https://alphasignal.ai/news/google-antigravity-finally-lets-developers-search-agent-settings-instantly",
+      "author": "Google Antigravity",
+      "publishedAt": "2026-12-03T22:28:51.000Z",
+      "content": "Google Antigravity now lets you type to find any setting, replacing nested-tab hunting with instant filtering across the agent platform's sprawling config surface. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/1d9c7237-9905-43ec-9542-4665efd248de",
+      "title": "Anthropic Drops a Terraform Provider to Manage Claude Agents Like Infrastructure",
+      "url": "https://alphasignal.ai/news/anthropic-drops-a-terraform-provider-to-manage-claude-agents-like-infrastructure",
+      "author": "ClaudeDevs",
+      "publishedAt": "2026-12-03T22:43:27.000Z",
+      "content": "Anthropic shipped a Terraform provider that lets teams manage Claude agents, workspaces, and encryption keys with the same plan-and-apply workflow as the rest of their infrastructure. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/",
+      "title": "The NSA's six steps to prepare for post-quantum cryptography",
+      "url": "https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/",
+      "author": "Nick Indge",
+      "publishedAt": "2026-12-03T22:46:16.000Z",
+      "content": "The National Security Agency has urged National Security Systems operators to accelerate their move to post-quantum cryptography immediately. Ars' Dan Goodin covered what's behind the announcement, what remains unclear, and whether there's cause for alarm. For administrators on the front lines who need to act, a helpful document is available. The NSA released the advisory memo \"Immediate Actions to Push Toward Post-Quantum\" to provide guidance “to be shared broadly to reach all appropriate stakeholders.” The memo serves as a checklist of best practices to ensure what the NSA calls “quick wins with the broadest reach first” and aligns with planned transitions as outlined in Executive Order 14412. The memo lists six ordered steps to prepare organizations for post-quantum cryptography (PQC), with an emphasis on National Security Systems. Inventory The guidance starts by identifying systems that currently use cryptographic algorithms that need updating. Organizations should then harden or replace any vulnerable systems. The guidance covers TLS (Transport Layer Security), IPsec, SSH, PKI (public key infrastructure), Wi-Fi, credentials, and code signing. By creating an inventory of vulnerable systems and dependencies, the NSA says items flagged as mission-critical can be prioritized over more isolated systems. Admins are advised to prioritize any system using algorithms not approved by CNSA 2.0 or CNSA 1.0 (Commercial National Security Algorithm Suite). The memo advises CNSA 1.0 as a baseline for systems that cannot support post-quantum algorithms. Anything that can’t be upgraded even to CNSA 1.0 goes into a mitigation plan, where the memo suggests a hardware refresh as the eventual fix. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p64#a261203p64",
+      "title": "Sources: Nvidia is issuing one-time RSUs to some employees that vest in two years, vs. the usual four, after its shares fell 30%+ from an October peak (Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p64#a261203p64",
+      "author": null,
+      "publishedAt": "2026-12-03T22:55:01.000Z",
+      "content": "Bloomberg: Sources: Nvidia is issuing one-time RSUs to some employees that vest in two years, vs. the usual four, after its shares fell 30%+ from an October peak — Nvidia Corp. is issuing one-time stock grants to some employees that vest in two years, an unusually short period for such programs …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049852",
+      "title": "Rumors of the encryption AI apocalypse keep coming",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1049852/encryption-ai-cracked-rumors",
+      "author": "Yael Grauer",
+      "publishedAt": "2026-12-03T22:59:14.000Z",
+      "content": "The warnings have become dire. \"Do not ignore this. Do not underestimate it,\" Cloudflare CEO Matthew Prince wrote on X. \"hearing … it's probably over for [Bitcoin],\" read a popular X post. More advanced encryption standards are needed \"as soon as possible,\" declared a group of some of the world's most powerful tech companies. Rumors of the end of encryption don't seem to be dying down. Over the weekend, fears swirled that then-unpublished Anthropic research would break fundamental encryption tech. It turned out that things weren't so immediately catastrophic. But tensions flared again Wednesday night when Anthropic, OpenAI, Cloudflare, and … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50753804",
+      "title": "Jensen Huang’s defiant approach during appearance before Senate committee",
+      "url": "https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031",
+      "author": "JumpCrisscross",
+      "publishedAt": "2026-12-03T23:09:47.000Z",
+      "content": "https://www.reuters.com/world/china/us-senators-grill-nvidia... https://www.nytimes.com/2026/12/03/business/jensen-huang-sec..., https://archive.ph/6Yopp",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 132,
+      "comments": 406
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1050049",
+      "title": "Silicon Valley, is this your king?",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1050049/jensen-huang-disastrous-performance-congress",
+      "author": "Elizabeth Lopatto",
+      "publishedAt": "2026-12-03T23:15:00.000Z",
+      "content": "This guy is a genius? Him? | Bloomberg via Getty Images You know, I was told by a lot of AI-boosters that Jensen Huang was an indispensable genius, that Nvidia - no, the entire AI industry - couldn't possibly do without him, that he was ferociously competent and had negotiated supply chain deals no one else possibly could. And what I saw in the Senate Banking Committee testimony was a man who professed to know almost nothing about the company he founded and led, a smol bean who made a widdle sex oopsie, and who couldn't possibly know anything about where Nvidia's chips were going because he was busy… uh… fucking subordinates? Buying leather jackets? Kissing President Donald Trump's ass? Certainly … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/5114196d-9cdb-4323-8dd2-fc1fc304c441",
+      "title": "Ex-Cursor Engineer's 100x Workflow Ships 1,000 Pull Requests a Month With 2% Rollback",
+      "url": "https://alphasignal.ai/repo/ex-cursor-engineer-s-100x-workflow-ships-1-000-pull-requests-a-month-with-2",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-03T23:18:56.000Z",
+      "content": "A former Cursor engineer open-sourced an agent skill that bolts formal verification and second-model review onto Claude Code, Cursor, and Codex. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/8553415c-c1c6-4bf4-af33-7dc8e6b85fb5",
+      "title": "Quadrillion Labs' QualsBench Throws AI Agents Into Open-Ended Research Without a Recipe",
+      "url": "https://alphasignal.ai/news/quadrillion-labs-qualsbench-throws-ai-agents-into-open-ended-research-without-a",
+      "author": "Kaggle",
+      "publishedAt": "2026-12-03T23:38:36.000Z",
+      "content": "Quadrillion Labs and Kaggle launch QualsBench, a 160-task benchmark probing whether AI agents can run computational research with minimal hand-holding. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
+      "title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
+      "url": "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
+      "author": null,
+      "publishedAt": "2026-12-03T23:59:21.000Z",
+      "content": "Creating tables and data entry in Datasette (Datasette Advent Day 3) Today's video covers creating tables in Datasette, inserting and updating data, altering tables, and setting up foreign key and many-to-many relationships. It also features the new ability to set the \"label column\" for a table (added in Datasette 1.0a47), so that when that table is included in a relationship Datasette knows which columns to use to summarize it. In this video I used this uvx command to launch Datasette without needing to first install it: uvx --pre datasette sightings.db --create --root The --pre gets me the latest Datasette alpha, --create causes it to create that sightings.db database if it does not yet exist, and the --root option gives me a URL in my terminal I can use to sign in as root, ensuring I have the permissions needed to create and alter tables and insert data. Tags: youtube, datasette",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "huggingface-blog",
+      "externalId": "https://huggingface.co/blog/qwen4",
+      "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
+      "url": "https://huggingface.co/blog/qwen4",
+      "author": null,
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/3cfc0058-120e-4525-8cbc-943ae1ac37a4",
+      "title": "Microsoft's Freehand Beats Vendor Coding Agents at Half the Cost",
+      "url": "https://alphasignal.ai/paper/microsoft-s-freehand-beats-vendor-coding-agents-at-half-the-cost",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-04T00:04:00.000Z",
+      "content": "Microsoft researchers show frontier coding agents perform better, cheaper, and faster when the harness stops dictating workflows, tools, and memory management. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1049833",
+      "title": "Tesla shareholders lavish praise on Elon Musk and his robots — and avoid SpaceX merger talks",
+      "url": "https://www.theverge.com/transportation/1049833/tesla-shareholder-meeting-spacex-merger-silence",
+      "author": "Andrew J. Hawkins",
+      "publishedAt": "2026-12-04T00:06:25.000Z",
+      "content": "At Tesla's annual meeting in Austin on Thursday, shareholders spent 90 minutes fawning over Elon Musk's sci-fi roadmap - robotaxis, humanoid armies, and an \"abundant\" future - while dutifully ignoring the $3.7 trillion elephant in the room: a potential merger with SpaceX. The reason they avoided the topic was clear from the get-go: Tesla said don't ask. In her introductory remarks, the company's board chair, Robyn Denholm, acknowledged that she was leading the special committee at Tesla that's exploring the merger. But other than that, she said the topic was off the table for the shareholder meeting: We continue to work closely with our a … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50754860",
+      "title": "I quit big tech to build with AI",
+      "url": "https://drawsolve.com/blog/building-with-ai",
+      "author": "James_Stryker_D",
+      "publishedAt": "2026-12-04T00:55:48.000Z",
+      "content": "Author here. I’m a career mechanical/product-design engineer (23 years in hardware, first real software build) who left Big Tech in April to build a first-principles engineering physics engine solo with coding agents (LLMs formulate symbolic residual equations R(x) = 0), and an independent deterministic solver handles all the math and goal-seeking. Across 1,000+ sessions, ~300k LOC, and a test suite ~75% the size of the product, the most surprising part was Week 2: newer frontier models obsoleted most of my 5-month, 89-step stateless pipeline, letting me refactor down to 15 steps and delete ~100k LOC while making the engine stronger across new domains. Happy to answer technical questions on preventing architectural drift across 1,000+ agent sessions, solver/LLM boundaries, or the 89→15 step rebuild.",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 223,
+      "comments": 141
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/37fc9e2d-f6e8-4d44-a725-a4f00b25e2dd",
+      "title": "SnapRef Moss PRE1 Brings Reusable Anime Characters to MOSS-Image Without LoRA",
+      "url": "https://alphasignal.ai/model/snapref-moss-pre1-brings-reusable-anime-characters-to-moss-image-without-lora",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-04T01:04:53.000Z",
+      "content": "SnapRef lands on MOSS-Image with a 363MB adapter that locks character identity from one to four reference pictures, no LoRA training required. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p65#a261203p65",
+      "title": "Source: the White House's AI task force and AI companies agreed to a December 31 deadline for frontier labs to set up safety teams and engage external auditors (Ashley Gold/Semafor)",
+      "url": "https://www.techmeme.com/261203/p65#a261203p65",
+      "author": null,
+      "publishedAt": "2026-12-04T01:20:05.000Z",
+      "content": "Ashley Gold / Semafor: Source: the White House's AI task force and AI companies agreed to a December 31 deadline for frontier labs to set up safety teams and engage external auditors — THE SCOOP — The Trump administration's AI task force chairs agreed on Thursday to set official deadlines for two central goals …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p66#a261203p66",
+      "title": "Sources: at least one Nvidia director urged Jensen Huang to resign in November or face possible firing; Huang told Congress the board didn't ask him to leave (Rohan Goswami/Semafor)",
+      "url": "https://www.techmeme.com/261203/p66#a261203p66",
+      "author": null,
+      "publishedAt": "2026-12-04T01:45:01.000Z",
+      "content": "Rohan Goswami / Semafor: Sources: at least one Nvidia director urged Jensen Huang to resign in November or face possible firing; Huang told Congress the board didn't ask him to leave — Nvidia CEO Jensen Huang told senators Tuesday that he submitted his resignation of his own volition.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/e74ca92f-b5d8-426c-97cb-b00d3af2fc1c",
+      "title": "TrojanRobot Turns Everyday Objects Into Secret Triggers That Hijack Robot Arms",
+      "url": "https://alphasignal.ai/paper/trojanrobot-turns-everyday-objects-into-secret-triggers-that-hijack-robot-arms",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-04T02:05:09.000Z",
+      "content": "A new attack framework slips a poisoned perception module into VLM-driven robot arms, hijacking them with everyday objects as hidden triggers. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/7a94a96b-5a5b-4e74-b9bc-d493e63db74d",
+      "title": "Alibaba's Qwen4-35B-A3B Packs a 1M-Token Window Into One GPU",
+      "url": "https://alphasignal.ai/news/alibaba-s-qwen4-35b-a3b-packs-a-1m-token-window-into-one-gpu",
+      "author": "Qwen",
+      "publishedAt": "2026-12-04T02:06:17.000Z",
+      "content": "Alibaba's new Qwen4 open-weight MoE packs 35B parameters with only 3B active, native multimodal input, and a 1M-token context under Apache 2.0. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50755448",
+      "title": "Qwen4-35B-A3B",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "author": "Philpax",
+      "publishedAt": "2026-12-04T02:12:12.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 255,
+      "comments": 49
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p67#a261203p67",
+      "title": "Anthropic will join the Nasdaq 100 before market open on December 21 at Nasdaq's annual review; it was eligible for expedited inclusion after new rules in May (Lu Wang/Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p67#a261203p67",
+      "author": null,
+      "publishedAt": "2026-12-04T02:25:02.000Z",
+      "content": "Lu Wang / Bloomberg: Anthropic will join the Nasdaq 100 before market open on December 21 at Nasdaq's annual review; it was eligible for expedited inclusion after new rules in May — Anthropic PBC is poised to join the Nasdaq 100 Index as part of its regular December reconstitution, setting the stage for billions of dollars in passive buying.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p68#a261203p68",
+      "title": "Nvidia says Jensen Huang's Thursday testimony demonstrates the company's \"broad commitment\" to \"promote national security and American technology leadership\" (Shikhar Gupta/CNBC)",
+      "url": "https://www.techmeme.com/261203/p68#a261203p68",
+      "author": null,
+      "publishedAt": "2026-12-04T02:45:03.000Z",
+      "content": "Shikhar Gupta / CNBC: Nvidia says Jensen Huang's Thursday testimony demonstrates the company's “broad commitment” to “promote national security and American technology leadership” — Jensen Huang's public testimony Thursday demonstrated Nvidia's “broad commitment to partner with government …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/53f0f50a-57fa-4107-8257-de44ac6ccb77",
+      "title": "Tencent's Hy4 Flash Squeezes a 220B Model Into 64 GB Consumer Hardware",
+      "url": "https://alphasignal.ai/model/tencent-s-hy4-flash-squeezes-a-220b-model-into-64-gb-consumer-hardware",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-04T03:05:19.000Z",
+      "content": "Tencent spotlights six community conversions of its 220B Hy4 Flash MoE model into GGUF, MLX, EXL3, and NVFP4, enabling local runs from 64GB laptops to dual DGX Sparks. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p69#a261203p69",
+      "title": "DoorDash says hackers used AI tools to access users' data in the US, Canada, Australia, and New Zealand, but no payment card info or passwords were accessed (Natalie Lung/Bloomberg)",
+      "url": "https://www.techmeme.com/261203/p69#a261203p69",
+      "author": null,
+      "publishedAt": "2026-12-04T03:10:01.000Z",
+      "content": "Natalie Lung / Bloomberg: DoorDash says hackers used AI tools to access users' data in the US, Canada, Australia, and New Zealand, but no payment card info or passwords were accessed — DoorDash Inc. said that unauthorized actors had used artificial intelligence tools to access the physical addresses and contact information …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p70#a261203p70",
+      "title": "Sources: OpenAI ended November with $50B in annualized revenue, about where it stood two months earlier and 20% lower than its internal outlook for the quarter (Wall Street Journal)",
+      "url": "https://www.techmeme.com/261203/p70#a261203p70",
+      "author": null,
+      "publishedAt": "2026-12-04T03:25:05.000Z",
+      "content": "Wall Street Journal: Sources: OpenAI ended November with $50B in annualized revenue, about where it stood two months earlier and 20% lower than its internal outlook for the quarter — The company ended November with $50 billion in a measure of annualized revenue, roughly where it stood two months earlier",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261203/p71#a261203p71",
+      "title": "Memo: Coinbase CEO Brian Armstrong calls a \"code red\" to prioritize post-quantum security, saying it has been \"preparing for years\" and upgrades are \"underway\" (Lloyd Lee/Business Insider)",
+      "url": "https://www.techmeme.com/261203/p71#a261203p71",
+      "author": null,
+      "publishedAt": "2026-12-04T03:55:01.000Z",
+      "content": "Lloyd Lee / Business Insider: Memo: Coinbase CEO Brian Armstrong calls a “code red” to prioritize post-quantum security, saying it has been “preparing for years” and upgrades are “underway” — Coinbase CEO Brian Armstrong called a “code red” in a company memo on Thursday …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.41659",
+      "title": "Time to Ground: Can GUI Grounding Match Human Efficiency?",
+      "url": "https://huggingface.co/papers/2611.41659",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Time to Ground: Can GUI Grounding Match Human Efficiency?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.03411",
+      "title": "USDCraft v2: Self-Improving Physics-Typed Programmatic Modeling of Everyday Objects for Simulation",
+      "url": "https://huggingface.co/papers/2612.03411",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "USDCraft v2: Self-Improving Physics-Typed Programmatic Modeling of Everyday Objects for Simulation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.03907",
+      "title": "Recurloop Transformer: Superposition Across Depth and Tokens",
+      "url": "https://huggingface.co/papers/2612.03907",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Recurloop Transformer: Superposition Across Depth and Tokens",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.02821",
+      "title": "DR Tulu 2: Scaling Simulated Environments for Deep Research Agents",
+      "url": "https://huggingface.co/papers/2612.02821",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "DR Tulu 2: Scaling Simulated Environments for Deep Research Agents",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.03306",
+      "title": "Rethinking Active Perception with Passive VLMs",
+      "url": "https://huggingface.co/papers/2612.03306",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Rethinking Active Perception with Passive VLMs",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.04347",
+      "title": "TTT-Drive: Test-Time Scene Memory for Feed-Forward Dynamic Urban Reconstruction",
+      "url": "https://huggingface.co/papers/2612.04347",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "TTT-Drive: Test-Time Scene Memory for Feed-Forward Dynamic Urban Reconstruction",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.05675",
+      "title": "Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?",
+      "url": "https://huggingface.co/papers/2612.05675",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.04334",
+      "title": "Native Autoregressive Few-step Video Diffusion Model",
+      "url": "https://huggingface.co/papers/2612.04334",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Native Autoregressive Few-step Video Diffusion Model",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.02243",
+      "title": "What and Where: Side-Decoupled Language-Image Pre-Training",
+      "url": "https://huggingface.co/papers/2612.02243",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "What and Where: Side-Decoupled Language-Image Pre-Training",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2611.32562",
+      "title": "Sol^{3}: Accelerating Video Diffusion for Free via Hierarchical Sparse Attention Routing",
+      "url": "https://huggingface.co/papers/2611.32562",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "Sol^{3}: Accelerating Video Diffusion for Free via Hierarchical Sparse Attention Routing",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.01893",
+      "title": "KnowinAgent-for-RoboDojo Technical Report",
+      "url": "https://huggingface.co/papers/2612.01893",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "KnowinAgent-for-RoboDojo Technical Report",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00725",
+      "title": "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+      "url": "https://huggingface.co/papers/2612.00725",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.05164",
+      "title": "GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games",
+      "url": "https://huggingface.co/papers/2612.05164",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.05654",
+      "title": "TensorLean: Formal Verification of Production GPU Kernels",
+      "url": "https://huggingface.co/papers/2612.05654",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:18.271Z",
+      "content": "TensorLean: Formal Verification of Production GPU Kernels",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://huggingface.co/blog/qwen4",
+      "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
+      "url": "https://huggingface.co/blog/qwen4",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.304Z",
+      "content": "Welcome Qwen 4: Cutting-edge intelligence on-device huggingface.co8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://venturebeat.com/technology/we-tested-9-frontier-ai-models-on-real-world-debugging-gemini-4-neon-leads-amazon-ergo-undercuts-qwen-by-6-5x-and-every-model-missed-the-same-trap",
+      "title": "We tested 9 frontier AI models on real-world debugging: Gemini 4 Neon leads, Amazon Ergo undercuts Qwen by 6.5x, and every model missed the same trap",
+      "url": "https://venturebeat.com/technology/we-tested-9-frontier-ai-models-on-real-world-debugging-gemini-4-neon-leads-amazon-ergo-undercuts-qwen-by-6-5x-and-every-model-missed-the-same-trap",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.304Z",
+      "content": "We tested 9 frontier AI models on real-world debugging: Gemini 4 Neon leads, Amazon Ergo undercuts Qwen by 6.5x, and every model missed the same trap venturebeat.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/03/cognition-reaches-78b-valuation-just-3-months-after-hitting-48b",
+      "title": "Cognition reaches $78B valuation just 3 months after hitting $48B",
+      "url": "https://techcrunch.com/2026/12/03/cognition-reaches-78b-valuation-just-3-months-after-hitting-48b",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.305Z",
+      "content": "Cognition reaches $78B valuation just 3 months after hitting $48B techcrunch.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html",
+      "title": "Anthropic, PBC to Join the Nasdaq-100 Index®; Inclusion to Coincide with Annual December Reconstitution",
+      "url": "https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.305Z",
+      "content": "Anthropic, PBC to Join the Nasdaq-100 Index®; Inclusion to Coincide with Annual December Reconstitution globenewswire.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://videojs.org/blog/closing-external-pull-requests",
+      "title": "Why we're closing pull requests on Video.js",
+      "url": "https://videojs.org/blog/closing-external-pull-requests",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.306Z",
+      "content": "Why we're closing pull requests on Video.js videojs.org4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/03/inference-startup-baseten-raises-3b-at-30b-valuation",
+      "title": "Inference startup Baseten raises $3B at $30B valuation",
+      "url": "https://techcrunch.com/2026/12/03/inference-startup-baseten-raises-3b-at-30b-valuation",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.307Z",
+      "content": "Inference startup Baseten raises $3B at $30B valuation techcrunch.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/03/jensen-huang-lied-to-congress-and-should-be-prosecuted-warren-says",
+      "title": "Jensen Huang lied to Congress and should be prosecuted, Warren says",
+      "url": "https://techcrunch.com/2026/12/03/jensen-huang-lied-to-congress-and-should-be-prosecuted-warren-says",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.307Z",
+      "content": "Jensen Huang lied to Congress and should be prosecuted, Warren says techcrunch.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork",
+      "title": "Autonomous Codebase Optimization with Antigravity & Gemini",
+      "url": "https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.307Z",
+      "content": "Autonomous Codebase Optimization with Antigravity & Gemini antigravity.google15 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.superlogical.com/updates/rex-available-to-everyone",
+      "title": "Rex is now available to everyone — Superlogical",
+      "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.308Z",
+      "content": "Rex is now available to everyone — Superlogical superlogical.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://developers.cloudflare.com/changelog/post/2026-12-03-workerd-self-hosted-durable-objects",
+      "title": "Self-host Workers and Durable Objects with workerd clustering (experimental) · Changelog",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-03-workerd-self-hosted-durable-objects",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.309Z",
+      "content": "Self-host Workers and Durable Objects with workerd clustering (experimental) · Changelog developers.cloudflare.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://bfl.ai/blog/flux-3-1",
+      "title": "Introducing FLUX 3.1 Image | Black Forest Labs",
+      "url": "https://bfl.ai/blog/flux-3-1",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.309Z",
+      "content": "Introducing FLUX 3.1 Image | Black Forest Labs bfl.ai2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+      "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.309Z",
+      "content": "Introducing MedGemma 2: Our most capable open model for health AI developers research.google3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://openrouter.ai/blog/insights/ai-coding-agents",
+      "title": "AI Coding Agents Ranked by Real Usage and Cost",
+      "url": "https://openrouter.ai/blog/insights/ai-coding-agents",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.310Z",
+      "content": "AI Coding Agents Ranked by Real Usage and Cost openrouter.ai10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://foojay.io/today/java-isnt-slow-three-versions-of-an-io-uring-read",
+      "title": "Java Isn't a Slow Language: Three Versions of an io_uring Read",
+      "url": "https://foojay.io/today/java-isnt-slow-three-versions-of-an-io-uring-read",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.310Z",
+      "content": "Java Isn't a Slow Language: Three Versions of an io_uring Read foojay.io10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://openeurollm.eu/blog/prelude-announcement",
+      "title": "Prelude 9B: the first open model from OpenEuroLLM 🎶 | OpenEuroLLM",
+      "url": "https://openeurollm.eu/blog/prelude-announcement",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.310Z",
+      "content": "Prelude 9B: the first open model from OpenEuroLLM 🎶 | OpenEuroLLM openeurollm.eu2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://unexcitedneurons.substack.com/p/on-recent-cryptography-breakthroughs",
+      "title": "On Recent Cryptography Breakthroughs",
+      "url": "https://unexcitedneurons.substack.com/p/on-recent-cryptography-breakthroughs",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.311Z",
+      "content": "On Recent Cryptography Breakthroughs unexcitedneurons.substack.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://transformer-circuits.pub/2026/priorities-update/index.html",
+      "title": "Anthropic shifts interpretability team priorities to white-box monitoring",
+      "url": "https://transformer-circuits.pub/2026/priorities-update/index.html",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.312Z",
+      "content": "Anthropic shifts interpretability team priorities to white-box monitoring transformer-circuits.pub7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://kyle.cascade.family/posts/solving-the-k8s-1m-problem",
+      "title": "Solving the k8s-1m Problem",
+      "url": "https://kyle.cascade.family/posts/solving-the-k8s-1m-problem",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.320Z",
+      "content": "Solving the k8s-1m Problem kyle.cascade.family6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166",
+      "title": "Joint statement on post-quantum signature prioritization",
+      "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.320Z",
+      "content": "Joint statement on post-quantum signature prioritization delvingbitcoin.org1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
+      "title": "OpenAI Trails Internal Targets in Year-End Push to Increase Revenue",
+      "url": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.321Z",
+      "content": "OpenAI Trails Internal Targets in Year-End Push to Increase Revenue wsj.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+      "title": "Unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090 · Axel Labs",
+      "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.322Z",
+      "content": "Unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090 · Axel Labs axel-labs.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://gizmodo.com/nsa-asks-ai-labs-to-please-stop-trying-to-break-cryptography-2000848817",
+      "title": "NSA Asks AI Labs to Please Stop Trying to Break Cryptography",
+      "url": "https://gizmodo.com/nsa-asks-ai-labs-to-please-stop-trying-to-break-cryptography-2000848817",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.323Z",
+      "content": "NSA Asks AI Labs to Please Stop Trying to Break Cryptography gizmodo.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://electrek.co/2026/12/03/musk-cybertruck-door-open-shareholder-meeting",
+      "title": "Musk leaves door open to saving Tesla Cybertruck after pushback",
+      "url": "https://electrek.co/2026/12/03/musk-cybertruck-door-open-shareholder-meeting",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.323Z",
+      "content": "Musk leaves door open to saving Tesla Cybertruck after pushback electrek.co3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/legal/litigation/chinas-deepseek-sets-limits-open-source-models-global-ai-safety-fears-mount-2026-12-03",
+      "title": "DeepSeek says it may no longer make its top models open source, citing safety concerns including cyberattacks, chemical or biological risks, and manipulation",
+      "url": "https://www.reuters.com/legal/litigation/chinas-deepseek-sets-limits-open-source-models-global-ai-safety-fears-mount-2026-12-03",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.324Z",
+      "content": "DeepSeek says it may no longer make its top models open source, citing safety concerns including cyberattacks, chemical or biological risks, and manipulation reuters.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://openrouter.ai/blog/tutorials/agent-memory",
+      "title": "Agent Memory: 4 Designs Tested Across 12 Sessions",
+      "url": "https://openrouter.ai/blog/tutorials/agent-memory",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.325Z",
+      "content": "Agent Memory: 4 Designs Tested Across 12 Sessions openrouter.ai11 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://ca.finance.yahoo.com/news/waymo-talks-140-billion-value-193057877.html",
+      "title": "Waymo in Talks for About $140 Billion Value in Tender Offer",
+      "url": "https://ca.finance.yahoo.com/news/waymo-talks-140-billion-value-193057877.html",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.325Z",
+      "content": "Waymo in Talks for About $140 Billion Value in Tender Offer ca.finance.yahoo.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.semafor.com/article/12/03/2026/trump-ai-task-force-sets-first-safety-control-deadlines-for-frontier-labs",
+      "title": "Trump AI task force sets first safety control deadlines for frontier labs",
+      "url": "https://www.semafor.com/article/12/03/2026/trump-ai-task-force-sets-first-safety-control-deadlines-for-frontier-labs",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.327Z",
+      "content": "Trump AI task force sets first safety control deadlines for frontier labs semafor.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.bloomberg.com/news/articles/2026-12-03/meta-considers-phone-like-device-in-hardware-constellation-built-around-muse",
+      "title": "Meta Considers Phone-Like Device in Hardware ‘Constellation’ Built Around Muse",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-03/meta-considers-phone-like-device-in-hardware-constellation-built-around-muse",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.328Z",
+      "content": "Meta Considers Phone-Like Device in Hardware ‘Constellation’ Built Around Muse bloomberg.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://cointelegraph.com/news/crypto-stocks-plunge-cybersecurity-shares-rally-ai-security-fears",
+      "title": "Crypto stocks plunge as cybersecurity shares rally on AI security fears",
+      "url": "https://cointelegraph.com/news/crypto-stocks-plunge-cybersecurity-shares-rally-ai-security-fears",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.328Z",
+      "content": "Crypto stocks plunge as cybersecurity shares rally on AI security fears cointelegraph.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.bankinfosecurity.com/method-security-gets-140m-for-ai-infrastructure-for-defense-a-33601",
+      "title": "Method Security Gets $140M for AI Infrastructure for Defense",
+      "url": "https://www.bankinfosecurity.com/method-security-gets-140m-for-ai-infrastructure-for-defense-a-33601",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.329Z",
+      "content": "Method Security Gets $140M for AI Infrastructure for Defense bankinfosecurity.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/eunomia-bpf/ebpfos",
+      "title": "eunomia-bpf/ebpfos: Compile Linux into eBPF and make it a dynamically composable operating system",
+      "url": "https://github.com/eunomia-bpf/ebpfos",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.329Z",
+      "content": "eunomia-bpf/ebpfos: Compile Linux into eBPF and make it a dynamically composable operating system github.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://thebuild.com/blog/all-your-gucs-in-a-row-shared_buffers-part-1",
+      "title": "All Your GUCs in a Row: shared_buffers, Part 1",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-shared_buffers-part-1",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.330Z",
+      "content": "All Your GUCs in a Row: shared_buffers, Part 1 thebuild.com16 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://drawsolve.com/blog/building-with-ai",
+      "title": "Former Big Tech engineer launches DrawSolve AI engineering calculator",
+      "url": "https://drawsolve.com/blog/building-with-ai",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.330Z",
+      "content": "Former Big Tech engineer launches DrawSolve AI engineering calculator drawsolve.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://gizmodo.com/cloudflare-ceo-sparks-massive-crypto-sell-off-with-encryption-warning-2000848670",
+      "title": "Cloudflare CEO Sparks Massive Crypto Sell-Off With Encryption Warning",
+      "url": "https://gizmodo.com/cloudflare-ceo-sparks-massive-crypto-sell-off-with-encryption-warning-2000848670",
+      "author": null,
+      "publishedAt": "2026-12-04T04:09:19.330Z",
+      "content": "Cloudflare CEO Sparks Massive Crypto Sell-Off With Encryption Warning gizmodo.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    }
+  ]
+}
