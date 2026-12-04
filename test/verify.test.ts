@@ -1084,4 +1084,104 @@ describe("verifyDigest", () => {
     expect(r.ok).toBe(false);
     expect(r.errors).toContainEqual(expect.stringContaining('section "Threads" carries no entries'));
   });
+
+  // The seven gates below fired nowhere in the suite before these tests: the
+  // measurement was a log of every message verifyDigest produced across a full
+  // run, matched back to the push sites in verify.ts. A gate nothing exercises
+  // is a gate nothing holds, and these are the last ones between a malformed
+  // day and a carousel that auto-posts without review.
+
+  it("fails a digest with no frontmatter block at all", () => {
+    writeItems(DAY, urls);
+    writeSlides();
+    // Not the same branch as a block that is present and short of keys: the
+    // parser returns no meta, so every per-key check is skipped and this is the
+    // only thing left to say.
+    writeDigest(digestWith().replace(/^---[\s\S]*?---\n/, ""));
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContainEqual("missing frontmatter block");
+    expect(r.errors).not.toContainEqual(expect.stringContaining("frontmatter is missing"));
+  });
+
+  it("fails a digest whose body is empty under good frontmatter", () => {
+    writeItems(DAY, urls);
+    writeSlides();
+    writeDigest(`---\ntitle: "t"\ndescription: "d"\ndate: "${DAY}"\n---\n\n   \n`);
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContainEqual("digest body is empty");
+    // The no-links error is gated on a body existing, so an empty day says one
+    // thing rather than two.
+    expect(r.errors).not.toContainEqual("digest has no inline links");
+  });
+
+  it("fails a body that carries prose but no inline link", () => {
+    writeItems(DAY, urls);
+    writeSlides();
+    writeDigest(
+      `---\ntitle: "t"\ndescription: "d"\ndate: "${DAY}"\n---\n\nWhat matters today.\n\n## AI / LLMs\n\n- Story 0 matters, and names no source.\n`,
+    );
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContainEqual("digest has no inline links");
+  });
+
+  it("warns past sixty links, the ceiling opposite the thin-digest floor", () => {
+    const many = Array.from({ length: 61 }, (_, i) => `https://example.com/long-${i}`);
+    writeItems(DAY, many);
+    writeDigest(digestWith({ links: many, hn: "\n## Hacker News\n\nThe front page was quiet.\n" }));
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toContainEqual("61 links; the digest should be readable in one sitting");
+    // Sixty is inside the ceiling, so the warning is about the sixty-first.
+    writeItems(DAY, many.slice(0, 60));
+    writeDigest(
+      digestWith({ links: many.slice(0, 60), hn: "\n## Hacker News\n\nThe front page was quiet.\n" }),
+    );
+    expect(verifyDigest(root, DAY).warnings).not.toContainEqual(expect.stringContaining("one sitting"));
+  });
+
+  it("fails a caption carrying a backslash escape", () => {
+    writeItems(DAY, urls);
+    writeDigest(digestWith());
+    writeSlides(
+      post({
+        caption: "apple sues openai; filings sit under docs\\legal. full digest at sift.yasint.dev (link in bio)",
+      }),
+    );
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContainEqual(expect.stringContaining("caption has a backslash escape"));
+  });
+
+  it("fails a hook past the cover's 120 characters", () => {
+    writeItems(DAY, urls);
+    writeDigest(digestWith());
+    writeSlides(post({ hook: "a".repeat(121) }));
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContainEqual(expect.stringContaining("hook is 121 chars; the cover fits 120"));
+    // 120 is the fit, not the break.
+    writeSlides(post({ hook: "a".repeat(120) }));
+    expect(verifyDigest(root, DAY).errors).toEqual([]);
+  });
+
+  it("warns on an em or en dash in the caption and in the hook", () => {
+    writeItems(DAY, urls);
+    writeDigest(digestWith());
+    writeSlides(
+      post({ caption: "apple sues openai — trade secrets. full digest at sift.yasint.dev (link in bio)" }),
+    );
+    expect(verifyDigest(root, DAY).warnings).toContainEqual(
+      expect.stringContaining("em/en dash in caption or hook"),
+    );
+    // The hook is read by the same gate, which is what makes it distinct from
+    // the card-level dash warning and the body one.
+    writeSlides(post({ hook: "apple sues openai – trade secrets" }));
+    expect(verifyDigest(root, DAY).warnings).toContainEqual(
+      expect.stringContaining("em/en dash in caption or hook"),
+    );
+  });
+
 });
