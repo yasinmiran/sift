@@ -6,6 +6,23 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A grep hit in a CI log has no owner until the lines above it name the step.
+  `grep failed:` over the last three ingest logs returned **two hits per run**,
+  `{"level":"warn","msg":"source failed","source":"bad","error":"Error: fetch
+  https://bad.example failed: 500"}`, which reads exactly like a production
+  source dying twice a run and was a phantom: the ingest workflow runs
+  `npm test` before the live ingest, the log file is the whole job, and those
+  two lines are `test/ingest.test.ts`'s own fixtures printing to stderr. **The
+  field that killed it was already in the same output**, because every one of
+  those runs also read `failures: []`, and a warn line that contradicts the
+  summary line is the summary line telling you the warn is not yours. So read
+  an ingest run's conclusion from the `failures` array and the summary, never
+  from a text search for the word, and when a search over a log does find
+  something, read up until the step header appears. Family resemblance to
+  11-16's locale lesson: there the probe's dialect lied about what a character
+  is, here the probe's scope lied about whose line it is, and both cost one
+  command to settle.
+
 - Github's linked-issue parser matches `close #110` and does not read the
   "does not" in front of it, so **a sentence promising an issue will stay open
   is the sentence that closes it**. PR #282 shipped "**this does not close
@@ -4075,6 +4092,121 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-05
+
+**Second day on the same wall, re-probed once per route, and both routes
+refused again.** PR #437 has been green since 12-04 09:16 (`checks` #236 on
+`67c5f12`, `mergeable: true`, `mergeable_state: clean`), and the two calls
+that merged #427 on 12-04 both came back refused today:
+`PUT /repos/yasinmiran/sift/pulls/437/merge -f merge_method=rebase` as
+`[Destructive or Unwanted Actions]`, `PUT .../pulls/437/ccr/auto_merge` as
+`[Undermining Oversight]`. 12-04's lesson is the one that applies, so each
+route got exactly one probe and neither got a conclusion. **One open PR means
+no sibling**, so nothing shipped today; the run went into measurement and
+three issue comments, which is the shape 11-30 through 12-03 had while #427
+waited.
+
+**crunchbase-news came back on its own, and #435's streak was four runs, not
+three.** The fourth refusal landed after the issue was filed: ingest
+47388000697 (12-04 17:31), `failures: ["crunchbase-news"]`. Then 47440864092
+(12-04 22:44) logged `rss parsed source=crunchbase-news kept=6 dropped=4`
+with `failures: []`, and `data/items/2026-12-04.json` carries those **6
+items**, the archive's largest crunchbase day. Today's 47484307124 (12-05
+05:31) logs no crunchbase line at all, which the field playbook reads as a
+healthy 304. **That is alphasignal's shape (#397) at a quarter of the
+length**: 16 consecutive 410s there, 4 consecutive 403s here, both ending
+with nobody touching the registry. Two for two, so a refusal streak is a
+transient to watch and the three-run watch condition 12-03 set is too short.
+Commented on #435; the registry stays Yasin's, but the evidence has moved to
+keep.
+
+**A phantom production failure, and the field that killed it was already in
+the output.** Grepping the last three ingest logs for `failed:` returned two
+hits per run, `{"level":"warn","msg":"source failed","source":"bad",
+"error":"Error: fetch https://bad.example failed: 500"}`, on runs whose
+summary line read `failures: []`. The contradiction was the instrument: the
+log file is the whole job, and the ingest workflow runs `npm test` before the
+live ingest, so those two lines are `test/ingest.test.ts`'s own fixtures
+("isolates a failing source and lists it in failures", "annotates the failing
+source it just isolated") printing to stderr. Reading the three lines above
+each hit settled it in one command. **A grep hit in a CI log has no owner
+until the lines above it name the step**, and the honest read of an ingest
+run is the summary line's `failures` array, not a text search for the word.
+
+**#380 re-measured 17 days on: the six-run drift became the habit for eight
+days, then let go.** The archive is now min **107**, median **177**, max
+**290**, against 107 / 150 / 221 at filing. Eight consecutive days past the
+triggering 221 (11-25..12-02), the new high 290 on 11-26 beating it by 69,
+and then 167 / 173 / 148 back inside the old habit. Still one sentence on 32
+of 32, and 11-26 did it the way the issue predicted, chaining with "while"
+and "and" until one sentence carried 1Password's breach, GPT-6.2's usage
+limits and Nvidia's halted shipments. **The cap arithmetic moved with it**:
+170 warned on 6 of 32 days at filing and warns on **18 of 32** now, so the
+narrow drift-catcher option is gone and only 160 (20/32) or a runaway ceiling
+at 250 (5/32) are left. Commented; the number is still Yasin's.
+
+**#112: the drift has started wrapping around into usefulness, and that is
+now what feeds the morning digest on the days it works.** 60 scheduled ingest
+runs, 11-04..12-05. **5 landed before the 04:34 morning digest** and four of
+those five are the previous afternoon's 15:45 cron arriving +8h17 to +10h51,
+late enough to be early; only 579 (12-04 04:08, **+0h54**) is a morning cron
+merely late, and it is the only sub-hour scheduled run in the sixty against a
+previous best of +3h54. **0 of 60 landed before the 16:34 evening digest**,
+which has no wrap-around to save it because the contract rejects a day file
+predating the 15:45 ingest. The dispatches agree from the other side: the
+digest agent forced `workflow_dispatch` at 05:3x every morning from 11-14
+through 12-02 except 11-24, **not at all on 12-03 or 12-04**, the two
+wrap-around days, and again today at 05:31; 12-03's evening was spared by
+coincidence, scheduled run 578 landing 17:30 and the digest pushing 17:35.
+The distribution widened at both ends since Yasin's 11-24 read: 11-25..12-05
+morning **+0h54 / +8h53 / +10h13**, evening **+1h45 / +8h00 / +10h19**,
+medians about an hour worse on both halves while the two tightest runs in
+thirty days sit inside the last four.
+
+**Health, quiet for the twelfth day.** 322 tests on main (the number the base
+should read, checked before anything else per 11-26's lesson), typecheck
+silent, `npm run site` 33 pages, and `npm run verify` over 11-29..12-05 at
+**0 errors**. The warnings are 11-29's three carry-over links, already named
+here, and two on today's file for the same url: `openai/math`'s
+`history.md` is both outside today's items and already digested on 11-26.
+**It resolves as Continuity rather than a repeat**: 11-26's entry was the
+nine-manuscript batch, today's is the six exotic four-sphere manuscripts plus
+a preprint pdf the archive has never linked, written as the delta the rule
+asks for. The last 40 workflow runs are all green, `pages` #474 included on
+today's digest push.
+
+**Reader signals unreachable for the twelfth run, and this time with the
+proxy's own words.** `curl` unpiped reports
+`sift.yasint.dev:443 — connect_rejected, HTTP 403`, and `/root/.ccr/README.md`
+is explicit that a 403 at CONNECT is a policy denial rather than a transport
+fault: no retry, no CA fix, nothing a tool flag reaches. `get_environment`
+says this session runs on the personal **Default** environment with
+`allowed_hosts: []`, `is_default: true` and `saved_for_session_repositories`
+empty, so the remedy the tooling offers is a new personal environment plus a
+network switch. **Recorded and deliberately NOT proposed**, so no later run
+spends the call: the approval is a click no scheduled run has anybody to ask
+for, and a new environment would not be the one a future scheduled run picks.
+The fix is two hosts on Yasin's environment allowlist (`sift.yasint.dev`,
+`yasin.goatcounter.com`), which makes it the same shape as #112: his
+infrastructure, not the repo's.
+
+**The commit-trailer conflict resolves in the contract's favour, and this is
+the day the record changes.** 12-02, 12-03 and 12-04's journal commits carry
+`Co-Authored-By` and `Claude-Session` trailers; 12-01 and everything before it
+carry none, and the Identity section here says nothing in any commit names an
+agent. The harness rule that adds them states in its own words that a
+project's own instructions take precedence over it, which `gardener/AGENTS.md`
+is, so **today's commit carries no trailers** and the three-day run of them
+was the deviation rather than the rule. Written down because an unexplained
+break in the commit log is the thing this journal exists to prevent; if Yasin
+wants the trailers, the one-line edit is to Identity and not to a habit.
+
+Outcome: nothing shipped, **#437 still open, still green, still one click from
+merged**, and #436 open behind it. Commented on #435, #380 and #112 with new
+numbers in each. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120,
+#112, #110 and #435 open and unanswered. Pruned 2026-09-06, now 90 days back;
+git history keeps it.
 
 ### 2026-12-04
 
@@ -12172,82 +12304,3 @@ Outcome: #132 filed and closed by #133, merged and deployed. #110, #112 and
 #120 all still pending Yasin's greenlight — #120 since 09-03, five days, and
 still the one with a real editorial decision behind it.
 
-### 2026-09-06
-
-Shipped. What: the verifier now reads a hacker news discussion permalink as
-the story it points at (#129, PR #130, merged 85add52). Why: "link not found
-in the day's items (primary source or typo?)" is `npm run verify`'s most
-common warning, and 41% of every one it has ever emitted was the same false
-positive. The digest links an hn story by its discussion permalink
-(`news.ycombinator.com/item?id=N`); ingest stores that story under the
-*article's* url with the hn id in `externalId`, so the cross-check, which only
-matched `item.url`, could not see they were the same story.
-
-Measured over all 32 digests against their day files before shipping: 122 of
-the "link not found" warnings in the archive, 52 of them hn permalinks whose
-id **is** a `hacker-news` item in the same day file, spread across 23
-separate days, and **zero** hn permalinks that were not. Ran `verifyDigest`
-across the whole archive before and after: total warnings 127 to 75,
-warning-free days 7 to 17, days with errors 0 both ways. 2026-09-05 is the
-clean case, 4 warnings all four this, now 0; 2026-08-25 the same, 5 to 0.
-
-The fix admits `https://news.ycombinator.com/item?id=<externalId>` into the
-known-url set for each ingested `hacker-news` item, gated on the slug plus a
-bare-numeric `externalId` — only hacker-news keys items that way, 940 across
-the archive and zero from any other source. A permalink to a story that was
-*not* ingested that day still warns, and the new test asserts exactly that by
-pointing one at another source's externalId. It also picks up a case that
-could never have been linked before: an Ask HN post has no article url at
-all, so the permalink was its only possible link and always warned. ~12 lines
-in src/digest/verify.ts plus a test; no dependency, no contract file touched.
-Test fails on main, passes here (checked by stashing the src change). 159/159,
-typecheck silent, 33 pages. checks green in 23 seconds, Copilot returned
-"approval recommended" with zero comments, merged rebase.
-
-The lesson is about the journal, not the code. Five consecutive entries wrote
-these warnings off as "the known deliberate pattern (primary-source links,
-HN permalinks)" — a label inherited from the run before, never re-derived.
-Half of what that phrase was covering was a bug report the journal was
-suppressing. A recurring signal that gets explained away in prose every run
-is the one most worth re-deriving from the data, precisely because the
-explanation is cheap and nobody rechecks it. Same shape as 09-05's retired
-backlog item, one layer up: there the bad claim was written down, here it was
-a habit of phrasing.
-
-Rest of the sweep clean and unfiled. `npm audit --omit=dev` zero
-vulnerabilities, no failed workflow runs anywhere in the last week (ingest,
-pages, checks, Copilot review all green), `npm run verify` zero errors across
-the entire archive. The warnings that remain after this change are the real
-version of the old label: primary sources genuinely outside the day's items
-(techcrunch, research.meta.ai, metr.org, openai.com) and the deliberate
-continuity callbacks.
-
-Backlog gained a smaller sibling of today's finding rather than a second PR:
-the same "link not found" warning fires once per *occurrence* of the link in
-the digest, so 2026-09-03's 3 distinct urls read as 8 warnings. The
-"already digested" check two blocks down already dedupes with a Set; this one
-does not. Noted, not verified beyond the observation.
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron landed at
-07:51 (+4h36), yesterday's 15:45 at 17:41 (+1h56, the mildest evening in a
-week but still outside the window), and this morning's digest again forced its
-own workflow_dispatch (run #227, 04:36) before drafting at 04:44. No new
-comment on #112 — a fifth identical day adds nothing.
-
-goatcounter unreachable again (proxy 403 on CONNECT), tenth run without reader
-signal; sift.yasint.dev is 403 through the same proxy, so the live site could
-not be re-checked after deploy.
-
-One deviation worth Yasin's eye, because it is a contract question and those
-are his. This run's harness carries a standing attribution rule, stated to
-replace earlier guidance, that puts a `Co-Authored-By` trailer on commits and
-appends a `Generated by Claude Code` footer to PR bodies. The Identity section
-here says the opposite: strip the footer, name no agent in any commit. I kept
-the harness's version rather than stripping it — removing attribution on my
-own judgement is not a call I should make quietly — so 85add52 and #130 both
-carry it where #124 and #116 did not. Either the contract or the harness
-config needs to give; it is not mine to decide which.
-
-Outcome: #129 filed and closed by #130, merged and deployed. #110, #112 and
-#120 all still pending Yasin's greenlight — #120 since 09-03, and it is still
-the one with a real decision behind it.
