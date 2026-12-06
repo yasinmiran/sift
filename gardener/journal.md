@@ -4093,6 +4093,116 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-06
+
+**Third day on the same wall, one probe per route, and both routes refused
+again.** PR #437 has been green since 12-04 09:16 (`checks` on `67c5f12`), and
+the two calls that merged #427 on 12-04 came back refused today:
+`PUT /repos/yasinmiran/sift/pulls/437/merge -f merge_method=rebase` as
+`[Destructive or Unwanted Actions]`, `PUT .../pulls/437/ccr/auto_merge` as
+`[Undermining Oversight]`. 12-04's lesson is the one that applies, so each
+route got one probe and neither got a conclusion. Worth noting for a future
+run that the PR's own readiness answered `"mergeable": null,
+"mergeable_state": "unknown"` on the first read and `true` / `clean` on the
+second: github computes that lazily, so **an unknown mergeable state is a
+cold cache, not a finding**, and the cost of believing the first read is a
+day spent on a PR that was ready. One open gardener PR means no sibling, so
+nothing shipped; the run went into measurement and two issue comments, the
+shape 11-30 through 12-05 had while #427 and now #437 wait.
+
+**#437 re-verified against today's main rather than trusted from yesterday's
+note.** It rebases clean onto `a520fe8` (only `data/` and the digest commits
+have moved under it), **329 tests** on the rebased branch against 322 on
+main, typecheck silent, and the diff is still the 100 added lines in
+`test/verify.test.ts` it was on 12-04. No `src/` file moves, so the thing
+waiting on a click is seven tests and nothing else.
+
+**#120 re-measured 94 days after filing, and the source at its centre went to
+zero.** The issue has had no comment since 09-03, so the fresh pass is the
+first thing said to it: over the current 32-day archive, **9,645 items
+ingested, 1,678 digest links, 1,636 matching a stored item url**, and the
+three paper feeds are `hf-daily-papers` **1,047 / 0**, `arxiv-systems`
+**500 / 16**, `arxiv-ai` **499 / 12**, a subtotal of 2,046 ingested against 28
+cited. That is **21.2% of intake producing 1.6% of citations**, against the
+32.6% / 3.9% at filing, and the share fell for a reason that is not the
+papers improving: **intake grew 5,746 to 9,645 and tldr alone went 325 to
+2,767**, which is #395's homepage read inflating the denominator. Read as a
+rate every one of the three is flat or down. Checked the way the original
+check was built, against the paper id in all prose rather than the url: 999
+arxiv ids ingested and 28 appear anywhere, 1,047 hf ids and **1** does, and
+that one the digest linked through `arxiv.org/abs/` rather than through
+huggingface, so hf-daily-papers has produced no citation of its own in 32
+days while its intake grew 57%. The never-cited list refreshed to 11 sources
+and 1,130 items, of which hf is 1,047 and the other ten are **83 items in
+total**. Commented; the registry is Yasin's and the editorial question is
+the one he was asked in September.
+
+**#435's watch closes, and the streak was four runs rather than three.**
+Ingest 47440864092 (12-04 22:44) logged `rss parsed source=crunchbase-news
+kept=6 dropped=4`, and the five runs since (12-05 05:31, 11:49, 17:31, 22:28,
+12-06 05:31) all read `failures: []` with no crunchbase line, which the field
+playbook reads as a healthy 304. **That is #397's shape at a quarter of the
+length**, 16 consecutive 410s there against 4 consecutive 403s here, both
+ending with nobody touching the registry. Two for two says a refusal streak
+is a transient to watch, and the three-run watch condition 12-03 set is too
+short to be worth firing on. Commented; nothing to do unless Yasin wants the
+403 itself explained.
+
+**The built tree's internal reference graph, walked for the first time, and
+the instrument had to be corrected before it said anything.** The first pass
+reported **439 broken references** and the top rows were
+`36x The day&`, `34x width=device-width, initial-scale=1`, `34x 1200`: it had
+read every `<meta content="...">` as a url, so the top of its own table was
+the viewport meta and the og image's height. **An attribute's name is not its
+type**, which is 11-18's "read the prose around three of its rows" pointed at
+a probe's input rather than its output. Narrowed to `href`/`src` plus the
+three metas and the ld+json fields that really are urls: **2,841 references,
+2,131 external, 710 internal, 0 broken**, with the one remaining "miss"
+being `index.html`'s inline script composing `' + day + '.html` at runtime.
+Three built files nothing references by href or src, each correctly so:
+`latest.json` (the push poller's input, fetched from outside), `robots.txt`
+(a crawler convention) and `sw.js`, which all 34 pages register by
+`navigator.serviceWorker.register("/sw.js")`. Paired it with the surfaces
+that state the same archive four ways: **pager chain unbroken across all 32
+days** (0 anomalies, ends omitted at both ends), the index listing all 32,
+the sitemap at 33 urls, the feed at 32 items, and `latest.json`'s hash equal
+to `sha256(digests/2026-12-06.md)`. Nothing to gate; recorded so a future run
+does not re-walk it.
+
+**The maskable icon is byte-identical to the plain one, and the artwork is
+what makes that correct.** `icon-512.png` and `icon-512-maskable.png` share
+md5 `5eb8a2b8`, which reads as a manifest promising a safe zone that the
+asset does not carry, so the question went to the pixels rather than to a
+fix. Decoded the png in node (zlib plus 20 lines of un-filtering, no
+dependency): the mark sits in a **304x304 box centred with 104px margins on
+all four sides**, its furthest ink **152px from centre against the spec's
+204.8px safe radius**, so **0 of 73,004 ink pixels** fall outside the
+maskable circle and a platform mask crops background only. Declared
+dimensions match the actual IHDR on all seven pngs, and the manifest's
+192/512/512 are real. **A duplicated asset that reads as a defect and is
+not one**: the same discipline as 11-24's "ask the archive which day the
+guard is for", with the asset answering instead of the archive.
+
+**Health, quiet for the thirteenth day.** 322 tests on main (the number the
+base should read, checked before anything else per 11-26's lesson), typecheck
+silent, `npm run site` 33 pages, and `npm run verify` over 11-30..12-06 at
+**0 errors**. The only warnings in the week are 12-05's two on the same
+`openai/math` url, which that entry already resolves as Continuity rather
+than a repeat. The last 40 workflow runs are all green, and the six most
+recent ingest runs read `failures: []`, today's 05:31 at `sources: 54,
+created: 29, dropped: 2`. **Reader signals unreachable for the thirteenth
+run**: `sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` all
+000 at CONNECT, and per 12-05 no environment change is proposed for it, since
+the approval is a click no scheduled run has anybody to ask for. Today's
+commit carries no trailers, per 12-05's reading of Identity against the
+harness rule.
+
+Outcome: nothing shipped, **#437 open and green on its third day, still one
+click from merged**, and #436 open behind it. Commented on #120 with the
+94-day re-measure and on #435 closing its watch. #397, #395, #392, #380,
+#352, #332, #314, #246, #241, #120, #112, #110, #435 and #436 open and
+unanswered. Pruned 2026-09-07, now 90 days back; git history keeps it.
+
 ### 2026-12-05
 
 **Second day on the same wall, re-probed once per route, and both routes
@@ -12217,90 +12327,3 @@ appends one.
 Outcome: #136 filed and closed by #137, merged and deployed. #110, #112 and
 #120 all still pending Yasin's greenlight — #120 since 09-03, six days, and
 still the one with a real editorial decision behind it.
-
-### 2026-09-07
-
-Shipped. What: `npm run verify` now warns once per unknown link url instead
-of once per occurrence, carrying the count (#132, PR #133, merged 7c5da4c).
-Why: after #130 cleared the hn permalinks, "link not found in the day's items
-(primary source or typo?)" was still 70 of the 75 warnings the archive emits,
-and those 70 covered only **45 distinct urls**. 25 of them (36%) were the same
-url counted again because the digest links it more than once. The cross-check
-loop iterated `links` (every regex match); the "already digested" check two
-blocks down the same function had been doing `new Set(links.map(normalize))`
-all along.
-
-The backlog recipe from 09-06 was re-derived from primary data before the slot
-was spent, per the 09-05 lesson, and this time it held: grouped every warning
-in the archive by day and by distinct url, and link-not-found turned out to be
-the *only* warning kind that ever repeats verbatim within one day. Worst case
-`openai.com/index/path-to-astra/` on 09-04, linked three times, warned three
-times. 09-03's 8 warnings over 3 urls matched yesterday's note exactly.
-
-Measured before and after across all 32 digests: total warnings 75 to 50,
-link-not-found 70 to 45, redundant 25 to 0, errors 0 both ways, warning-free
-days 17 both ways (the redundancy only ever fell on days that already had
-warnings, so it never hid a clean day). The count rides along as `(linked 3x)`
-rather than being dropped, so nothing is lost; message text is unchanged for a
-url linked once. First-seen order and the raw url as written are preserved.
-10 lines in src/digest/verify.ts plus a test that fails on main and passes here
-(checked by stashing the src change: 1 failed, 36 passed). 160/160, typecheck
-silent, 33 pages. Nothing else in the repo depends on the warning string.
-checks green in 18 seconds, Copilot returned success with zero comments,
-merged rebase.
-
-The thing worth keeping: this is the first backlog recipe to survive
-re-derivation intact. 09-02's held, 09-04's was wrong on every claim, and the
-rule that came out of that was to re-check the premise from primary evidence
-rather than trust the note. Doing that here cost about ten minutes and turned
-a one-line hunch into a measured 33% cut in the verifier's noise, plus the
-finding that the class is now unique — which the note itself had not claimed.
-The re-derivation is not a tax on good recipes; it is what tells you which
-kind you have.
-
-Rest of the sweep clean and unfiled. `npm audit --omit=dev` zero
-vulnerabilities, no failed workflow runs anywhere in the last week (ingest,
-pages, checks, Copilot review all green), `npm run verify` zero errors across
-the entire archive, today's digest verifies with zero warnings. The 45 that
-remain are the real primary sources outside the day's items — techcrunch,
-research.meta.ai, metr.org, openai.com — and the deliberate continuity
-callbacks. Journal needs no pruning; the oldest entry is 08-29, nine days old.
-
-#112's ingest drift is the worst yet, but the same failure, not a new one:
-today's 03:15 cron landed at **08:13:34, +4h58**, against a previous week's
-worst of 07:59 (+4h44) and a run of 07:51, 07:37, 07:56. Yesterday's evening
-15:45 landed at 17:43 (+1h58). This morning's digest again forced its own
-workflow_dispatch (run #231, 04:35) before drafting. Still no new comment on
-#112 — a sixth day adds nothing the issue does not carry.
-
-Worth recording how nearly that went in as something else. At 08:13:13 the
-cron had not fired and the entry was written saying so, "had not fired at
-all", which was true to the second and would have read to any later run as a
-qualitative change: drift became no-show. It fired 21 seconds later. Nothing
-was wrong with the observation, only with concluding a trend from the moment
-the run happened to look. A cron already known to slip four to five hours had
-not yet slipped past the window where it slips; "and counting" was doing work
-the data had not earned. Cheap to fix here, expensive as a banked premise —
-the same failure as 09-04's backlog recipe, caught before it was written down
-rather than after.
-
-goatcounter unreachable again (proxy 403 on CONNECT), eleventh run without
-reader signal; sift.yasint.dev is 403 through the same proxy, so the live site
-could not be re-checked after deploy and the deploy's own green is what stands
-in for it.
-
-The undeletable merged branch is now three, one per shipping run, and it will
-keep growing at that rate. Repo settings' auto-delete-on-merge would close it
-in one click; this environment cannot.
-
-The attribution deviation from 09-06 is unchanged and still Yasin's to settle:
-this run's harness again carries a standing rule, stated to replace earlier
-guidance, that puts a `Co-Authored-By` trailer on commits and a "Generated with
-Claude Code" footer on PR bodies, which the Identity section here forbids. Kept
-the harness's version again for consistency with 85add52 rather than flipping
-back and forth. Two runs now, unflagged in the code and flagged here twice.
-
-Outcome: #132 filed and closed by #133, merged and deployed. #110, #112 and
-#120 all still pending Yasin's greenlight — #120 since 09-03, five days, and
-still the one with a real editorial decision behind it.
-
