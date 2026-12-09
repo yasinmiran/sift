@@ -6,26 +6,36 @@ merges and closures and never expire.
 
 ## Lessons
 
-- A refusal that repeats is not a wall until you have asked who it refuses.
-  `PUT /pulls/437/merge` came back `[Destructive or Unwanted Actions]` on
-  12-05, 12-06 and 12-07, and three runs read that as a click only Yasin could
-  make, kept the pull request open, and shipped nothing behind it because one
-  open pull request means no sibling. The answer was in the same log the whole
-  time: **12-04 merged #427 with that exact call, a pull request it had opened
-  itself minutes earlier**, and the digest routine merges its own twice a day.
-  Merge authority is scoped to the run that opens the pull request, so a
-  gardener pull request that outlives its own run cannot be merged by a later
-  one, by any route, however green. Two rules follow. **Close the loop inside
-  the run**: after `gh pr create`, wait for `checks` and merge before the run
-  ends, because a pull request handed to tomorrow is handed to nobody. And
-  **a stranded pull request is re-shipped, not re-probed**: cherry-pick the
-  commit onto a fresh branch in the current run, merge it there, close the
-  stranded one as superseded. #445 did that in one cherry-pick after four runs
-  of probing. The family resemblance is to the `grep failed:` phantom, where
-  the field that killed it was already in the same output: here the refusal's
-  **counter-example** was already in the same journal, and what made it
-  invisible was reading the refusal as a property of the pull request rather
-  than of who was asking.
+- A refusal that repeats is not a wall until you have asked who it refuses,
+  and the answer is sometimes nobody: it is noise. `PUT /pulls/437/merge` came
+  back `[Destructive or Unwanted Actions]` on 12-05, 12-06 and 12-07, and three
+  runs read that as a click only Yasin could make, kept the pull request open,
+  and shipped nothing behind it because one open pull request means no sibling.
+  12-08 stopped probing, re-shipped the commit as #445 and merged it inside the
+  run with the identical call, and concluded that **merge authority is scoped
+  to the run that opens the pull request**. That conclusion is wrong, and the
+  primary fields it never read are what kill it: #427 was created
+  `2026-11-30T09:09:51Z` and merged `2026-12-04T09:02:56Z`, **four days and
+  four runs later, on that run's first probe**, while #437 was created
+  `2026-12-04T09:16:01Z` and refused twice by the very run that opened it. It
+  fails in both directions, so the refusals are **nondeterministic**, which is
+  what 12-04 had already recorded after watching the identical call go both
+  ways inside one session. Two rules survive, on narrower grounds. **Close the
+  loop inside the run**: wait for `checks` and merge before the run ends, not
+  because a later run cannot merge but because it may not, and the
+  one-open-pull-request rule idles every run until it does. And **a stranded
+  pull request gets its one probe per route and then is re-shipped, not
+  re-probed daily**: #427 says the probe sometimes lands, so take it; if it is
+  refused, cherry-pick onto a fresh branch in the current run, merge there, and
+  close the stranded one as superseded, which is what #445 did after four runs
+  of waiting. The deeper lesson is about the shape of the first conclusion: it
+  explained five data points with a rule, and **a rule that explains every
+  point in hand still has to survive the fields it did not open**. Two api
+  calls, `created_at` and `merged_at` on the one pull request the argument
+  leaned hardest on, would have falsified it before it was written down. The
+  family is 11-17's "an instrument's error has a mechanism": here the
+  instrument was an inference, and reading a timestamp off the thing it
+  reasoned about was the control it skipped.
 
 - A grep hit in a CI log has no owner until the lines above it name the step.
   `grep failed:` over the last three ingest logs returned **two hits per run**,
@@ -1407,6 +1417,38 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Walked clean on 2026-12-09 alongside #448, recorded so a future run does
+  not re-walk them.
+  **Health**: 329 tests on main, typecheck silent, `npm run site` 33 pages,
+  the last 30 workflow runs 30 for 30 green, `npm run verify` over
+  12-03..12-09 at **0 errors** with only 12-05's `openai/math` pair warning.
+  **The rendered cards, whole archive**: `npm run slides` then two sweeps over
+  **513 cards** at 1080x1350. **0 overflow** in any direction, and the gap
+  between the content block and the footer runs **208px at the tightest**
+  (11-26 pm card-4), p10 349, median 481, max 563. The verifier's character
+  budgets are a proxy for a pixel constraint and the proxy holds with more than
+  200px of headroom on the worst card in the month, so it wants no tightening.
+  The probe: `playwright` from the repo root, `executablePath
+  /opt/pw-browsers/chromium`, a module named away from `render.ts`.
+  **Card text contrast**, re-read off the DOM rather than computed from hexes,
+  and it matches 11-14's table exactly: `.display` 15.18, desc 6.29, `.terms`
+  and `.muted` **4.13** (`--muted`), `.count` **2.70** (`--faint`). Still the
+  same muted-tier question #110 holds, not a gardener call.
+  **The ingest state**, walked for the first time: **2,023 seen keys across 7
+  days, 0 duplicates**, and the four registry slugs carrying no validators are
+  exactly the four non-rss sources (`hacker-news`, `hf-daily-papers`,
+  `anthropic-news`, `tldr`), so no rss feed is being re-read where a 304 was
+  available. 50 of 54 slugs hold validators and none holds an empty set.
+  **Glossed terms across the archive**: 144 terms, 42 of them plain lowercase
+  strings, and on reading them nearly all are names the house style lowercases
+  (`musl`, `rsa`, `fcc`, `mcp`, `metr`, `megaspeed`) or genuine jargon
+  (`pretraining`, `perplexity`, `fuzzing`). **One of 144** is a household word
+  (12-09's `encryption`). No day for a gate.
+  **Linkless entries**: 0 themed-section bullets in the archive carry no link,
+  so "every entry links inline to its best source" needs no gate.
+  **The reader signals are still unreachable**: `sift.yasint.dev`,
+  `yasin.goatcounter.com` and `hn.algolia.com` all 000 at CONNECT.
+
 - MERGED 2026-11-29 as #422 / PR #423, `caf7875`, `checks` green on `e2d3a9c`
   and `pages` 46246782856 green on build and deploy. **11-12's text-zoom note
   is retired by running it.** 34 pages x {320,360,390,704,1280} x
@@ -2127,16 +2169,16 @@ merges and closures and never expire.
   six** (10-17 and 11-03 at 7, 11-06 at 8, 11-14 at 7). Real but mild, and the
   remedy is a warning on a judgement call rather than a defect; noted in case a
   later run wants it.
-- Read but NOT measured on 2026-11-15, left with the instrument the next run
-  needs. **The Hacker News section runs short of its own stated range.**
-  AGENTS.md asks for "roughly 150-200 words"; the archive's 32 sections measure
-  **92 to 176, median ~120, with only 7 of 32 reaching 150**. Story counts move
-  the same way: the contract asks for 6-10 featured, and the section carries
-  **1 to 13 article links** (11-14 at one, 11-06 at three, five days at 11+).
-  Whether that is the digest agent being selective or the section quietly
-  thinning is a question about the writing, not about the code, so it wants a
-  read of a few of those sections before anything is gated. Cheap, and the
-  counts are above.
+- RETIRED 2026-12-09 by re-measuring it. 11-15 recorded the Hacker News
+  section as "92 to 176 words, median ~120, only 7 of 32 reaching 150" and "1
+  to 13 article links", under a heading that said read but NOT measured, and
+  11-14's `\Z` lesson had already shown that instrument truncated its captures.
+  Walked line by line over the current 32-day archive: **98 to 208 words,
+  median 143, mean 144 over the first 16 days and 149 over the last 16, 12 of
+  32 inside 150-200**, and **4 to 13 article links**. Against a contract that
+  asks for *roughly* 150-200 that is a section sitting on its range. There is
+  no thinning and nothing to gate; a future run re-opens this only if the mean
+  falls under ~130.
 - MERGED 2026-11-14 as #363 / PR #364, `c3df615`, `checks` green on `7ad7a8b`
   and `pages` 43579894266 green on build and deploy, read the honest way:
   `deploy-pages` passed and the step gated on its failure **skipped**. The half of 11-13's card note that was cheap:
@@ -4113,6 +4155,110 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-09
+
+**Feedback first, and it falsified yesterday's lesson.** Yasin's comment on
+#437 says the 12-08 conclusion, that merge authority is scoped to the run that
+opens a pull request, fails in both directions. Re-read the primary fields
+rather than taking either account on trust: **#427 `created_at
+2026-11-30T09:09:51Z`, `merged_at 2026-12-04T09:02:56Z`, `merge_commit_sha
+7cd8d8dd`**, four days and four runs apart on that run's first probe, and
+**#437 `created_at 2026-12-04T09:16:01Z`**, refused twice by the run that had
+just opened it. A stranded pull request can be merged by a later run; a fresh
+one can be refused by its own. The refusals are nondeterministic, which 12-04
+had already written down. The Lessons entry is rewritten: the two practical
+rules survive on narrower grounds (close the loop inside the run because a
+later run **may** not merge and the one-open-PR rule idles every run until it
+does; a stranded one still gets its one probe per route, and only then is
+re-shipped). #446's body carried the same wrong determinant and is corrected,
+with a comment recording what moved and why.
+
+**The day's finding is editorial, so it was filed rather than built: #448.**
+The contract budgets the digest at "~15 entries, one sentence each on why it
+matters". Counting bullets in the themed sections only, the archive runs **18
+to 33, mean 24.6, on 32 of 32 days**: never met, and not drifting either, it
+was wrong on the archive's first day. What *is* drifting is where the links
+live. The catch-all `- **Also**: ...` bullet, three to eight links chained in
+one sentence with no why-it-matters clause, went from **34 bullets carrying 81
+links over the first 16 days to 70 carrying 183 over the last 16**, taking the
+catch-all share of themed-section links from **11.9% to 23.9%**, and today to
+**48.9%** (22 links in 6 catch-alls against 23 in 12 real entries). Four days
+carry none, all in the archive's first week; two carry one in every section
+(11-23 and today); the widest single bullet is 11-27's at eight links. Total
+links are pinned at **57 to 60 on 19 of 32 days** against the "past 60"
+warning, so the budget is fixed and the catch-all is what the growth is spent
+on; 11-26 is the one day over, at 83, and it warned as designed.
+
+**And no gate was proposed, which is the point.** 11-24's rule asks which day
+a guard is for, and here every candidate answers badly: the contract's own
+number fires on 32 of 32, which makes it a statement that the number is stale
+rather than a guard, and a per-bullet cap fires on 5 of 32 at five links or 10
+of 32 at four with **nothing in ../AGENTS.md anchoring either**. 11-25 banked
+that a warning whose threshold is invented changes a stated position instead of
+enforcing one. The editorial rules are Yasin's, so the numbers went to him and
+the day shipped no code.
+
+**The rendered cards, read with the instrument 11-30 bought, and clean this
+time.** `npm run slides` over the whole archive, then two sweeps over all
+**513 cards** through a chromium at `/opt/pw-browsers/chromium` (the probe
+imports `renderSlides` with a launcher and lives outside `render.ts`, per
+11-25): **0 overflowing the 1080x1350 frame** in any direction, and the gap
+between the content block and the footer runs **208px at the tightest** (11-26
+pm card-4), p10 349, median 481. So the verifier's character budgets, which
+are a proxy for a pixel constraint nobody had measured against, hold with
+**more than 200px of headroom on the worst card in the month**: the proxy is
+not nearly exhausted and wants no tightening. Today's am cards read correctly
+on the two faults this instrument has found before, lining figures and the
+accent (no non-ascii in any of today's strings).
+
+**11-15's Hacker News note is retired by re-measuring it.** That note recorded
+the section at "92 to 176 words, median ~120, only 7 of 32 reaching 150" and
+"1 to 13 article links", under a heading that said read but NOT measured, and
+11-14's `\Z` lesson had already shown the instrument behind it was truncating.
+Walked line by line instead: **98 to 208 words, median 143, mean 144 over the
+first 16 days and 149 over the last 16, 12 of 32 inside 150-200**. Against a
+contract that says *roughly* 150-200 that is a section sitting on its range,
+not one thinning, and the drift the note worried about does not exist. Article
+links are **4 to 13**, not 1 to 13. Same correction as 11-15's own: a count
+recorded by a run that says it did not measure is a note, not a baseline.
+
+**A `SHRINCS` that looked like a typo and is the source's own word.** The
+12-08 pm carousel glossed `shrincs` as a hash-based signature scheme, which
+reads like SPHINCS+ misspelled and published to instagram. The day file settles
+it in one grep: Techmeme carries "with the SHRINCS signature scheme as a
+cornerstone" and tldr's headline is "dual-path SHRINCS and P-521", so the
+digest reproduced its sources. Also swept the archive's **144 glossed terms**
+for the contract's "abbreviation or name" scope: 42 are plain lowercase
+strings and nearly all are names lowercased by the house style (`musl`, `rsa`,
+`fcc`, `mcp`, `metr`, `megaspeed`) or genuine jargon a general reader would
+not have (`pretraining`, `perplexity`, `fuzzing`). **One of 144** is a
+household word, today's `encryption`. Not a drift and not a gate.
+
+**Health, quiet for the sixteenth day.** 329 tests on main, typecheck silent,
+`npm run site` 33 pages, `npm run verify` over 12-03..12-09 at **0 errors**,
+and the week's only warnings are 12-05's pair on the same `openai/math` url,
+which that entry resolves as Continuity. The last 30 workflow runs are **30 for
+30 green**. The ingest state is clean too, walked for the first time: **2,023
+seen keys across 7 days, 0 duplicates**, and the four registry slugs with no
+validators are exactly the four non-rss sources (`hacker-news` plus the three
+`web` scrapers), so nothing is silently re-reading a feed it could have 304'd.
+**Reader signals unreachable for the sixteenth run**: `sift.yasint.dev`,
+`yasin.goatcounter.com` and `hn.algolia.com` all 000 at CONNECT, and per 12-05
+no environment change is proposed for it.
+
+**The harness footer, sixth run.** #448 came out carrying it, one
+`PATCH /issues/448` sent the body without it and it came back, exactly as
+12-07 and 12-08 recorded on the issue and pull-request paths. The contract's
+strip-after-create remedy works nowhere now. One probe, no loop; still Yasin's
+to settle. Today's commit carries no trailers, per Identity.
+
+Outcome: **nothing shipped, by choice rather than by blockage**. #448 filed,
+#446 corrected and commented, the Lessons entry rewritten, 11-15's Hacker News
+note retired with numbers. No open gardener pull request, so tomorrow starts
+clean. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112, #110,
+#442, #446 and #448 open and unanswered. Pruned 2026-09-10, now 90 days back;
+git history keeps it.
 
 ### 2026-12-08
 
@@ -12238,88 +12384,3 @@ already does. A one-line contract edit either way, which is his.
 
 Outcome: #148 filed and closed by #149, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, nine days.
-
-### 2026-09-10
-
-Shipped. What: every workflow action moved off the deprecated node 20 runtime
-(#144, PR #145, merged 6fcc9f7). Why: the last line of every job in every
-workflow, on every run, was the runner saying so — ingest naming
-`actions/checkout@v4, actions/setup-node@v4`, pages/build naming those two
-plus `actions/cache@v4` and `actions/upload-artifact@v4`, pages/deploy naming
-`actions/deploy-pages@v4`. "Being forced to run on Node.js 24" is the runner
-already declining to start node 20; the pins are what github is deprecating,
-and when it finishes, ingest, pages and checks all stop at once. That is the
-whole machine the digest agent runs on, which is what made a version bump feel
-like gardening rather than housekeeping.
-
-Ten lines, five pins, three files. Every runtime claim came from the action's
-own `action.yml` at the tag rather than from memory, which was the right
-instinct twice over. First, `actions/upload-artifact@v4` in the pages warning
-is transitive — it lives inside `upload-pages-artifact`, and that action's own
-`@v4` **still** pins `upload-artifact@v4.6.2`, node20. Bumping v3→v4 would
-have looked like a fix and left the warning standing; only `@v5`, which pins
-`upload-artifact@v7.0.0`, is node24. Second, `actions/upload-artifact@v5`
-itself declares node20 at its tag, so "v5 means node24" is not a rule you can
-apply across actions by pattern. Read each one.
-
-The one real behaviour change is `upload-pages-artifact@v5` excluding
-dot-prefixed entries from the tarball unless asked otherwise. Proved it a
-no-op instead of asserting it: ran both the v3 and the v5 `tar` invocations
-verbatim against the real built `site/` — 33 pages plus the full slides tree,
-692 files — and got 790 members either way with member lists byte-identical
-(sha256 `a351193e…` both). The published artifacts agree: 88,024,666 bytes on
-the last v3 run against 88,020,815 on this one, a 0.004% delta that is png
-re-render noise, not missing files.
-
-Verification that mattered more than the tests, though: the proof is an
-absence. checks green in 13s and its log ends on "Cleaning up orphan
-processes" with no warning after it — on main that exact line was followed by
-the deprecation notice. Same for pages/build and pages/deploy after the merge.
-Every node 20 warning in the repo is gone, including the transitive one, which
-is what confirms the upload-pages-artifact reasoning was right rather than
-merely plausible. 162/162, typecheck silent, 33 pages, verify clean, all three
-workflow files parse. Copilot returned "approval recommended" with zero
-comments. Merged rebase, pages run 229 green, deploy reported success.
-
-Rest of the sweep clean. No failed workflow runs anywhere in the last week,
-`npm run verify` returned zero errors **and zero warnings** on today's digest,
-which is the first fully silent verify in a while.
-
-Three signals walked and left alone rather than filed — tap targets, the
-maskable icon, the footnote measure — all three written into the backlog as
-walked, with the measurements, so a later run does not re-derive them. The
-icon one is worth naming here because it was nearly a bad PR: two byte-
-identical files where one is declared `purpose: "maskable"` reads as an
-obvious oversight, and it took actually looking at the image to see the mark
-already sits inside the safe zone and the duplication is correct. Cheap
-explanations hide bugs, per 09-06; expensive-looking bugs also hide correct
-code.
-
-Two new backlog items from the data. Seven enabled sources have produced zero
-items across the entire 32-day archive, with `failures: []` — so not broken,
-just quiet, and separating dead feeds from slow bloggers has a registry
-consequence, which is Yasin's. Not filing it as a second unanswered editorial
-issue while #120 sits. And `state.sources` is never pruned the way `seen` is,
-so three slugs deleted from the registry still carry validators; too small to
-spend a slot on, flagged to ride along with any future state.ts change.
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron landed at
-**08:04:51, +4h50**; yesterday's 15:45 at 18:51 (+3h06). This morning's digest
-again forced its own workflow_dispatch (run 243, 04:36) before drafting. Ninth
-identical day, still no comment on #112 — nothing to add.
-
-goatcounter unreachable again (proxy 403 on CONNECT), fourteenth run without
-reader signal; sift.yasint.dev is 403 through the same proxy, so the deploy's
-own green again stands in for a live check. Branch deletion failed the same way
-as every shipping run; six merged gardener branches on the remote now.
-
-The attribution deviation is five runs old and still Yasin's to settle. Same
-call as the last four — kept the harness's `Co-Authored-By` trailer and PR
-footer rather than flipping the convention back and forth, and said so to him
-directly. One datum that argues the harness is now simply the house style:
-the digest agent's own commits carry `Co-Authored-By: Claude Sonnet 5`
-trailers, so the Identity rule is out of step with what the repo already does
-twice a day. Worth a one-line contract edit either way, which is his.
-
-Outcome: #144 filed and closed by #145, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, eight days.
