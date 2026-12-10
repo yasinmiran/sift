@@ -233,10 +233,31 @@ function closeLine(text: string): { text: string; dot: string } {
   return { text: visible.slice(0, -1) + markers, dot: ACCENT_DOT };
 }
 
+// Cormorant draws U+0027 and U+0022 as typewriter primes, upright ticks that
+// read as stray marks beside its drawn letters at 92px, and the agent's text
+// carries 375 of them across the archive's display strings (145 in titles, 33
+// in hooks). Which mark a face sets is a rendering decision, so it is made
+// here and data/slides keeps the ascii the script was written in; the
+// substitution is one character for one, so every budget verify.ts and
+// `truncate` measure is the length it was.
+// Opening after a start, a space or an opening bracket, closing everywhere
+// else. A single quote also has to be followed by a letter to open, which
+// leaves an elision ('90s) as the apostrophe it is; the archive's four
+// opening singles ('no crime', 'minis') all are.
+const curlyQuotes = (text: string): string =>
+  text.replace(/["']/g, (mark, at: number, whole: string) => {
+    const opens = at === 0 || /[\s([{]/.test(whole[at - 1]!);
+    if (mark === '"') return opens ? "“" : "”";
+    return opens && /[A-Za-z]/.test(whole[at + 1] ?? "") ? "‘" : "’";
+  });
+
+/** Agent text on its way onto a card: set in the face's own quotes, then escaped. */
+const typeset = (text: string): string => escapeHtml(curlyQuotes(text));
+
 // Escape first, then let surviving underlines become hand-drawn strokes;
 // circle marks are digest ink and render as plain text if they sneak in.
 const inline = (text: string): string =>
-  escapeHtml(text)
+  typeset(text)
     .replace(/==([^=\n]+?)==/g, '<span class="pen-u">$1</span>')
     .replace(/\(\(([^()\n]+?)\)\)/g, "$1");
 
@@ -245,20 +266,20 @@ function coverBody(card: CoverCard, counter: string): string {
   const hook = closeLine(card.hook);
   return `<div class="top"><span class="wordmark" style="font-size:88px">sift<span class="dot">.</span></span><span class="mono muted" style="font-size:30px;text-transform:lowercase">${when}</span></div>
 <div style="margin:auto 0">
-<p class="display" style="font-size:${fontSize(card.hook, 92, 78, 66)}px;line-height:1.22">${escapeHtml(hook.text)}${hook.dot}</p>
-<p class="mono" style="font-size:30px;margin-top:64px;color:#d4976a">swipe for the day's stories &rarr;</p>
+<p class="display" style="font-size:${fontSize(card.hook, 92, 78, 66)}px;line-height:1.22">${typeset(hook.text)}${hook.dot}</p>
+<p class="mono" style="font-size:30px;margin-top:64px;color:#d4976a">swipe for the day’s stories &rarr;</p>
 </div>
-<div class="bottom"><span style="font-size:30px" class="muted">the day's tech, sifted</span>${counter}</div>`;
+<div class="bottom"><span style="font-size:30px" class="muted">the day’s tech, sifted</span>${counter}</div>`;
 }
 
 function storyBody(card: StoryCard, counter: string): string {
   const terms = card.terms.length
     ? `<div class="terms">${card.terms
-        .map((t) => `<p><span class="abbr">${escapeHtml(t.abbr)}</span> &middot; ${escapeHtml(t.gloss)}</p>`)
+        .map((t) => `<p><span class="abbr">${typeset(t.abbr)}</span> &middot; ${typeset(t.gloss)}</p>`)
         .join("\n")}</div>`
     : "";
   const title = closeLine(card.title);
-  return `<div class="top"><span class="label">${escapeHtml(card.category)}</span>${counter}</div>
+  return `<div class="top"><span class="label">${typeset(card.category)}</span>${counter}</div>
 <div style="margin:192px 0 auto">
 <h1 class="display" style="font-size:${fontSize(card.title, 78, 68, 58)}px;line-height:1.2;margin-bottom:48px">${inline(title.text)}${title.dot}</h1>
 <p style="font-size:38px;line-height:1.5;color:#9a9184;max-width:820px;text-wrap:pretty">${inline(card.desc)}</p>
