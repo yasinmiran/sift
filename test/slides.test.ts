@@ -433,6 +433,74 @@ describe("renderSlideHtml", () => {
     expect(story.match(/font-variant-numeric/g)?.length).toBe(1);
   });
 
+  // Cormorant draws ' and " as upright typewriter primes, the only marks on a
+  // card that are not drawn letters. The archive carries 375 of them across
+  // its display strings, 33 in the 92px cover hooks.
+  it("sets quotation marks in the display face's own, not typewriter primes", () => {
+    const cover: CoverCard = { kind: "cover", day: DAY, slot: "am", hook: 'the board calls him a "fine person"' };
+    const html = renderSlideHtml(cover, 0, 4);
+    expect(html).toContain("the board calls him a \u201cfine person\u201d");
+    expect(html).not.toContain("&quot;");
+    const story = renderSlideHtml(
+      buildCards(DAY, {
+        ...POST,
+        slides: [{ ...POST.slides[0]!, title: "Nvidia's board opens an investigation", desc: "its users' apps are exposed" }],
+      })[1]!,
+      1,
+      4,
+    );
+    expect(story).toContain("Nvidia\u2019s board");
+    expect(story).toContain("its users\u2019 apps");
+    expect(story).not.toContain("&#39;");
+  });
+
+  // A quote that opens takes the other glyph, and the only way to tell the two
+  // apart is what sits either side of the mark. An elision is not an opening
+  // quote however much it looks like one from the left.
+  it("opens a quoted phrase, and leaves an elision as an apostrophe", () => {
+    const html = renderSlideHtml(
+      buildCards(DAY, {
+        ...POST,
+        slides: [
+          {
+            ...POST.slides[0]!,
+            title: "micron is 'pretty much out of' nand",
+            desc: "the tightest supply since the '90s (\"material\" to margins)",
+          },
+        ],
+      })[1]!,
+      1,
+      4,
+    );
+    expect(html).toContain("micron is \u2018pretty much out of\u2019 nand");
+    expect(html).toContain("since the \u201990s");
+    // A bracket opens a quote exactly as a space does.
+    expect(html).toContain("(\u201cmaterial\u201d to margins)");
+  });
+
+  // The marks are set, not rewritten: the quotes arrive after html escaping has
+  // nothing left to do, and an ampersand in the same line still escapes.
+  it("escapes the line it has just set", () => {
+    const cover: CoverCard = { kind: "cover", day: DAY, slot: "am", hook: 'AT&T\'s "<b>deal</b>"' };
+    const html = renderSlideHtml(cover, 0, 4);
+    expect(html).toContain("AT&amp;T\u2019s \u201c&lt;b&gt;deal&lt;/b&gt;\u201d");
+  });
+
+  // A card is drawn and alt text is spoken, so only the drawing is typeset: the
+  // scripted post, the budgets verify.ts measures and the meta.json the sidecar
+  // posts stay the ascii they were written in.
+  it("leaves the scripted post and its alt text in the ascii they were written in", () => {
+    const post: SlidePost = {
+      ...POST,
+      hook: 'the board calls him a "fine person"',
+      slides: [{ ...POST.slides[0]!, title: "Nvidia's board opens an investigation" }],
+    };
+    const built = buildCards(DAY, post);
+    expect((built[0] as CoverCard).hook).toBe('the board calls him a "fine person"');
+    expect((built[1] as StoryCard).title).toBe("Nvidia's board opens an investigation");
+    expect(slideMeta(DAY, post, built).cards[1]!.alt).toContain("Nvidia's board");
+  });
+
   it("carries no source hostname on story cards", () => {
     const html = renderSlideHtml(cards[1]!, 1, cards.length);
     expect(html).not.toContain("example.com");
