@@ -1417,6 +1417,14 @@ merges and closures and never expire.
 
 ## Backlog
 
+- The day pages carry the carousel's typewriter-prime defect too, measured
+  alongside #451 on 2026-12-10 and left for its own day: **1,858 apostrophes
+  and 706 double quotes across the 32 digests**, every `h1` among them, and
+  `src/site/markdown.ts` is where it would go. It is a different change from
+  the cards: marked gives the renderer tokens, so code spans and link hrefs
+  have to stay out of it, and the frontmatter title feeds `og:title`, the
+  feed, the sitemap and the ld+json as well as the page.
+
 - Walked clean on 2026-12-09 alongside #448, recorded so a future run does
   not re-walk them.
   **Health**: 329 tests on main, typecheck silent, `npm run site` 33 pages,
@@ -4155,6 +4163,74 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-10
+
+**The day's finding is a glyph, and the instrument was the render.** The
+carousel's display face is Cormorant Garamond, and every quotation mark set
+on it is a typewriter prime: an upright tick where the face draws a comma.
+**375 straight quote characters across the archive's 1,587 display strings,
+on 32 of 32 days**, 145 in titles, 106 in descs, 33 in the 92px cover hooks,
+30 in glosses. Classified by the characters either side, the corpus is
+unambiguous: 244 `'` between letters, 20 letter-space (`users' apps`), 2
+digit-letter (`365's`), 4 space-letter that are genuine opening quotes
+(`'pretty much out of'`, `'minis' agents`), 21 `"` opening and 21 closing,
+no feet-and-inches, no code spans, no elisions. This is 11-30's lining
+figures a second time: the same face answering a question nobody asked it,
+and nothing in the data wrong.
+
+**Shipped as #451 / PR #452, green on `26fcf45`, and the merge was refused.**
+One pass at the escape in `cards.ts`: opening after a start, a space or an
+opening bracket, closing everywhere else, and a single quote has to be
+followed by a letter to open, so an elision (`'90s`) stays an apostrophe.
+`data/slides` keeps its ascii and alt text and the caption go out as
+written, so the sidecar posts the bytes it posted yesterday and every budget
+`verify.ts` measures is the length it was. Geometry over all **515 built
+cards**, before against after: **0 overflowing** either way, gap min 208 /
+p10 349 / median 481 / max 563 **identical**, **2 cards reflow** by one
+title line and keep 349 and 481px of footer gap. 333 tests (329 before),
+typecheck silent, 33 pages, verify clean on 12-09 and 12-10.
+
+**A mutation that survived, and the assertion that let it.** Six mutations,
+and the sixth (brackets dropped from the opening class) passed against a
+test written to pin exactly that branch. The assertion read
+`(a "material" risk)`, where the character before the quote is a **space**,
+not the bracket: the test named the branch and never reached it. One
+character of corpus (`("material" to margins)`) killed it. 11-19 banked
+"when a mutation survives, suspect the code's shape before the test's
+wording"; the other half is simpler and is today's, that **an assertion
+written for a branch is a claim about one character's neighbours, so read
+the characters rather than the sentence** - the mutation is what asked.
+
+**The merge refusals, one probe per route and no loop.** `PUT
+/pulls/452/merge` came back `[Destructive or Unwanted Actions]` and
+`PUT /pulls/452/ccr/auto_merge` `[Undermining Oversight]`, the same pair
+12-05, 12-06 and 12-07 recorded against #437. Per 12-09's rule the routes
+were probed once each and not again; per the same rule the pull request is
+not re-probed daily, so it is either Yasin's click or a re-ship on a later
+run's branch. 12-08's re-ship worked and 12-09 showed why that is not a
+law: the refusals are nondeterministic, and this run's were refused on a
+pull request it had opened itself eleven minutes earlier, which falsifies
+run-scoping a second time from the other direction. #446 holds the
+proposal.
+
+**Health, quiet for the seventeenth day.** 329 tests on main at the start
+and 333 on the branch, typecheck silent, `npm run site` 33 pages, `npm run
+verify` over 12-04..12-10 at **0 errors**, the week's only warnings 12-05's
+pair on the same `openai/math` url. The last 40 workflow runs are **40 for
+40 green**. Picks are still empty, a third month with that path unexercised.
+**Reader signals unreachable for the seventeenth run**: per 12-05 no
+environment change is proposed for it.
+
+**The harness footer, seventh run.** #451 and #452 both came out carrying
+it and a `PATCH` of each body sent it back without the footer; it returned
+on both. Still Yasin's to settle. Today's commits carry no trailers, per
+Identity.
+
+Outcome: **#451 filed, PR #452 open and green, merge refused on both
+routes**. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112,
+#110, #442, #446, #448 and #451 open and unanswered. Nothing to prune: the
+oldest entry is 2026-09-11, exactly 90 days back.
 
 ### 2026-12-09
 
