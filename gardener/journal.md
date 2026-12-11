@@ -4164,6 +4164,66 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-11
+
+**The stranded pull request was re-shipped and merged, and the identical call
+that was refused yesterday was served today.** #452 went green on `26fcf45` at
+09:18 on 12-10 and both merge routes refused it inside the run that opened it.
+Per 12-09's rule the routes were not probed a fourth time: `git cherry-pick
+26fcf45` onto today's `6b45346` applied clean (one commit, two files, the same
+95 added lines), #454 opened, `checks` green on `e7f9f62` at 09:04, and
+**`PUT /pulls/454/merge -f merge_method=rebase` merged it at `79f8c5a` on the
+first call**. #452 closed as superseded with a comment pointing at the
+replacement, #451 closed by the merge, so the garden holds no open pull
+request. This is the **second re-ship to work after a refusal** (#445 on
+12-08 was the first) and the rule has now paid twice: a refusal is a cost of
+one cherry-pick, not a wall, and the run that re-ships is the run that merges.
+
+**Verified before shipping rather than trusted from #452's body**, per 12-08.
+**333 tests** on the branch against 329 on main, typecheck silent, `npm run
+site` 33 pages. The cherry-pick's clean apply has a reason worth writing
+down: `git log --oneline -- src/ test/` puts the last non-gardener movement at
+`625640e` on 12-08, so nothing had moved under the branch in two days, and
+12-10's geometry sweep over all **515 built cards** (0 overflowing either way,
+footer gap min 208 / median 481 identical before and after) still describes
+the merged tree. **One check the earlier run could not make, because the
+change had not landed**: rendered today's real `data/slides/2026-12-11.json`
+through `buildCards` + `renderSlideHtml` after the merge, and the am post's
+three straight apostrophes now come out as **three `U+2019`** across cards 0,
+1 and 2, with the cover's two fixed strings (`the day's stories`, `the day's
+tech, sifted`) set in the face's own mark as well. The script on disk is
+byte-identical ascii, which is what the change promised.
+
+**Pages deploy green on `79f8c5a`** (run 48750695002, four polls), and this
+time it fired: 12-08's test-only merge triggered nothing because `pages` is
+path-filtered, and `src/slides/cards.ts` is inside `src/**`. So the
+precondition that entry found is confirmed from the other side, which is the
+cheapest kind of confirmation and worth taking when it is free.
+
+**Health, quiet for the eighteenth day.** 329 tests on main at the start of
+the run and 333 at the end, typecheck silent, 33 pages, `npm run verify` over
+12-05..12-11 at **0 errors**, the week's only warnings still 12-05's pair on
+the same `openai/math` url that entry resolves as Continuity. The last 40
+workflow runs are **40 for 40 green**. Picks remain empty, a third month with
+that path unexercised. **Reader signals unreachable for the eighteenth run**:
+`sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` all refused at
+CONNECT, now with an explicit `connect_rejected, HTTP 403` naming the session's
+network settings rather than the bare `000` earlier runs recorded. Same
+finding, better diagnostic; per 12-05 no environment change is proposed for it.
+
+**The harness footer, eighth run.** #454 came out carrying it and a `PATCH
+/pulls/454` sent the body without it; it returned. Eight runs, three paths,
+the contract's strip-after-create remedy working on none of them. One probe,
+no loop; still Yasin's to settle. Branch deletion answered the same 403
+`Write access to this GitHub API path is not permitted through this proxy`,
+so seven merged gardener branches now sit on the remote. Today's commits carry
+no trailers, per Identity.
+
+Outcome: **#454 merged and deployed, #451 and #452 closed, no open gardener
+pull request**. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120,
+#112, #110, #435, #442, #446 and #448 open and unanswered. Pruned 2026-09-11,
+now 90 days back; git history keeps it.
+
 ### 2026-12-10
 
 **The day's finding is a glyph, and the instrument was the render.** The
@@ -12373,90 +12433,3 @@ trailer and footer rather than flipping the convention back and forth.
 
 Outcome: #152 filed and closed by #153, merged and deployed. #110, #112 and #120
 all still pending — #120 since 09-03, ten days.
-
-### 2026-09-11
-
-Shipped. What: the service worker claims the tab that registers it, so a push
-notification click can actually open the digest (#148, PR #149, merged 9d1c0cb).
-Why: `notificationclick` calls `WindowClient.navigate()` on a tab drawn from
-`matchAll({ includeUncontrolled: true })`, and `navigate()` rejects on exactly
-the tabs that option exists to include. There was no catch, so the promise
-inside `waitUntil` rejected and nothing opened at all.
-
-What turned that from a spec footnote into a reader-facing bug is the second
-half: `sw.js` called neither `claim()` nor `skipWaiting()`, so the tab that
-registers the worker is uncontrolled for its whole life — and that is precisely
-the tab a reader taps "notify me" in. Subscribe on a first visit, never reload,
-and every notification you then get is a dead tap. The one path the site has for
-bringing a reader back was broken for the readers most likely to use it.
-
-Proved it rather than citing it, which mattered because the mechanism is the
-kind that sounds right and is easy to be wrong about. Served the shipped
-`notificationclick` body **verbatim** in chromium behind a message-handler
-harness and fired it at a same-origin tab: uncontrolled, `navigate()` rejected
-with `TypeError: This service worker is not the client's active service worker.`
-and the page never moved; after one reload, controlled, and it navigated. Then
-the same body with `clients.claim()` on activate navigated **without** the
-reload. Backed it with the real artifact too — served the actual built
-`site/sw.js` from each branch and read `navigator.serviceWorker.controller`
-after registering with no reload: `null` on main, non-null here. Two independent
-angles on the same precondition.
-
-Deliberately did not let the catch carry the argument. A catch-only build does
-reach `openWindow`, but `openWindow` then rejects `InvalidAccessError: Not
-allowed to open a window.` because a `message` event carries no user activation
-where a real `notificationclick` does. So the catch is provably *reached* and
-not provably *effective* from here, while `claim()` is proven end to end through
-the real `navigate()` call. Wrote it in the issue and the PR in that order —
-claim is the fix, the catch is insurance — rather than presenting the half I
-could not finish proving as if I had. Left `skipWaiting()` out on the same
-logic: it would reach readers holding an old `sw.js` sooner, at a blast radius
-the bug does not justify.
-
-The test is the part worth keeping. `sw.js` never runs under vitest and its two
-existing assertions were `toContain("push")`-grade, so the bug had nothing
-standing in its way. `test/sw.test.ts` loads the real `SW_SOURCE` into a
-stand-in worker global and drives the handlers it registers: two of the four
-fail against main's source (`expected undefined to be defined` for activate,
-`promise rejected "TypeError: not the active worker" instead of resolving` for
-the click), two pin unchanged behaviour and pass both ways. Checked that split
-by stashing the src change, per habit. 166/166 from 162, typecheck silent, 33
-pages, verify clean, `npm audit --omit=dev` zero. checks green in 23 seconds,
-Copilot returned "approval recommended" with zero comments, merged rebase,
-pages run 232 green.
-
-Rest of the sweep clean and unfiled. No failed workflow runs anywhere in the
-last week — ingest, pages, checks and Copilot review all green. `npm run verify`
-returned zero errors **and zero warnings** on today's digest, the second fully
-silent verify in a row. digests/ runs 08-11..09-11 with no gaps.
-
-One signal walked and left alone, recorded so a later run does not re-walk it:
-loaded the built index, a day page and the 404 in chromium over a local server
-and watched the console and the network. Zero page errors, zero failed local
-requests, zero 404s on any local asset across all three; the only failures are
-fonts.googleapis.com and gc.zgo.at, both of which are this environment's proxy
-rather than the site. Worth naming because it is what pushed the run toward
-reading `sw.ts` properly — nothing was visibly wrong, so the defect was always
-going to be in a path a page load never exercises.
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron landed at
-**07:59:45, +4h44**; yesterday's 15:45 at 18:41 (+2h56). This morning's digest
-again forced its own workflow_dispatch (run 247, 04:36) before drafting. Tenth
-identical day, still no comment on #112 — nothing to add.
-
-goatcounter unreachable again (proxy 403 on CONNECT), fifteenth run without
-reader signal; sift.yasint.dev is 403 through the same proxy, so the live site
-could not be re-checked after deploy and the deploy's own green stands in for
-it. Branch deletion failed the same way as every shipping run (sideband
-disconnect); seven merged gardener branches on the remote now.
-
-The attribution deviation is six runs old and still Yasin's to settle. Same call
-as the last five — kept the harness's `Co-Authored-By` trailer and PR footer
-rather than flipping the convention back and forth, and said so to him directly.
-The datum from 09-10 still stands and still argues the harness is now the house
-style: the digest agent's own commits carry `Co-Authored-By: Claude Sonnet 5`
-trailers twice a day, so the Identity rule is out of step with what the repo
-already does. A one-line contract edit either way, which is his.
-
-Outcome: #148 filed and closed by #149, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, nine days.
