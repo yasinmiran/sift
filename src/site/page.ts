@@ -22,7 +22,7 @@ ${BYLINE} &middot; <a class="feed" href="/feed.xml">rss</a>
 <p class="foot-note">curated daily with help of AI; mistakes are unlikely, but possible. see <a href="${REPO_URL}/blob/main/AGENTS.md">AGENTS.md</a> for how it works.</p>
 ${note ? `<p class="foot-note">${note}</p>\n` : ""}</footer>`;
 export const SITE_DESCRIPTION =
-  "The day's tech, sifted: a twice-daily digest of AI, devtools, security and industry news, one readable page per day.";
+  "The day’s tech, sifted: a twice-daily digest of AI, devtools, security and industry news, one readable page per day.";
 
 export interface PageMeta {
   title: string;
@@ -52,7 +52,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<meta name="descript
 <meta property="og:image" content="${BASE_URL}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="sift: the day's tech, sifted">
+<meta property="og:image:alt" content="sift: the day’s tech, sifted">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${BASE_URL}/og.png">
 ${published ? `<meta property="article:published_time" content="${published}">\n` : ""}${
@@ -87,12 +87,13 @@ ${head}
    good threshold on 13 of 20. Karla runs 2.1% wider than Arial over the
    month's 1,144 digest lines and carries no line gap, so an Arial-keyed face
    scaled to it wraps where Karla wraps. Bold needs a face of its own: one
-   face answers weight 700 with the regular glyphs. Latin-1 and no more,
-   because Karla draws all of that range and none of the chrome's arrows,
-   which stay with the stacks below; a reader with neither local name
+   face answers weight 700 with the regular glyphs. Latin-1 and the quotes
+   the prose is set in and no more, because Karla draws all of that and none
+   of the chrome's arrows, which stay with the stacks below, and a character
+   the face declines paints unscaled; a reader with neither local name
    (android, most linux) loads no face and is where they were before. */
-@font-face{font-family:"Karla fallback";src:local("Arial"),local("Liberation Sans");size-adjust:102.1%;ascent-override:90.1%;descent-override:24.5%;line-gap-override:0%;unicode-range:U+0-FF}
-@font-face{font-family:"Karla fallback";font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:99.4%;ascent-override:92.6%;descent-override:25.2%;line-gap-override:0%;unicode-range:U+0-FF}
+@font-face{font-family:"Karla fallback";src:local("Arial"),local("Liberation Sans");size-adjust:102.1%;ascent-override:90.1%;descent-override:24.5%;line-gap-override:0%;unicode-range:U+0-FF,U+2018-201D}
+@font-face{font-family:"Karla fallback";font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:99.4%;ascent-override:92.6%;descent-override:25.2%;line-gap-override:0%;unicode-range:U+0-FF,U+2018-201D}
 html{scroll-behavior:smooth}
 @media (min-width:1536px){html{font-size:19px}}
 /* The break of last resort for the digest's own words. With the root at

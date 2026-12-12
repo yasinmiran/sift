@@ -525,7 +525,9 @@ describe("verifyDigest", () => {
     // quiet: Threads names the entries it connects, and the Hacker News
     // section is a summary of stories the digest links above.
     expect(r.warnings.filter((w) => w.startsWith("entry carries no link"))).toEqual([
-      expect.stringContaining("Bitget's hack (above) hit hot and warm wallets."),
+      // The verifier reads the rendered html, where the apostrophe is the
+      // page's typographic one.
+      expect.stringContaining("Bitget\u2019s hack (above) hit hot and warm wallets."),
     ]);
   });
 

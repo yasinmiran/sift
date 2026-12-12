@@ -1,4 +1,5 @@
 import { marked, type TokenizerAndRendererExtension, type Tokens } from "marked";
+import { curlyQuotes } from "../quotes";
 import { escapeHtml } from "./html";
 
 // Digest markdown is agent-authored but quotes feed-derived text; raw html
@@ -9,6 +10,20 @@ marked.use({
       const t = token as { text?: string; raw?: string } | string;
       return escapeHtml(typeof t === "string" ? t : (t.text ?? t.raw ?? ""));
     },
+  },
+});
+
+// The digest is written in ascii and the page's faces draw U+0027 and U+0022
+// as typewriter primes, so the quotes are set here, on leaf text tokens only.
+// That is the whole of the prose and nothing else: a code span, a fenced
+// block and a link's href are tokens of their own and keep the characters the
+// agent wrote, and raw html passes through the renderer above as escaped
+// text. Link text, image alt and a pen mark's contents are text tokens and
+// are set like the rest of the sentence around them.
+marked.use({
+  walkTokens(token) {
+    if (token.type !== "text" || token.tokens?.length) return;
+    token.text = curlyQuotes(token.text);
   },
 });
 
