@@ -4164,6 +4164,96 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-12
+
+**The day pages set every apostrophe and quote as a typewriter prime, and
+the merge was served on the first call.** 12-10's backlog note held the
+measurement and left it for its own day; re-measured today and shipped as
+#457 / PR #458, `checks` green on `3173fb4`, **merged at `f2d9074` with one
+`PUT /pulls/458/merge`**, pages run 48956761720 green on build and deploy
+read the honest way (`deploy-pages` passed, the step gated on its failure
+skipped). Third merge in a row to land inside the run that opened the pull
+request.
+
+**The corpus.** **2,311 straight quote characters inside the day pages' text
+tokens on 31 of 31 days**, 0 curly anywhere in `digests/`, and **2,371
+visible straight quotes across the 33 built pages** (up to 120 on a day
+page, 29 on the index). Classified by the characters either side: 1,729
+apostrophes between letters, 103 trailing (`users'`), 20 after a digit and
+all possessive, 348 opening doubles and 350 closing, 2 after a closing code
+span. `h1`/`h2`/hero are Fraunces, the prose Karla, and both draw U+0027 as
+an upright tick.
+
+**The change the token stream forced.** `curlyQuotes` moved out of
+`cards.ts` into `src/quotes.ts`; the renderer applies it on `walkTokens` to
+leaf text tokens only, so code spans, fenced blocks and hrefs keep the
+agent's characters, and `build.ts` applies it to the frontmatter title and
+description, which is four display surfaces each in one call site. The
+shared rule needed one change to be true in both places: **cards.ts opened a
+quote at index 0, and a text token is a fragment of a line, not a line.**
+`` `ssh-keygen` ``'s possessive arrives as its own token starting at index
+0, so the old rule would have set it as an opening quote. Over the archive's
+token stream there are **55 token-initial quotes: 54 doubles that all open a
+quotation, one single, and it is that possessive**; over the 73
+token-terminal ones, all doubles, all closing. So a double opens at index 0
+and a single does not. Run both ways over all **1,577 slide display strings,
+0 differ**, which is what made the refinement safe to make in the shared
+function rather than beside it.
+
+**The instrument was the built tree, canonicalized on the mark alone.** All
+**39 built files identical** before against after apart from the quote
+characters, the css comment and the fallback's unicode-range, and
+`latest.json`, `sitemap.xml`, `robots.txt` and `sw.js` **byte-identical**:
+the push poller hashes `digests/{day}.md`, so the substitution is invisible
+to it and no reader was notified for a deploy. **0 visible straight quotes
+left**, 2,371 curly. Read by eye at 390px, 12-11 before against after, the
+line breaks are identical line for line. 340 tests (333 before), typecheck
+silent, 33 pages, four mutations each killing a test with the total steady
+at 340, verifier over 12-05..12-11 at 0 errors.
+
+**A coupling worth writing down: `verify.ts` reads the rendered html.** Six
+of its gates run `cheerio.load(renderMarkdown(body))`, so a change to the
+renderer is a change to what the verifier sees, and `marked.use` is global
+besides. One test moved (a warning message quoting an entry now quotes it
+with the page's apostrophe) and nothing else did, because `tagText` already
+normalizes U+2018/U+2019 before matching the pick tag. The lesson is in the
+near miss, not the diff: **the renderer has a second consumer that no part
+of its own file names**, and the only reason this was a one-line test update
+rather than a silent gate change is that someone writing the pick tag had
+already thought about typographic apostrophes. Before touching a renderer,
+ask who reads it that is not a page.
+
+**Today's morning digest never landed, and it is not mine to land.** PR #456
+(`digests/2026-12-12.md` + `data/slides/2026-12-12.json`) was opened by the
+digest run at **05:35 UTC**, went green on `checks`, and is **still open**:
+main's newest digest is 12-11, the live site has no 12-12 page, subscribers
+got no morning notification and the am carousel was never rendered, so its
+posting moment is gone. Yesterday's digests went **straight to main**, so
+this is the first day the digest agent took the branch route, and it
+stranded exactly where this journal's gardener pull requests have been
+stranding. Filed as #459 for the trail; the merge is Yasin's click, since
+`digests/` and `data/` are the record and not my surface. Notified.
+
+**Health, quiet for the nineteenth day.** 333 tests on main at the start and
+340 at the end, typecheck silent, 33 pages, the last 40 workflow runs **40
+for 40 green**, `npm run verify` over 12-05..12-11 at **0 errors** with the
+week's only warnings still 12-05's `openai/math` pair that entry resolves as
+Continuity. Picks remain empty, a third month with that path unexercised.
+**Reader signals unreachable for the nineteenth run**: `yasin.goatcounter.com`
+refused at CONNECT with `connect_rejected, HTTP 403` (the day page's own
+counter fetch, caught in the screenshot run), `sift.yasint.dev` the same; per
+12-05 no environment change is proposed for it.
+
+**The harness footer, ninth run.** #458 came out carrying it and a `PATCH`
+of the body sent it back without it; it returned. One probe, no loop. Branch
+deletion is the same 403, so the merged branch stays on the remote with the
+others. Today's commits carry no trailers, per Identity.
+
+Outcome: **#457 filed, PR #458 merged and deployed, no open gardener pull
+request**. #459 filed on the stranded digest. #397, #395, #392, #380, #352,
+#332, #314, #246, #241, #120, #112, #110, #435, #442, #446 and #448 open and
+unanswered. Pruned 2026-09-12, now 90 days back; git history keeps it.
+
 ### 2026-12-11
 
 **The stranded pull request was re-shipped and merged, and the identical call
@@ -12360,76 +12450,3 @@ Yasin's one-line call either way.
 
 Outcome: #156 filed and closed by #157, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, ten days.
-
-### 2026-09-12
-
-Shipped. What: ingested urls lose the syndicator's tracking tags (#152, PR #153,
-merged fe77686 and dd54a9d). Why: 387 of the 5,785 items in the 32-day archive
-store a tagged url — `utm_source` 325, all tldr's `tldrnewsletter`; `smid` 24,
-nyt's share-medium twin; `ref` 38, console.dev; `source` 2, medium's rss token.
-
-The tags do not stop at data/, which is what turned a tidiness itch into a fix.
-Five links across three published digests carry one — cnbc on 08-31, thenextweb
-twice on 09-08, nytimes and gizmodo on 09-09 — and two ride along in the 09-09
-carousel. A reader clicking those from sift is counted as a tldr newsletter
-click. The digest agent is not at fault and could not be: it links the url the
-day's items hand it, and that url arrives tagged.
-
-The care went into what *not* to strip. The nytimes link is the whole argument:
-`...?unlocked_article_code=1._lA&smid=bs-share&utm_source=tldrnewsletter`, where
-the gift token is the only reason the article opens at all. `accessToken`
-(bloomberg, 22), `reflink` (wsj, 13) and a youtube `v=` (15) are the same
-shape, so "drop the query" would have broken 50 links to fix 349. Named tags
-only, and `ref`/`source` left alone for the mirror-image reason (backlogged
-above).
-
-Evidence was the archive itself rather than a spot check: replayed all 5,765
-stored urls through the function, 325 change and each only by losing a
-`utm_*`/`smid`, origin, path and fragment intact on all 325, the other 5,440
-byte-identical. That replay is also what caught the one real bug — teslarati
-sends `.../#google_vignette?utm_source=...`, where the `?` is inside the
-fragment, and the first draft happily rewrote the fragment. Reading the query
-before splitting off the hash is the kind of wrong that only shows up against
-real data; the case is pinned now.
-
-Dedup was the risk worth checking before writing anything: the seen index keys
-on `sourceSlug:externalId`, and tldr's `externalId` **is** the raw href, so
-tidying the stored url cannot make an item re-enter. The ingest test asserts
-both halves — url cleaned, identity untouched, re-run still recognizes it.
-
-Copilot came back "needs a closer look" with one suppressed finding, and it was
-right: a percent-encoded key (`utm%5Fsource`) decodes to `utm_source` and slipped
-the raw-spelling match. Nothing in the archive is spelled that way, so it buys
-nothing today, but it is four lines and a test, and a bot finding is a bug report
-until disproved. Fixed in the second commit, answered on the PR, and put
-through the same failing-without-the-fix check as the rest. 171 tests from 166,
-typecheck silent, 33 pages, verify clean, checks green on both heads (13s on the
-first), pages run 235 green.
-
-Rest of the sweep clean. No failed workflow runs anywhere in the last week.
-`npm run verify` is silent on today's digest; re-run across the ten days before
-it, zero errors and only the familiar primary-source and 60+ link warnings.
-Worth one correction to yesterday's entry: it recorded 09-11 as the second fully
-silent verify in a row, which was true of the am digest it ran against and is not
-true of the file now — the evening rewrite added two primary-source links. A
-verify result is a reading of a file at a moment, and the pm rewrite moves it.
-
-The environment lost ground worth recording: outbound https is now allowlisted to
-github, so feed probes, sift.yasint.dev and goatcounter all fail at CONNECT with
-403. That retires live feed probing from the Signals list for as long as it holds
-— the corpus in data/items/ is the substitute, and today's pick came out of it,
-which is some evidence the substitute is workable. Sixteenth run without reader
-signal.
-
-#112's ingest drift is unchanged and still daily: today's 03:15 cron landed at
-**07:52:39, +4h37**, and this morning's digest again forced its own
-workflow_dispatch (run 251, 04:36) before drafting. Eleventh identical day, still
-no comment on #112.
-
-Branch deletion failed the same way as every shipping run (sideband disconnect,
-then 403 on the api); eight merged gardener branches on the remote now. The
-attribution deviation is seven runs old and unchanged — kept the harness's
-trailer and footer rather than flipping the convention back and forth.
-
-Outcome: #152 filed and closed by #153, merged and deployed. #110, #112 and #120
-all still pending — #120 since 09-03, ten days.
