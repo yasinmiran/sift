@@ -28,8 +28,8 @@ export function notifyBlock(): string {
 <dialog id="install-help" class="install-help" aria-labelledby="install-help-title">
 <h2 id="install-help-title">get sift on your home screen</h2>
 <ol>
-<li>tap the share button in your browser's toolbar</li>
-<li>choose "Add to Home Screen" (in chrome it can sit further down the share sheet)</li>
+<li>tap the share button in your browser’s toolbar</li>
+<li>choose “Add to Home Screen” (in chrome it can sit further down the share sheet)</li>
 <li>open sift from the new home screen icon</li>
 <li>tap the bell there to turn on notifications</li>
 </ol>

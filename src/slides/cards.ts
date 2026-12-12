@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { formatDay } from "../site/day-format";
 import { escapeHtml } from "../site/html";
+import { curlyQuotes } from "../quotes";
 import type { SlidePost, SlideTerm } from "./data";
 
 // The instagram carousel model: cover + the post's story slides + cta,
@@ -233,24 +234,10 @@ function closeLine(text: string): { text: string; dot: string } {
   return { text: visible.slice(0, -1) + markers, dot: ACCENT_DOT };
 }
 
-// Cormorant draws U+0027 and U+0022 as typewriter primes, upright ticks that
-// read as stray marks beside its drawn letters at 92px, and the agent's text
-// carries 375 of them across the archive's display strings (145 in titles, 33
-// in hooks). Which mark a face sets is a rendering decision, so it is made
-// here and data/slides keeps the ascii the script was written in; the
-// substitution is one character for one, so every budget verify.ts and
-// `truncate` measure is the length it was.
-// Opening after a start, a space or an opening bracket, closing everywhere
-// else. A single quote also has to be followed by a letter to open, which
-// leaves an elision ('90s) as the apostrophe it is; the archive's four
-// opening singles ('no crime', 'minis') all are.
-const curlyQuotes = (text: string): string =>
-  text.replace(/["']/g, (mark, at: number, whole: string) => {
-    const opens = at === 0 || /[\s([{]/.test(whole[at - 1]!);
-    if (mark === '"') return opens ? "“" : "”";
-    return opens && /[A-Za-z]/.test(whole[at + 1] ?? "") ? "‘" : "’";
-  });
-
+// Cormorant's primes read as stray marks beside its drawn letters at 92px,
+// and the agent's text carried 375 of them across the archive's display
+// strings (145 in titles, 33 in hooks). The rule itself is shared with the
+// day pages, which have the same defect in Fraunces and Karla.
 /** Agent text on its way onto a card: set in the face's own quotes, then escaped. */
 const typeset = (text: string): string => escapeHtml(curlyQuotes(text));
 

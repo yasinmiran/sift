@@ -142,7 +142,39 @@ describe("buildSite", () => {
     const day = readFileSync(join(out, "2026-07-03.html"), "utf8");
     expect(day).toContain("<h2>Section</h2>");
     expect(day).toContain('href="https://example.com/a"');
-    expect(day).toContain("The day&#39;s tech, sifted: 2026-07-03");
+    expect(day).toContain("The day\u2019s tech, sifted: 2026-07-03");
+  });
+
+  // The title and the description are display strings on four surfaces each,
+  // and a page that sets its prose typographically and its heading in primes
+  // prints two styles of the same mark. So the substitution happens once, on
+  // the way out of the frontmatter, and this asks every surface for it.
+  it("sets the title and the description in the face's own quotes everywhere they display", () => {
+    writeFileSync(
+      join(root, "digests", "2026-07-04.md"),
+      `---\ntitle: "The day's tech, sifted: 2026-07-04"\ndescription: "Nvidia's board calls it \\"code red\\""\ndate: "2026-07-04"\n---\n\nit's a ==\"big\"== day [for the board](https://e.com/a)\n`,
+    );
+    buildSite(root, out);
+    const day = readFileSync(join(out, "2026-07-04.html"), "utf8");
+    expect(day).toContain("<h1>The day\u2019s tech, sifted: 2026-07-04</h1>");
+    expect(day).toContain('<meta property="og:title" content="The day\u2019s tech, sifted: 2026-07-04">');
+    expect(day).toContain("Nvidia\u2019s board calls it \u201ccode red\u201d");
+    const prose = day.slice(day.indexOf('<div class="prose">'), day.indexOf("</article>"));
+    expect(prose).toContain("it\u2019s a ");
+    expect(prose).toContain('<mark class="pen pen-u">\u201cbig\u201d</mark>');
+    expect(prose).not.toContain("&#39;");
+    expect(prose).not.toContain("&quot;");
+    const index = readFileSync(join(out, "index.html"), "utf8");
+    expect(index).toContain("Nvidia\u2019s board calls it \u201ccode red\u201d");
+    const feed = readFileSync(join(out, "feed.xml"), "utf8");
+    expect(feed).toContain("The day\u2019s tech, sifted: 2026-07-04");
+    expect(feed).toContain("Nvidia\u2019s board calls it \u201ccode red\u201d");
+    // digests/ keeps the characters the agent committed: latest.json hashes
+    // the file, so a reader's notification fires on the digest changing and
+    // never on a deploy.
+    expect(readFileSync(join(root, "digests", "2026-07-04.md"), "utf8")).not.toMatch(
+      /[\u2018\u2019\u201c\u201d]/,
+    );
   });
 
   // The hero links its own description; the rows under it have to as well, or
@@ -530,6 +562,12 @@ describe("buildSite", () => {
         ]) {
           expect(face, `${file}: fallback face without ${descriptor}`).toContain(`${descriptor}:`);
         }
+        // The prose sets its quotes typographically, so they are inside the
+        // range the metrics-matched face answers: a character it declines
+        // paints from the unscaled system face and re-wraps when Karla lands.
+        expect(face, `${file}: fallback face declines the typographic quotes`).toContain(
+          "U+2018-201D",
+        );
       }
       expect(
         faces.some((face) => face.includes("font-weight:700")),
@@ -701,7 +739,7 @@ describe("buildSite", () => {
     const day = readFileSync(join(out, "2026-07-04.html"), "utf8");
     expect(day).toContain('"@type":"NewsArticle"');
     expect(day).toContain('"datePublished":"2026-07-04T04:34:00Z"');
-    expect(day).toContain('"headline":"The day\'s tech, sifted: 2026-07-04"');
+    expect(day).toContain('"headline":"The day\u2019s tech, sifted: 2026-07-04"');
     expect(day).toContain('<meta property="article:published_time" content="2026-07-04T04:34:00Z">');
     expect(index).not.toContain("article:published_time");
   });
@@ -1158,17 +1196,25 @@ describe("buildSite", () => {
     );
   });
 
-  it("unescapes yaml quote escapes and keeps quotes attribute-safe", () => {
+  // Two claims in one fixture: yaml's \" arrives as a quote rather than as a
+  // backslash, and the attribute it lands in is safe. The quote itself is set
+  // typographically now, which is what makes it attribute-safe here; the
+  // escaping that keeps the rest safe is asserted on the characters that
+  // still need it.
+  it("unescapes yaml quote escapes and keeps the attribute safe", () => {
     writeFileSync(
       join(root, "digests", "2026-07-04.md"),
-      `---\ntitle: "sift: 2026-07-04"\ndescription: "it thinks \\"blackmail\\" quietly"\ndate: "2026-07-04"\n---\n\nbody\n`,
+      `---\ntitle: "sift: 2026-07-04"\ndescription: "it thinks \\"blackmail\\" quietly, 5 < 6 & up"\ndate: "2026-07-04"\n---\n\nbody\n`,
     );
     buildSite(root, out);
     const index = readFileSync(join(out, "index.html"), "utf8");
-    expect(index).toContain("it thinks &quot;blackmail&quot; quietly");
-    expect(index).not.toContain("\\&quot;");
+    expect(index).toContain("it thinks \u201cblackmail\u201d quietly");
+    expect(index).not.toContain("\\\u201c");
+    expect(index).not.toContain('blackmail\\');
     const day = readFileSync(join(out, "2026-07-04.html"), "utf8");
-    expect(day).toContain('<meta name="description" content="it thinks &quot;blackmail&quot; quietly">');
+    expect(day).toContain(
+      '<meta name="description" content="it thinks \u201cblackmail\u201d quietly, 5 &lt; 6 &amp; up">',
+    );
   });
 
   it("features the newest day as a hero above the older days", () => {

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseFrontmatter } from "../digest/frontmatter";
+import { curlyQuotes } from "../quotes";
 import { readSlidePosts } from "../slides/data";
 import { formatDay } from "./day-format";
 import { escapeHtml } from "./html";
@@ -21,12 +22,19 @@ interface Digest {
   body: string;
 }
 
+// The title and the description are display strings on four surfaces each
+// (the h1 and the index row, og:title, the feed, the ld+json), so they are
+// set in the face's own quotes here, once, rather than at each of them. The
+// body is set inside renderMarkdown, where the token stream keeps code and
+// urls out of it. digests/ itself is never rewritten: latest.json hashes the
+// file, so a reader's notification still fires on the digest changing and
+// never on a deploy.
 function parseDigest(day: string, raw: string): Digest {
   const { meta, body } = parseFrontmatter(raw);
   return {
     day,
-    title: meta?.title ?? `sift: ${day}`,
-    description: meta?.description ?? "",
+    title: curlyQuotes(meta?.title ?? `sift: ${day}`),
+    description: curlyQuotes(meta?.description ?? ""),
     body,
   };
 }
@@ -242,11 +250,11 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
     join(outDir, "index.html"),
     page(
       {
-        title: "sift: the day's tech, sifted",
+        title: "sift: the day’s tech, sifted",
         description: SITE_DESCRIPTION,
         path: "",
         type: "website",
-        footNote: "this page keeps a rolling month of days; older ones live on in the repo's git history.",
+        footNote: "this page keeps a rolling month of days; older ones live on in the repo’s git history.",
         jsonLd: {
           "@context": "https://schema.org",
           "@type": "WebSite",
@@ -256,7 +264,7 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
           author: AUTHOR,
         },
       },
-      `<header class="head"><div><h1>sift<span class="dot">.</span></h1><p class="tag">the day's tech, sifted</p></div>${notifyBlock()}</header>` +
+      `<header class="head"><div><h1>sift<span class="dot">.</span></h1><p class="tag">the day’s tech, sifted</p></div>${notifyBlock()}</header>` +
         `<main><section id="today" class="today-note" hidden></section>${hero}${list}</main>${todayScript()}`,
     ),
   );

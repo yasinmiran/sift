@@ -120,7 +120,7 @@ export function todayScript(): string {
   }
   const next = clock < AM ? "around " + AM + " today" : clock < PM ? "around " + PM + " today" : "around " + AM_NEXT + " tomorrow";
   const slot = document.getElementById("today");
-  slot.innerHTML = "today's digest is still being sifted. the next one lands <strong>" + next + "</strong> (Oslo time); the bell above can ping you in case, or read the recent days below.";
+  slot.innerHTML = "today’s digest is still being sifted. the next one lands <strong>" + next + "</strong> (Oslo time); the bell above can ping you in case, or read the recent days below.";
   slot.hidden = false;
 })();
 </script>`;
