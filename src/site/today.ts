@@ -99,18 +99,50 @@ export const RETIRE_FOR_SUBSCRIBER = `
     w.setTimeout(() => retireWhenPast(slot, w), 6200);
   };`;
 
+// Every index row is built as `<span class="mono">2026-12-13</span> ·
+// Sun, Dec 13`, 32 of 32 of them, and the two freshest get the warmer word.
+// Writing it over the whole cell took the date with it, on the one or two
+// rows a reader looks at first, the hero among them: `2026-12-13` then
+// appeared nowhere on the page for today's digest, and the day page it links
+// to sets `Sun, Dec 13` alone. It also dropped the `.mono` span, so the top
+// of the list lost the letterspaced date column the rows under it keep.
+//
+// The date is what makes the word checkable, and it has to be, because the
+// word is Oslo's and the reader is not: `day` and `yesterday` below are an
+// `en-CA` format in `Europe/Oslo`, read on whatever calendar the viewer is
+// on, and the two disagree for `|viewer offset - Oslo|` hours a day, 9 of 24
+// in los angeles, 8 in tokyo, 6 in new york, 1 in london. Driven in a browser
+// at a fixed instant, los angeles at 15:30 on dec 13 is oslo 00:30 on dec 14,
+// so the hero IS that reader's own day and reads `yesterday`; tokyo at 03:30
+// on dec 14 gets the mirror. So the word replaces the weekday half only and
+// the row reads `2026-12-13 · today`: the label stays Oslo's, because the day
+// file's name is Oslo's, and the row now says which day that is.
+//
+// The fallback is not decoration: the relabel runs above the `?today=1`
+// redirect in the same script, so a `.when` that ever arrives without its
+// mono span has to degrade to the old line rather than throw and strand the
+// readers that redirect is for. Its own snippet so the test drives both
+// branches rather than a copy of them.
+export const RELABEL = `
+  const relabel = (el, label) => {
+    const when = el.querySelector(".when");
+    const mono = when.querySelector(".mono");
+    if (mono && mono.nextSibling) mono.nextSibling.textContent = " · " + label;
+    else when.textContent = label;
+  };`;
+
 // Visitors clicking "read today's digest" land on the index with ?today=1.
 // The site is static, so today's page may not exist yet; decide client-side:
 // jump to it when it is in the list, otherwise say when the next one lands.
 export function todayScript(): string {
   return `<script>
-(() => {${DROP_TIMES}
+(() => {${DROP_TIMES}${RELABEL}
   const oslo = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
   const day = oslo(now);
   const yesterday = oslo(new Date(now.getTime() - 864e5));
   for (const el of document.querySelectorAll("[data-day]")) {
     const label = el.dataset.day === day ? "today" : el.dataset.day === yesterday ? "yesterday" : "";
-    if (label) el.querySelector(".when").textContent = label;
+    if (label) relabel(el, label);
   }
   const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
   const todayLink = document.querySelector('main a[href="' + day + '.html"]');

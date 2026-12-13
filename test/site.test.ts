@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildSite } from "../src/site/build";
-import { DROP_TIMES, RETIRE_FOR_SUBSCRIBER, RETIRE_NOTE, TIME_LEFT } from "../src/site/today";
+import { DROP_TIMES, RELABEL, RETIRE_FOR_SUBSCRIBER, RETIRE_NOTE, TIME_LEFT } from "../src/site/today";
 
 let root: string;
 let out: string;
@@ -1239,6 +1239,38 @@ describe("buildSite", () => {
     expect(index).toContain('class="when"');
     expect(index).toContain('"yesterday"');
     expect(index).toContain("864e5");
+    expect(index).toContain("relabel(el, label)");
+  });
+
+  // The word is Oslo's and the reader is not, so the date is what makes it
+  // checkable: it stays on the row, and only the weekday half is rewritten.
+  it("keeps the date on the row it relabels", () => {
+    const relabel = new Function(`${RELABEL}\nreturn relabel;`)() as (
+      el: unknown,
+      label: string,
+    ) => void;
+    // The cell as build.ts emits it: a mono date, then one text node holding
+    // the separator and the weekday.
+    const weekday = { textContent: " · Sun, Dec 13" };
+    const mono = { textContent: "2026-12-13", nextSibling: weekday };
+    const cell: Record<string, unknown> = { textContent: "2026-12-13 · Sun, Dec 13" };
+    cell.querySelector = (sel: string) => (sel === ".mono" ? mono : null);
+    relabel({ querySelector: () => cell }, "today");
+    expect(weekday.textContent).toBe(" · today");
+    expect(mono.textContent).toBe("2026-12-13");
+    expect(cell.textContent).toBe("2026-12-13 · Sun, Dec 13");
+  });
+
+  // Belt: the relabel runs above the ?today=1 redirect in the same script, so
+  // a cell without its mono span degrades to the old line instead of throwing.
+  it("falls back to the bare word when the row carries no mono date", () => {
+    const relabel = new Function(`${RELABEL}\nreturn relabel;`)() as (
+      el: unknown,
+      label: string,
+    ) => void;
+    const cell = { textContent: "2026-07-04", querySelector: () => null };
+    relabel({ querySelector: () => cell }, "yesterday");
+    expect(cell.textContent).toBe("yesterday");
   });
 
   it("ends the day list without a rule and notes retention on the index", () => {
