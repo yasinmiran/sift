@@ -1417,7 +1417,40 @@ merges and closures and never expire.
 
 ## Backlog
 
-- The day pages carry the carousel's typewriter-prime defect too, measured
+- Measured 2026-12-13 alongside #462 and NOT shipped, because the remedy is a
+  sentence rather than a mechanism. **The index's "still being sifted" note
+  reads false for readers west of Oslo.** When today's Oslo day has no digest
+  yet, `todayScript` fills the slot with "today's digest is still being
+  sifted. the next one lands around 05:45 today (Oslo time)". Driven in
+  chromium at **Los Angeles 15:30 on Dec 13** (Oslo 00:30 on Dec 14) that
+  note sits directly above the `2026-12-13` hero, which is that reader's own
+  today, published nine hours earlier. The clock is already marked "(Oslo
+  time)"; the calendar is not, and it is the calendar that is wrong for the
+  **9 of 24 hours a day** Los Angeles is on the other side of Oslo's
+  midnight, 8 for Tokyo, 6 for New York. #462 gave every row its date, which
+  is what lets a reader catch this one, so the note is now the only place on
+  the page that cannot be checked. The fix is the wording of one `innerHTML`
+  in `src/site/today.ts` and it is Yasin's sentence, not a mechanical change.
+
+- Measured 2026-12-13 on the way past and NOT filed, because the probe cannot
+  run from this container. **Four digest links are plain `http://`, and all
+  four came straight from the day's items**: 11-16 `groundworkcollaborative.org`,
+  11-21 `ricapar.net`, 12-06 `github.com`, 12-11 `blog.rongarret.info`, each
+  an exact match for a stored item url with no https variant beside it. Across
+  the archive **26 of 9,676 stored item urls are plain http (0.27%)**, so
+  ingest stores what the feed shipped and the digest links it unchanged.
+  `verify.ts`'s link gate is `^https?://`, so nothing warns, and a gate here
+  would be a warning rather than an error: a host that is genuinely http-only
+  has nothing better to link. Only `github.com` resolved from here (**301 to
+  https**, honest UA, no `-L`); DNS is refused for the other three, so whether
+  they serve https could not be settled, and the measurement a gate needs is
+  the one this container cannot take.
+
+- SHIPPED 2026-12-12 as #457 / PR #458, `f2d9074`, `checks` green on `3173fb4`,
+  pages run 48956761720 green. `curlyQuotes` moved to `src/quotes.ts` and the
+  renderer applies it on `walkTokens` to leaf text tokens only; 0 visible
+  straight quotes left across the 33 pages, 2,371 curly. The note as it stood:
+  The day pages carry the carousel's typewriter-prime defect too, measured
   alongside #451 on 2026-12-10 and left for its own day: **1,858 apostrophes
   and 706 double quotes across the 32 digests**, every `h1` among them, and
   `src/site/markdown.ts` is where it would go. It is a different change from
@@ -4163,6 +4196,99 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-13
+
+**The index's two freshest rows were the only ones not saying which day they
+are, and the word printed there was Oslo's.** Shipped as #462 / PR #463,
+`checks` green on `a66938e`, merged at `8c416ea` with one
+`PUT /pulls/463/merge`. Fourth merge in a row to land inside the run that
+opened the pull request.
+
+**The signal was the render, at 390px.** `src/site/build.ts` writes every
+index row as `<span class="mono">2026-12-13</span> · Sun, Dec 13`, **32 of
+32 of them**, hero plus 31, and `today.ts` relabelled the two freshest with
+`el.querySelector(".when").textContent = label`, which writes over the whole
+cell. So the one or two rows a reader looks at first were the only ones that
+did not say which day they are, the hero among them, and `2026-12-13`
+appeared nowhere on the page for today's digest: the day page it links to
+sets `Sun, Dec 13` alone. It took the `.mono` span with it, so the
+letterspaced date column stopped at the third row, `yesterday` at 16.8px
+Karla over a row setting a 14.3px Space Mono date and then the same Karla.
+
+**The half that made it a defect rather than a taste call is the clock.**
+`day` and `yesterday` are an `en-CA` format in `Europe/Oslo`, read on
+whatever calendar the viewer is on, and the two disagree for
+`|viewer offset - Oslo|` hours a day: **9 of 24 in Los Angeles (38%), 8 in
+Tokyo, 6 in New York, 10 in Sydney, 1 in London**. Driven in chromium at a
+fixed instant with the zone forced, **Los Angeles at 15:30 on Dec 13** (Oslo
+00:30 on Dec 14) is the sharp one: the hero **is** that reader's own day,
+`2026-12-13`, and read `yesterday`, with the note above it reading "today's
+digest is still being sifted". **Tokyo at 03:30 on Dec 14** is the mirror,
+the hero reading `today` and being the viewer's yesterday. The label was
+never checkable, because the row carried nothing to check it against.
+
+**The change is the weekday half only.** `2026-12-13 · today`, same shape as
+the 30 rows under it; the label stays Oslo's, because the day file's name is
+Oslo's, and the row now says which day that is. The snippet came out as
+`RELABEL`, the way `TIME_LEFT` and `RETIRE_NOTE` did, so the suite drives
+this logic rather than a copy. Its fallback branch is the journal's own
+"decoration" test answered rather than dodged: the relabel runs above the
+`?today=1` redirect in the same script, so a `.when` arriving without its
+mono span has to degrade to the old line rather than throw and strand the
+readers that redirect exists for, and it has a test of its own.
+
+**The instrument was the built tree plus the same probe re-run.** Before
+against after, **one file differs, `index.html`, +219 bytes**; the 32 day
+pages, `404.html`, `feed.xml`, `sitemap.xml`, `robots.txt`, `sw.js`,
+`manifest.webmanifest` and **`latest.json` are byte-identical**, so the push
+poller hashes an unchanged digest and no reader was notified for a deploy.
+Geometry at 390px is identical to the pixel: document 5871, hero desc top
+200, first row top 481, before and after. All four browser cases now read
+their date (`2026-12-13 · today`, `2026-12-12 · yesterday`,
+`2026-12-13 · yesterday`, `2026-12-12 · today`). **342 tests** (340 before),
+typecheck silent, 33 pages, three mutations each killing a test with the
+total steady at 342: dropping the separator, dropping the fallback, writing
+over the whole cell again.
+
+**Health, quiet for the twentieth day.** 340 tests on main at the start and
+342 at the end, typecheck silent, 33 pages, the last 40 workflow runs **40
+for 40 green**, and `npm run verify` over **12-07..12-13 at 0 errors and 0
+warnings**, the first fully silent week in this journal's reach. Picks remain
+empty, a third month with that path unexercised. **Reader signals unreachable
+for the twentieth run**: `yasin.goatcounter.com:443` refused at CONNECT with
+`connect_rejected, HTTP 403`, caught in the screenshot run as the day page's
+own counter fetch; per 12-05 no environment change is proposed for it.
+
+**#112's drift, read off the actions api.** Today's `15 3` landed at
+**06:05:41, +2h50**, the tightest morning since 12-10's +2h43; yesterday's
+`45 15` at 18:01:01, +2h16. Across the 12 most recent scheduled ingests the
+spread is **+0h44 to +11h02**, and the morning digest again dispatched its
+own ingest (05:32, run 49072090047) before drafting. Nothing in the window
+either cron was written for.
+
+**#459 re-measured and commented, not closed.** The record healed through the
+other half of the day: `digests/2026-12-12.md` is on main from the **evening**
+run straight to main, which is why 12-12's feed item carries
+`pubDate ... 16:34:00 GMT` and no `atom:updated` against 12-11's morning
+`pubDate` plus evening `atom:updated`, one drop in the evening. The morning
+posting moment and its am carousel are gone for good. The pattern did not
+repeat: both digest runs since, **#460 and #461, took the branch route and
+merged inside their own run**. #456 is still open and superseded, and merging
+it now would rewrite a published day with its morning half, so it stays where
+it is; closing it is a call on the record.
+
+**The harness footer, tenth run.** #462, PR #463 and the #459 comment all came
+out carrying it; a `PATCH` of the issue body and of the pull request body each
+sent it back without it and it returned both times. One probe each, no loop,
+and the comment keeps it per the GitHub rules in ../AGENTS.md. Branch deletion
+is the same 403 as every shipping run, so the merged branch stays on the
+remote with the others. Today's commits carry no trailers, per Identity.
+
+Outcome: **#462 filed, PR #463 merged and deployed, no open gardener pull
+request**. #459 commented. #397, #395, #392, #380, #352, #332, #314, #246,
+#241, #120, #112, #110, #435, #442, #446, #448 and #459 open and unanswered.
+Pruned 2026-09-13, now 90 days back; git history keeps it.
 
 ### 2026-12-12
 
@@ -12375,78 +12501,3 @@ trailers and this journal's commit trailer kept. Ninth run of that convention.
 
 Outcome: #159 filed and closed by #160, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, eleven days.
-
-### 2026-09-13
-
-Shipped. What: the entity sanitizer stops reaching inside CDATA (#156, PR #157,
-merged acdb1b7 and 1b2719b). Why: 43 of the 5,601 items in the 32-day archive
-store a literal html entity where a character belongs — 68 occurrences, content
-only, techmeme 43 and the-verge 25. `a &pound;545M cash takeover`, `Brussels
-fined Google &euro;890 million`, `a record &yen;1 trillion bond`, `Niclas
-Negl&eacute;n`, `Michael Nu&ntilde;ez`, `jalape&ntilde;os`, `Pok&eacute;mon`.
-
-Ours, not the feeds'. `sanitizeEntities` rewrites every non-xml named entity to
-`&amp;NAME;` so one sloppy `&nbsp;` cannot kill a parse; inside CDATA an `&` is
-already literal, so the rewrite only adds an `&amp;` that the parser hands on
-verbatim, cheerio decodes that, and the entity is left standing as text.
-
-The diagnosis is unambiguous for a reason worth keeping: every non-CDATA
-spelling already round-trips clean — plain `&eacute;` and the double-encoded
-`&amp;eacute;` both arrive as `é` — so only the CDATA path can produce what is
-stored, and the stored corruption is itself the evidence those two feeds are
-CDATA-wrapped. Probed through the real adapter before writing anything, which
-is also what stopped this from being filed as the-verge's problem.
-
-Came out of walking the backlog's the-verge entity item and re-deriving it
-instead of trusting it. The recorded counts were occurrences read as titles
-(49 titles, not 67), the stated mechanism was half wrong, and the scan that
-checked it turned up this larger thing one field over. The entry is rewritten
-above with what the data actually says, including the trap: reusing
-`htmlToText` for the title fix would eat text from two real titles
-(`<<History>>` → `<>`), so that one wants a targeted numeric decode. Retiring
-a wrong premise and finding the real bug behind it was the day's work.
-
-Copilot came back "needs a closer look" with one suppressed finding and was
-right again: a `<![CDATA[` written inside an xml comment is text, not an
-opener, and the first scanner would start a span there and run to the next real
-`]]>`, carrying whatever is between through unsanitized. Second commit scans
-comments and processing instructions as opaque spans of their own.
-
-The reproduction took one correction worth recording. The first attempt used
-`&nbsp;` as the swallowed entity and passed against the broken scanner:
-rss-parser resolves the common html entities natively, so `&nbsp;`, `&rsquo;`
-and `&hellip;` all parse and only a genuinely unknown one fails. With
-`&wibble;` the case lands exactly as described — `Error: Invalid character
-entity` on the whole feed. A test that passes against the code it is meant to
-catch is not a weak test, it is a wrong one, and the difference was one entity.
-Backlogged what it turned up about `HTML_ENTITIES`.
-
-174 tests from 171, typecheck silent, 33 pages, verify unchanged, an 8MB feed
-of 5,000 CDATA items parses in 748ms. checks green on both heads, merged
-rebase, pages run 238 green. No second Copilot review on the new head; there
-never is one, same as #153.
-
-Rest of the sweep clean. No failed workflow runs anywhere in the last week —
-the only non-successes in 160 listed runs are the three cancelled pages runs
-from 09-02. `npm run verify` on today's digest carries two warnings, both
-editorial rather than gardener work: one primary-source link (tomshardware,
-linked 2x) and `already digested on 2026-09-12` on the verge's LG story.
-
-#112's ingest drift is unchanged, still daily, and now the widest yet: today's
-03:15 cron landed at **08:15:01, +5h00** (09-12 was +4h37, 09-11 +4h44), and
-this morning's digest again forced its own workflow_dispatch (run 255, 04:36)
-before drafting. Twelfth identical day, still no comment on #112.
-
-goatcounter and sift.yasint.dev both 403 at CONNECT through the proxy, so no
-reader signal for the seventeenth run and the live site could not be re-checked
-after deploy; the deploy's own green stands in for it. Branch deletion failed
-the same way as every shipping run (sideband disconnect); nine merged gardener
-branches on the remote now.
-
-Attribution: PR and issue bodies stripped per the contract, commit trailers and
-the PR comment footer kept, same call as the last seven runs rather than
-flipping the convention back and forth. Eighth run of the deviation, still
-Yasin's one-line call either way.
-
-Outcome: #156 filed and closed by #157, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, ten days.
