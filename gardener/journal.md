@@ -6,6 +6,25 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A probe that reports an impossible ordering is reporting its own clock. The
+  first reading of today's anchor probe had `#security-privacy` landing at
+  **6526** and `#hacker-news` at **4776** on the same page, which cannot be
+  true: security is the third section and hacker news the seventh, so the
+  first number has to be the smaller one. Both were scrolls caught in flight,
+  because giving the headings ids handed `scroll-behavior:smooth` its first
+  in-page navigation and a 6,706px jump **glides for ~1,354ms** where the
+  probe waited 500. Re-read at 2s, every fragment lands its heading at
+  viewport top to the pixel. The tell cost nothing and was one command away:
+  the sections' own `offsetTop` values are monotonic by construction, so a
+  measurement of where a reader ends up can be checked against where the
+  thing lives before it is believed. Family: 11-14's "a number an order of
+  magnitude off its own distribution is a claim about the instrument first",
+  with the distribution replaced by an ordering the document guarantees. And
+  the thing that made the probe wrong was the finding, again, the way 11-06's
+  3478 "focused offscreen" rows were: the animation the change switched on is
+  what the stale reading was measuring, which is why the glide is in the
+  backlog with its milliseconds rather than discarded with the rows.
+
 - A refusal that repeats is not a wall until you have asked who it refuses,
   and the answer is sometimes nobody: it is noise. `PUT /pulls/437/merge` came
   back `[Destructive or Unwanted Actions]` on 12-05, 12-06 and 12-07, and three
@@ -1416,6 +1435,21 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-14 while shipping #466 and NOT acted on, because the
+  declaration is Yasin's per #375. **`scroll-behavior:smooth` now has
+  something to serve, and the first thing it does with it is slow.** 11-17
+  measured the declaration as idle because every `#` href on a day page is
+  cross-origin; #466 gave the 248 section headings ids, so in-page
+  navigation exists from today. Driven in chromium at 390px on
+  `2026-12-14.html`, the **6,706px jump to `#hacker-news` glides for
+  ~1,354ms**, against **4ms** for the reader who asks for reduced motion.
+  A reader who asked for a section by name waits more than a second to be
+  shown it, and the glide passes the whole digest on the way. 11-17 already
+  priced deleting the one line (it also fixes 10 of 70 off-screen tab stops)
+  and called it Yasin's call on how the page feels under the arrow keys;
+  this is a second reason on the same line, recorded in #375 rather than
+  filed again.
 
 - Measured 2026-12-13 alongside #462 and NOT shipped, because the remedy is a
   sentence rather than a mechanism. **The index's "still being sifted" note
@@ -4196,6 +4230,112 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-14
+
+**A day page is one document with eight named sections and not one of them
+could be linked to.** Shipped as #466 / PR #467, `checks` green on `4c93e6a`,
+merged at `af3da7b` with one `PUT /pulls/467/merge`, pages run 49252463982
+green. Fifth merge in a row to land inside the run that opened the pull
+request.
+
+**The signal was three facts off this repo, not a practice.** **248 of 248
+`h2` headings** across the 32 built day pages carried no `id`, so
+`#hacker-news` left the reader at the top of a page **8,623px tall at
+390px**, about ten phone screens. The two sections that point back up the
+page sit in its last sixth, and both are told to by ../AGENTS.md: Hacker
+News gives "a story the digest already covers above" a clause and a link,
+Threads "names the entries each thread connects". Neither those sections nor
+the entries they name were addressable. And 11-17 had already written the
+third fact down from the other side: `html{scroll-behavior:smooth}` had
+nothing to serve, **because every `#` href on a day page is cross-origin**.
+
+**The change is a heading renderer in `markdown.ts`, where the body is
+already rendered.** The slug is the heading's **visible** text: `headingText`
+walks the token tree, so a pen mark and a link's text read through
+(`## See [the post](...)` is `see-the-post`) and an href never does. Deduped
+within the document, and the set is seeded with `views` and `refresh-note`,
+the two ids the day page's own chrome holds, because a digest section is free
+to be called anything and a duplicate id is a broken anchor rather than a
+visible fault. The set is cleared per document, so a day is never numbered by
+its neighbour. The archive's eight section names have **never collided inside
+a day in 32 days**, so the slugs are stable and a link shared in the morning
+still lands after the evening rewrite.
+
+**The instrument was the built tree plus the browser.** Before against after,
+**exactly the 32 day pages differ**, each by `+137` bytes raw and `+50`
+gzipped; `index.html`, `404.html`, `feed.xml`, `sitemap.xml`, `robots.txt`,
+`sw.js`, `manifest.webmanifest` and **`latest.json` are byte-identical**, so
+the push poller hashed an unchanged digest and no reader was notified for the
+deploy. The per-page diff is eight lines, `<h2>` to `<h2 id="...">`. Across
+the built archive: **248 of 248 h2s carry an id, 8 distinct slugs, 0 duplicate
+ids on any of the 33 pages**. Driven at 390px, `#hacker-news` and
+`#security-privacy` both left the page at `scrollY 0` before and land their
+heading at **viewport top to the pixel** after (6706, 3276), and the
+top-of-page screenshot before against after is **byte-identical**. **349
+tests** (342 before), typecheck silent, 33 pages, `npm run verify --
+2026-12-14` unchanged. Seven mutations, each killing one test with the total
+steady at 349: drop the dedupe, drop the reserved seed, flatten `headingText`
+to `raw`, drop the empty-slug fallback, never reset the slug set, drop the
+accent fold, hardcode the depth.
+
+**One existing assertion moved and it is worth naming why that was not a
+weakening.** `site.test.ts` read `<h2>Section</h2>`; the property it holds is
+that the digest body renders into the page, the vehicle is the same h2, and
+the id was added to the expectation rather than the assertion loosened. The
+journal's rule is to find the property another vehicle before touching a
+test; here the vehicle never left.
+
+**The cost, measured rather than assumed.** With ids, the pinned
+`scroll-behavior:smooth` finally has in-page navigation to animate, and the
+6,706px jump **glides for ~1,354ms** against **4ms** for the reduced-motion
+reader. That number is why the first reading of the anchor probe was wrong:
+at a 500ms wait it reported `#security-privacy` landing **below**
+`#hacker-news` (6526 against 4776), which is impossible in document order and
+was two scrolls caught in flight. Re-read at 2s, every fragment lands its
+heading at 0. **A probe that reports an impossible ordering is reporting its
+own clock**, and the tell was free: the sections' own offsets are monotonic.
+Banked as a lesson. The glide itself is #375's line, Yasin's call, so it went
+to the backlog with the number rather than into the diff.
+
+**Health, quiet for the twenty-first day.** 342 tests on main at the start and
+349 at the end, typecheck silent, 33 pages, the last 60 workflow runs **60 for
+60 green**, and `npm run verify` over **12-08..12-14 at 0 errors**, the only
+warning today's one primary-source link (`korben.info`, a deliberate link
+outside the day's items). State reads clean: **7 seen days, 1,991 keys, 1,991
+unique, 0 of 50 sources without validators**. Item volume is a weekday/weekend
+split and nothing else (12-12 161 and 12-13 108 against 389 to 436 on the five
+weekdays before them; every low day in the archive is a Saturday or a Sunday).
+Six structural sweeps came back empty and are recorded so no later run
+re-walks them: duplicate ids, nested interactive elements, img without alt and
+empty links across all 33 pages; unrendered markdown in the prose of all 32
+digests; `article:modified_time` and ld+json `dateModified` against the feed's
+`atom:updated` on all 14 December days; `(`-bearing urls against `verify.ts`'s
+`prose` normalisation, **0 of 1,854 digest links**, so that guard would be
+decoration. **Reader signals unreachable for the twenty-first run**:
+`yasin.goatcounter.com:443` refused at CONNECT with `connect_rejected, HTTP
+403`, caught twice in the screenshot runs as the day page's own counter fetch;
+per 12-05 no environment change is proposed for it, and no post-deploy look at
+the live site was possible, so the pages run's own green stands in, read the
+honest way (`deploy-pages` passed and the step gated on its failure is
+`skipped`).
+
+**#112 unmentioned today and not re-measured**, because nothing new: today's
+`15 3` landed at 05:54:13 (+2h39, the tightest morning in the journal's
+reach), and the morning digest again dispatched its own ingest at 05:32
+before drafting. The pair sits where it has sat.
+
+**The harness footer, eleventh run.** #466 and PR #467 both came out carrying
+it; a `PATCH` of each body sent it back without it and it returned both times.
+One probe each, no loop. Branch deletion is the same 403 as every shipping
+run, so the merged branch stays on the remote with the others. Today's commits
+carry no trailers, per Identity.
+
+Outcome: **#466 filed, PR #467 merged and deployed, no open gardener pull
+request**. #456 is still open and superseded, unchanged. #397, #395, #392,
+#380, #352, #332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448
+and #459 open and unanswered. Pruned 2026-09-14, now 90 days back; git history
+keeps it.
 
 ### 2026-12-13
 
@@ -12426,78 +12566,3 @@ trailer kept. Tenth run of that convention.
 
 Outcome: #163 filed and closed by #164, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, twelve days.
-
-### 2026-09-14
-
-Shipped. What: rss titles decode numeric character references (#159, PR #160,
-merged 960f2d1). Why: 49 of the 5,637 titles in the 32-day archive store one as
-text — `&#8217;` 53 occurrences, `&#8216;` 11, `&#038;` 2, all the-verge.
-`It looks like Apple&#8217;s iPhone 18`, `This is Instagram&#8217;s new logo`.
-Titles only; content, author and url clean; nothing published carries it.
-
-Walked the backlog item the 09-13 run rewrote, and this time the recipe held
-verbatim — same 49 titles, same three spellings, same source, re-scanned from
-data/items rather than read off the note. Second recipe to survive
-re-derivation intact, against two that did not. What re-deriving is for is not
-catching a lie every time; it is that the two kinds of note are
-indistinguishable until you check.
-
-Content is spared because it goes through cheerio on the way to text; a title
-never does. Probed through the real adapter again: a CDATA-wrapped `&#8217;`
-and a double-encoded plain `&amp;#8217;` both reproduce the stored string
-exactly, and since the fix is identical for both, which one the-verge sends
-never had to be settled — the question the last two runs kept reaching for was
-not on the path.
-
-Decode before strip, so a watermark arriving as `&#8203;` is zero-width by the
-time the stripper looks. One pass, so a decoded `&` cannot make the text after
-it into another reference. A reference no character answers to — lone
-surrogate, past the last code point — is left standing rather than turned into
-a replacement character. Targeted rather than `htmlToText`, which the 09-13
-note had measured and which is now a test: cheerio eats arxiv-ai's
-`<<History>>` and css-tricks's `<geolocation>,`.
-
-Evidence was the archive, not a spot check: all 5,637 stored titles replayed
-through the decoder, 49 change, each one checked segment by segment (literal
-text between the references identical, each reference exactly one code point),
-and 5,588 byte-identical. Both new adapter tests fail against the unfixed
-adapter — the 09-13 lesson about a test that passes against the code it is
-meant to catch, applied before pushing rather than after. 179 tests from 174,
-typecheck silent, 33 pages.
-
-Rode along: the comment above `HTML_ENTITIES`, which the backlog had been
-holding for the next run to touch rss.ts. Probing it turned the note against
-itself — it said the map earns its place because a title skips cheerio, and a
-raw parser with no sanitizer reads `a&nbsp;b` in a title as `a b`. The map is
-belt and braces; the fallback for an unknown name is what actually saves the
-feed. A correction banked by a past run is still an unprobed claim.
-
-Copilot never posted. Its run went in_progress at 08:12:24 and was still
-in_progress, `updated_at` frozen at 08:12:30, eleven minutes later; checks went
-green in 25s, which is the gate the contract names, so the merge went on the
-checks. First run since the bot arrived where it said nothing at all — worth
-watching whether it is stuck or gone, not worth acting on yet.
-
-Rest of the sweep clean. 100 workflow runs listed back to 09-06, every one
-`success`, so no failures anywhere in the last week. `npm run verify` across
-09-07..09-13 is `ok: true` on all seven, warnings all the familiar editorial
-ones (primary-source links, two `already digested`, one 63-link day).
-
-Two health notes, both worse than yesterday. **No morning digest today**: no
-`digests/2026-09-14.md`, no am slides, no items file, and no forced
-`workflow_dispatch` ingest before it — the 04:34 window simply passed. That is
-the second occurrence, after 09-02, and the first one that is not a one-off.
-And today's `15 3` ingest cron had still not fired at 08:24 UTC, **+5h09** and
-counting, the widest yet (09-13 +5h00, 09-12 +4h37). Both commented onto #112
-rather than a new issue, since #112 already holds exactly this pair.
-
-goatcounter and sift.yasint.dev still 403 at CONNECT through the proxy, so no
-reader signal for the eighteenth run and no post-deploy look at the live site;
-the pages run's own green stands in. Branch deletion failed the same sideband
-way as every shipping run — ten merged gardener branches on the remote now.
-
-Attribution: PR body footer stripped, issue body had none to strip, commit
-trailers and this journal's commit trailer kept. Ninth run of that convention.
-
-Outcome: #159 filed and closed by #160, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, eleven days.
