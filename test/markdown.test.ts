@@ -71,3 +71,48 @@ describe("typographic quotes", () => {
     );
   });
 });
+
+// A day page is one document with eight named sections and ten phone screens
+// of prose, and its Hacker News and Threads sections point back up at entries
+// a reader otherwise has to scroll-hunt for. The id is the only thing that
+// makes a section addressable, so what the slug is made of, and that two
+// headings can never claim one id, is the whole of the question.
+describe("section ids", () => {
+  it("slugs a heading from its visible text", () => {
+    expect(renderMarkdown("## Security & Privacy\n")).toContain('<h2 id="security-privacy">');
+    expect(renderMarkdown("## AI / LLMs\n")).toContain('<h2 id="ai-llms">');
+  });
+
+  it("reads through a pen mark and a link, and never off a link's url", () => {
+    expect(renderMarkdown("## A ==big== day\n")).toContain('<h2 id="a-big-day">');
+    const html = renderMarkdown("## See [the post](https://e.com/x)\n");
+    expect(html).toContain('<h2 id="see-the-post">');
+    expect(html).not.toContain('id="see-the-post-https');
+  });
+
+  it("gives a repeated section name a second id rather than a duplicate", () => {
+    const html = renderMarkdown("## Research\n\na\n\n## Research\n\nb\n");
+    expect(html).toContain('<h2 id="research">');
+    expect(html).toContain('<h2 id="research-2">');
+  });
+
+  it("steps around the ids the day page's own chrome holds", () => {
+    expect(renderMarkdown("## Views\n")).toContain('<h2 id="views-2">');
+    expect(renderMarkdown("## Refresh note\n")).toContain('<h2 id="refresh-note-2">');
+  });
+
+  it("starts each document with a fresh slug set, so a day is not numbered by its neighbour", () => {
+    renderMarkdown("## Research\n");
+    expect(renderMarkdown("## Research\n")).toContain('<h2 id="research">');
+  });
+
+  it("folds accents and never emits an empty id", () => {
+    expect(renderMarkdown("## Café Résumé\n")).toContain('<h2 id="cafe-resume">');
+    expect(renderMarkdown("## ***\n")).toContain('<h2 id="section">');
+  });
+
+  it("keeps the heading's own depth and rendered markup", () => {
+    expect(renderMarkdown("### Deeper\n")).toContain('<h3 id="deeper">Deeper</h3>');
+    expect(renderMarkdown("## Security & Privacy\n")).toContain(">Security &amp; Privacy</h2>");
+  });
+});
