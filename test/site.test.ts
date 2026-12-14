@@ -140,7 +140,7 @@ describe("buildSite", () => {
     expect(index).toContain('href="2026-07-04.html"');
     expect(index).toContain("top story of 2026-07-03");
     const day = readFileSync(join(out, "2026-07-03.html"), "utf8");
-    expect(day).toContain("<h2>Section</h2>");
+    expect(day).toContain('<h2 id="section">Section</h2>');
     expect(day).toContain('href="https://example.com/a"');
     expect(day).toContain("The day\u2019s tech, sifted: 2026-07-03");
   });
