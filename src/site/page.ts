@@ -1,5 +1,6 @@
 // The shared page chrome: html shell, SEO head, design tokens and the
 // backlink script every page carries.
+import { stripCssComments } from "./css";
 import { escapeHtml } from "./html";
 
 export const BASE_URL = "https://sift.yasint.dev";
@@ -67,7 +68,7 @@ ${published ? `<meta property="article:published_time" content="${published}">\n
 <link rel="alternate" type="application/rss+xml" title="sift" href="/feed.xml">${
     jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""
   }`;
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -274,4 +275,8 @@ if (matchMedia("(display-mode: standalone)").matches || navigator.standalone ===
 </body>
 </html>
 `;
+  // The sheet above is the only `<style>` the shell emits and it closes inside
+  // the head, so the first non-greedy match is it whatever the body carries.
+  // The comments stay in this file; they stop riding to the reader.
+  return html.replace(/<style>([^]*?)<\/style>/, (_match, css: string) => `<style>${stripCssComments(css)}</style>`);
 }
