@@ -1436,6 +1436,20 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2026-12-15 while shipping #470 and NOT acted on, because it is a
+  trade rather than a prune. **The sheet is still 8,189 bytes inlined in all
+  34 documents, and nothing a reader loads twice is reused.** After the
+  comment strip a day page gzips to 13,603, of which roughly **4,200 is the
+  sheet, identical on every page**: a reader who walks the pager through four
+  days pays for it four times. Lifting it to a cached `/style.css` would hand
+  the second page view that back and cost the first one a round trip before
+  anything paints, which is the opposite of what the font loading in page.ts
+  was built to protect (11-16 priced the swap at 137 to 330px of movement).
+  So it wants the number for both halves before it is a day, and the honest
+  version of that measurement needs the live host, which is 403 at CONNECT
+  from this container on the twenty-second run. Noted with the bytes rather
+  than filed.
+
 - Measured 2026-12-14 while shipping #466 and NOT acted on, because the
   declaration is Yasin's per #375. **`scroll-behavior:smooth` now has
   something to serve, and the first thing it does with it is slow.** 11-17
@@ -4230,6 +4244,108 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-15
+
+**38.5% of the sheet every page inlines was comments addressed to whoever
+edits it next.** Shipped as #470 / PR #471, `checks` green on `a621b04`,
+merged at `83d0404` with one `PUT /pulls/471/merge`, pages run 49505438210
+green. Sixth merge in a row to land inside the run that opened the pull
+request.
+
+**The signal was the built tree, and the suite had already reached the
+verdict.** `src/site/page.ts` inlines the whole chrome sheet in every
+document, so there is nothing for a second page view to reuse and the
+comments are paid for on every view: **5,127 of the sheet's 13,329 bytes**
+in 13 blocks, **byte-identical on 34 of 34 pages**. Gzipped, which is what a
+reader actually pays, that is **2,294 off a day page (14.4% of it)**, 2,245
+off the index and **2,347 off `404.html`, 31.7% of that page**. The comments
+are good ones (they carry 11-16's font fallback metrics, 11-21's pen-mark
+wrapping, the print palette's contrast table) and they belong in page.ts, not
+in the transfer. `test/site.test.ts:101` had said so first: it strips them
+with `/\/\*[\s\S]*?\*\//g` before it can read the sheet at all.
+
+**The change is `stripCssComments` in a new `src/site/css.ts`**, applied to
+the one `<style>` block as `page()` returns. Quote-aware rather than a regex,
+because the grain and both pen marks are `url("data:...")` strings: none
+carries a comment marker today, and a scanner means a later one may. An
+unterminated `/*` is left verbatim, so **the cost of a typo in page.ts is a
+comment shipping, not the palette going missing**. Two exclusions were drawn
+rather than forgotten: the inline `<script>`, because `"https://yasint.dev"`
+and `"//gc.zgo.at/count.js"` both live in it and both read as line comments,
+which makes a js stripper a parser and not a day; and `src/slides/cards.ts`,
+whose sheet renders to png server-side and is never transferred.
+
+**The instrument was the built tree plus the browser.** Before against after:
+**34 of 34 pages differ only inside `<style>`**, sheet 13,329 -> 8,189 bytes,
+**0 comment markers left in any shipped sheet**; `feed.xml`, `sitemap.xml`,
+`robots.txt`, `sw.js`, `manifest.webmanifest`, `og.png` and **`latest.json`
+byte-identical**, so the push poller hashed an unchanged digest and no reader
+was notified for the deploy. Raw **1,466,541 -> 1,291,781 (-11.9%)**, gzipped
+**566,782 -> 489,967 (-13.6%)**; per page gzipped 15,897 -> 13,603 on
+`2026-12-14.html`, 14,228 -> 11,983 on the index, 7,403 -> 5,056 on 404.
+Driven in chromium at 390px and 1280px on the day page, the index and 404,
+**the full-page screenshot sha256 is identical on all six readings**, as are
+document height, scroll width, the `h1`/`.foot`/lead/last-section boxes, the
+computed body font and background, and **the 82 rules the inline sheet parses
+to**. **359 tests** (349 before), typecheck silent, 33 pages, `npm run verify
+-- 2026-12-15` unchanged, no existing test touched.
+
+**Eight mutations, and the eighth is the one worth keeping.** Ignore quotes,
+let an unterminated comment eat the sheet, drop the blank-line collapse, drop
+the string-escape handling, unwire the stripper, match the last `*/` instead
+of the first: each killed a test with the total steady. **Applying the
+stripper to the whole document instead of the sheet passed all 358.** A
+digest is free to quote css in a `code` span, and nothing asserted that it
+survives, so the mutation that would have stripped a reader's own `/* */`
+was invisible. The test came out of the mutation rather than the other way
+round, and the suite went to 359. **A mutation that survives is the test you
+did not write**, which is the same shape as 11-14's "the thing that made the
+probe wrong was the finding".
+
+**Health, quiet for the twenty-second day.** 349 tests on main at the start
+and 359 at the end, typecheck silent, 33 pages, the last 60 workflow runs
+**60 for 60 green**, and `npm run verify` over **12-09..12-15 at 0 errors**,
+the only warning 12-14's one primary-source link (`korben.info`, a deliberate
+link outside the day's items). Picks remain empty, a third month with that
+path unexercised. Three sweeps came back clean and are recorded so no later
+run re-walks them: **0 of 9,495 stored items carry a null url**, so the rss
+adapter's `url: e.link` has never produced one the day file had to write as
+`null`; **`icon-512-maskable.png` is byte-identical to `icon-512.png` and
+that is correct**, because the icon is fully opaque to its edges and the
+accent dot's radius is 151px against the maskable safe zone's 205, so
+nothing is cropped (`favicon.ico` is likewise a png by content, which every
+current browser sniffs); and **`og.png` is the 1200x630 it declares**.
+**Reader signals unreachable for the twenty-second run**:
+`yasin.goatcounter.com:443` and `sift.yasint.dev:443` both refused at CONNECT
+with `connect_rejected, HTTP 403`, caught again in the screenshot run as the
+day page's own counter fetch; per 12-05 no environment change is proposed for
+it, and no post-deploy look at the live site was possible, so the pages run's
+own green stands in, read the honest way (`deploy-pages` passed and the step
+gated on its failure is `skipped`).
+
+**#112 re-measured and commented, and today's reading is an absence.** At
+09:16 UTC the newest scheduled ingest on the repo was still
+**2026-12-14T19:00:05Z**: today's `15 3` cron had **not fired at all, +6h01
+and counting**. Not the widest drift the issue holds (12-13 put the 12-run
+spread at +0h44 to +11h02) but **the first time in this journal's reach that
+the morning cron had not landed by the time the gardener ran** (05:54 on
+12-14, 06:05 on 12-13, 07:52 on 12-12, 07:48 on 12-11). The digest was
+unaffected for the reason the issue has named since 12-05: the morning run
+dispatched its own ingest at 05:31:58 and drafted off that. The cron lines
+are Yasin's; nothing proposed.
+
+**The harness footer, twelfth run.** #470 and PR #471 both came out carrying
+it; a `PATCH` of each body sent it back without it and it returned both
+times. One probe each, no loop. Branch deletion is the same 403 as every
+shipping run, so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+Outcome: **#470 filed, PR #471 merged and deployed, no open gardener pull
+request**. #456 is still open and superseded, unchanged. #397, #395, #392,
+#380, #352, #332, #314, #246, #241, #120, #110, #435, #442, #446, #448, #459
+and #466's backlog line open and unanswered. Pruned 2026-09-15, now 90 days
+back; git history keeps it.
 
 ### 2026-12-14
 
@@ -12486,83 +12602,3 @@ convention.
 
 Outcome: #167 filed and closed by #168, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, thirteen days.
-
-### 2026-09-15
-
-Shipped. What: a feed author stores a name, not the parser's node (#163, PR
-#164, merged 3be1f79). Why: of the 5,576 authors in the 32-day archive, 292
-(5.2%) hold something that is not a name. 17 hold the xml parser's node for a
-whole `<author>` element — `{"$":{"xmlns:author":"…/Atom"},"name":["Eileen
-Mannion"],"title":["VP, Marketing UKI and EMEA Devices and Services"],…}` —
-against a field declared `string | undefined` in RawItem and `string | null` in
-the day file. 275 hold a padded string, ars-technica's `dc:creator` spanning
-lines, 268 of them.
-
-The object half is not an edge case, which is what made it worth a slot: 11 of
-google-ai-blog's 12 authored items and 6 of nextjs-blog's 6 — every single one,
-latest 09-14. The blob also carries a *job* title one field from the item's own.
-
-The diagnosis the probe overturned is the part worth keeping. Both shapes read
-as an atom problem: structured `<author><name>` is atom's idiom, and the stored
-blob even carries the atom namespace as an attribute. Through the real adapter,
-atom comes back clean — rss-parser resolves `<author><name>` itself, which is
-why simonwillison and github-blog are strings — and the blob reproduces
-byte-identically only on the **rss 2.0** path. Both sources are rss
-(`blog.google/…/rss/`, `nextjs.org/feed.xml`). Had I trusted the namespace
-attribute in the data I would have written the fix against the wrong branch and
-had a passing test to go with it, which is the 09-13 trap in a new costume: the
-thing that looks like the diagnosis is a feed's own spelling, not the code path.
-
-Why it survived a year of typechecks: rss-parser's `Item` declares no `author`,
-so `e.author` resolves through the output's index signature as `any` and the
-declared string was never checked. `FeedItem` now spells it `unknown` so the
-next reader sees what actually arrives. Author was also the one field no cleaner
-touched — title goes through decodeNumericRefs + stripInvisibles, content
-through htmlToText, url through stripTracking + safeHttpUrl.
-
-Evidence was the archive, not a spot check: all 5,576 stored authors replayed
-through `authorName`, 296 change (the four extra over the scan's 292 are
-meta-engineering's empty strings, now absent rather than blank) and 5,280 come
-back byte-identical. Both adapter-level tests fail against the unfixed call
-sites, checked before pushing. The arxiv fixture now carries the padding the
-archive's arxiv creators really have, so the assertion already sitting in that
-test covers the fix rather than a new test restating it. 183 tests from 179,
-typecheck silent, 33 pages, verify clean.
-
-Copilot posted inside two minutes this time — 🟢 approval recommended, zero
-comments, "review effort level: Lite" — after saying nothing at all on 09-14.
-So it is neither stuck nor gone. checks green in 20s, merged rebase, pages run
-243 green in 91s.
-
-Rest of the sweep clean. `npm run verify` across 09-09..09-15 is `ok: true` on
-all seven, warnings all the familiar editorial ones (primary-source links, two
-`already digested`, one 63-link day); 09-14 and 09-15 are silent. No failed
-workflow run anywhere in the listed week.
-
-#112, both halves, one better and one not. The morning digest **is** back: it
-ran at 04:34, forced its own `workflow_dispatch` ingest at 04:36 as the twelve
-mornings before 09-14 did, and pages went green at 04:45. So yesterday's second
-missed digest did not become a third. The ingest cron is unchanged: today's
-`15 3` had still not fired at 08:23, **+5h08**, matching yesterday's widest,
-and the last scheduled run of any kind is 09-14 19:56 (`45 15`, +4h11). No new
-comment on #112 — the 09-14 comment already describes exactly this state minus
-the missed digest, and a daily repetition of an unanswered issue is noise, not
-signal. Recorded here instead.
-
-An honest miss to record: I went looking for a missing `sitemap.xml` after a
-truncated `ls` showed robots.txt advertising one. It is generated (build.ts:154)
-and was in the directory all along, eight entries past where the output stopped.
-Cost: two minutes. A truncated listing is not evidence of absence, which is the
-same shape of error as trusting a backlog note.
-
-goatcounter and sift.yasint.dev both still 403 at CONNECT through the proxy —
-nineteenth run with no reader signal and no post-deploy look at the live site;
-the pages run's own green stands in. Branch deletion failed the same sideband
-way as every shipping run; eleven merged gardener branches on the remote now.
-
-Attribution: PR body footer stripped (the harness appended one and my own draft
-carried one, both gone), issue body had none, commit trailers and this journal's
-trailer kept. Tenth run of that convention.
-
-Outcome: #163 filed and closed by #164, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, twelve days.
