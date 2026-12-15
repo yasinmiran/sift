@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { stripCssComments } from "../src/site/css";
+import { page } from "../src/site/page";
+
+// The sheet is inlined in all 34 built documents, so its comments are paid for
+// on every page view: 5,127 bytes of the 13,329, 2,294 gzipped off a day page
+// and 2,347 off 404.html, which is 31.7% of that page. They stay in page.ts.
+describe("stripCssComments", () => {
+  it("removes a comment and the line it owned, keeping the declarations", () => {
+    expect(stripCssComments("a{color:red}\n/* why red */\nb{color:blue}\n")).toBe(
+      "a{color:red}\nb{color:blue}\n",
+    );
+  });
+
+  it("removes a comment that spans lines", () => {
+    expect(stripCssComments("a{x:1}\n/* one\n   two\n   three */\nb{y:2}\n")).toBe("a{x:1}\nb{y:2}\n");
+  });
+
+  it("leaves a comment marker inside a quoted value alone", () => {
+    // The sheet's grain and both pen marks are `url("data:image/svg+xml,...")`
+    // strings. None holds a marker today; a scanner means a later one may.
+    const css = `a{background-image:url("data:image/svg+xml,%3Csvg/*not a comment*/%3E")}`;
+    expect(stripCssComments(css)).toBe(css);
+    const single = `a{content:'/* kept */'}`;
+    expect(stripCssComments(single)).toBe(single);
+  });
+
+  it("does not end a string on an escaped quote", () => {
+    const css = `a{content:"he said \\" /* still inside */ "}`;
+    expect(stripCssComments(css)).toBe(css);
+  });
+
+  it("ships an unterminated comment rather than the rest of the sheet", () => {
+    // A typo in page.ts should cost a comment, never the palette.
+    const css = ":root{--accent:#d4976a}\n/* unclosed\nbody{color:var(--accent)}\n";
+    expect(stripCssComments(css)).toBe(css);
+  });
+
+  it("keeps the newlines the sheet is read by", () => {
+    // site.test.ts matches `@media print{...\n}` on exactly this shape.
+    expect(stripCssComments("@media print{\n/* note */\nbody{padding:0}\n}\n")).toBe(
+      "@media print{\nbody{padding:0}\n}\n",
+    );
+  });
+});
+
+describe("the page shell", () => {
+  const html = page(
+    { title: "t", description: "d", path: "x.html", type: "website" },
+    "<main>body</main>",
+  );
+  const sheet = /<style>([^]*?)<\/style>/.exec(html)?.[1] ?? "";
+
+  it("ships no stylesheet comments", () => {
+    expect(sheet).not.toContain("/*");
+    expect(sheet).not.toContain("*/");
+  });
+
+  it("still ships the sheet the comments documented", () => {
+    // The guard against a stripper that eats more than it was given: the
+    // declarations each removed comment explained are still here.
+    expect(sheet).toContain("--accent:#d4976a");
+    expect(sheet).toContain('@font-face{font-family:"Karla fallback"');
+    expect(sheet).toContain("@media print{");
+    expect(sheet).toContain("mark.pen{");
+    expect(sheet.length).toBeGreaterThan(7000);
+  });
+
+  it("leaves the body's own comment markers alone", () => {
+    // A digest is free to quote css: `code` spans render into the page, and
+    // the stripper is pointed at the sheet rather than the document so they
+    // come through. The script block is the same case for the same reason.
+    const withCss = page(
+      { title: "t", description: "d", path: "x.html", type: "website" },
+      "<main><p>the sheet reads <code>/* grain */</code> here</p></main>",
+    );
+    expect(withCss).toContain("<code>/* grain */</code>");
+  });
+
+  it("leaves the inline script's comments where they are", () => {
+    // `"//gc.zgo.at/count.js"` and `"https://yasint.dev"` live in that block,
+    // so a js comment stripper is a parser rather than a regex. Not this.
+    expect(html).toContain("// Visitors arriving from yasint.dev");
+  });
+});
