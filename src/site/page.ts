@@ -16,8 +16,23 @@ const BYLINE =
 // on arrival: the page paints in the fallback stacks straight away and swaps
 // when the webfonts land, which is what display=swap already asks for. The
 // noscript copy keeps the plain blocking link for readers without js.
+//
+// It asks for the six (family, weight, style) pairs the site renders and no
+// more. Read off the browser rather than this file: over all 33 built pages
+// at 390px, every text node resolves to Karla 400/600/700, Fraunces 500/600
+// or Space Mono 400, and 0 of 6,870 resolve to italic (there is no
+// font-style:italic in the sheet below, and no em, i, cite, dfn or var in the
+// pages or the archived digests). The italic faces were never downloaded, so
+// dropping them is 199 transferred bytes off this response; the weight range
+// is the number that matters, because google instances a variable font to the
+// range asked for and Karla at wght@400..700 is 24,320 bytes against 32,116 at
+// 300..700, 24.3% off the one font file every reader loads for the body text.
+// Fraunces keeps its full range: 200..900 and 500..600 serve the same 67,380
+// byte file, so narrowing it would buy nothing and cost a weight. The cost of
+// asking narrow is that an emphasis a digest has never written would be
+// synthesised oblique, and a weight 300 nothing sets would clamp to 400.
 const FONT_CSS =
-  "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200..900;1,9..144,200..900&family=Karla:ital,wght@0,300..700;1,300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,200..900&family=Karla:wght@400..700&family=Space+Mono:wght@400&display=swap";
 const footer = (note?: string) => `<footer class="foot">
 ${BYLINE} &middot; <a class="feed" href="/feed.xml">rss</a>
 <p class="foot-note">curated daily with help of AI; mistakes are unlikely, but possible. see <a href="${REPO_URL}/blob/main/AGENTS.md">AGENTS.md</a> for how it works.</p>

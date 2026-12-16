@@ -1559,4 +1559,75 @@ describe("buildSite", () => {
       expect(css).toContain(".crumbs,.pager,.notify,.today-note{display:none}");
     }
   });
+
+  // The webfont request is narrowed to the faces the pages actually render,
+  // which makes it a claim about the sheet rather than a preference: google
+  // instances a variable font to the range it is asked for, so a weight the
+  // sheet starts setting after this is a weight the browser has to fake. Both
+  // tests read the request and the sheet out of the same built page, so they
+  // fail together on whichever half moves.
+  it("asks google for every weight the sheet sets, and no face it never does", () => {
+    digest("2026-02-01", "lead\n\n## Section\n\n- [one](https://e.test/1)");
+    buildSite(root, out);
+    const html = readFileSync(join(out, "2026-02-01.html"), "utf8");
+    const request = /<link rel="preload" as="style" href="([^"]+)"/.exec(html)?.[1];
+    expect(request, "the built page carries no webfont preload").toBeDefined();
+    const sheet = html.split("<style>")[1]!.split("</style>")[0]!.replace(/\/\*[\s\S]*?\*\//g, "");
+
+    // family -> does the request cover this weight. Each spec is a single
+    // weight or a `lo..hi` variable range, and the axis list says whether an
+    // italic face was asked for at all.
+    const asked = new Map<string, (w: number) => boolean>();
+    // Split on the query separators, not on "&" alone: the first segment of a
+    // "&"-split is the whole url up to the first family, which parses as no
+    // family at all and quietly files its weights under the body's.
+    for (const family of request!.split(/[?&]/).filter((part) => part.startsWith("family="))) {
+      const [name, axes = ""] = family.slice("family=".length).split(":");
+      const spec = axes.split("@")[1]?.split(",").at(-1) ?? "400";
+      const [lo, hi = lo] = spec.split("..").map(Number);
+      asked.set(name!.replace(/\+/g, " "), (w) => w >= lo! && w <= hi!);
+      expect(axes.startsWith("ital"), `the request asks ${name} for an italic face`).toBe(false);
+    }
+    // Nothing in the sheet sets one, and no page or digest in the archive has
+    // ever carried an em, i, cite, dfn or var, which is why the axis is gone.
+    expect(/font-style:\s*italic/.test(sheet), "the sheet sets an italic the request no longer asks for").toBe(false);
+
+    // A rule's family is the one it names, or the body's when it names none:
+    // the sheet overrides the family only on rules that pin a weight too.
+    const bodyFamily = /body\{[^}]*font:[^;}]*?"([^"]+)"/.exec(sheet)![1]!;
+    expect(asked.has(bodyFamily), `the request never names the body family ${bodyFamily}`).toBe(true);
+    const used = new Set<string>();
+    for (const rule of sheet.replace(/@font-face\{[^}]*\}/g, "").split("}")) {
+      const brace = rule.indexOf("{");
+      if (brace < 0) continue;
+      const declarations = rule.slice(brace + 1);
+      const weight =
+        /(?:^|;)\s*font-weight:\s*(\d{3})/.exec(declarations)?.[1] ?? /(?:^|;)\s*font:\s*(\d{3})/.exec(declarations)?.[1];
+      if (!weight) continue;
+      const named = /font(?:-family)?:[^;}]*?"([^"]+)"/.exec(declarations)?.[1];
+      used.add(`${named && asked.has(named) ? named : bodyFamily}|${weight}`);
+    }
+    // The ua answers <strong> with 700 on whatever family it inherits, and the
+    // prose is full of it, so the body family carries that weight too.
+    used.add(`${bodyFamily}|700`);
+    expect(used.size).toBeGreaterThan(3);
+    for (const pair of [...used].sort()) {
+      const [family, weight] = pair.split("|");
+      expect(
+        asked.get(family!)!(Number(weight)),
+        `the sheet sets ${family} ${weight}, outside the range the request asks for`,
+      ).toBe(true);
+    }
+  });
+
+  it("ships the same webfont request to readers with and without js", () => {
+    digest("2026-02-01", "lead\n\n- [one](https://e.test/1)");
+    buildSite(root, out);
+    for (const file of readdirSync(out).filter((f) => f.endsWith(".html"))) {
+      const html = readFileSync(join(out, file), "utf8");
+      const preload = /<link rel="preload" as="style" href="([^"]+)"/.exec(html)?.[1];
+      const fallback = /<noscript><link rel="stylesheet" href="([^"]+)"><\/noscript>/.exec(html)?.[1];
+      expect(fallback, `${file}: the noscript copy asks for a different stylesheet`).toBe(preload);
+    }
+  });
 });
