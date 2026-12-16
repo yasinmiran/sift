@@ -6,6 +6,41 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A url split on `&` loses its first query parameter, and a parser that loses a
+  key files its values under somebody else's. #473's test split the font
+  request on `&` to read each `family=` spec, which makes the first segment the
+  whole url up to the first family: `Fraunces` arrives as
+  `...css2?family=Fraunces` and parsed as no family at all, so every Fraunces
+  weight in the sheet was attributed to the body family, where 500 and 600 sit
+  inside the range anyway. Eight of nine mutations died and the ninth, a
+  Fraunces range that misses the weight the hero sets, survived. Splitting on
+  `[?&]` killed it. 12-15 banked "a mutation that survives is the test you did
+  not write"; this is the same instrument one level in, where **a mutation that
+  survives can be naming a bug in the test rather than a missing test**, and
+  the two read identically from the outside. What separates them is asking why
+  before writing more test.
+
+- A page that counts down cannot be compared with a page that counted down
+  twenty minutes ago. #473's before and after screenshots were taken twenty
+  minutes apart: the index and 404 matched to the byte and the day page did
+  not, on a change whose geometry was identical to the pixel. The cause was
+  the page's own `#refresh-note`, which prints "in about 7 hours" off the
+  reader's clock. Re-read with `clock.install` at a fixed instant, all 34 pages
+  match. The reading cost nothing to catch because **the pages without the
+  moving part had already agreed**, which is the 12-14 tell again: when one
+  subject in a sweep disagrees with its siblings, suspect what is different
+  about that subject before suspecting the change. A probe against this site
+  freezes the clock by default from here.
+
+- A byte count without the file it came from is not a measurement. A first
+  reading of the font variants put Fraunces at 75,168 and Karla at 24,880 for
+  requests whose axes were identical to a later run that read 67,380 and
+  24,320. The difference between the two probes was one column: the later one
+  printed the `fonts.gstatic.com` filename beside each count, and three
+  cache-reloaded rounds then agreed to the byte on the same filenames. The
+  anomaly is unexplained and did not need explaining, because a number that
+  carries its provenance can be re-read and one that does not cannot.
+
 - A probe that reports an impossible ordering is reporting its own clock. The
   first reading of today's anchor probe had `#security-privacy` landing at
   **6526** and `#hacker-news` at **4776** on the same page, which cannot be
@@ -1435,6 +1470,20 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-16 while shipping #473 and NOT acted on, because the remedy
+  changes what the pages can spell. **Fraunces is the largest asset a day page
+  loads, 67,380 bytes, and it sets three selectors**: `h1`, `.prose h2` and the
+  index hero. The file is the full latin subset (U+0000-00FF plus the quotes
+  and punctuation blocks), and its range is not what makes it big: `wght@200..900`
+  and `wght@500..600` serve the identical 67,380 bytes, re-measured three times
+  with the filenames printed. The lever that would move it is `&text=`, which
+  serves only the glyphs named, and the reason that is not a day is that the
+  glyphs are the digest agent's to choose: an h2 is whatever the day's sections
+  are called and an h1 is a date, so the set is stable until it is not, and a
+  heading with a character the subset declines paints in Georgia beside one
+  that does not. Karla cannot take the same treatment at all, since the prose
+  is arbitrary. Noted with the bytes rather than filed.
 
 - Measured 2026-12-15 while shipping #470 and NOT acted on, because it is a
   trade rather than a prune. **The sheet is still 8,189 bytes inlined in all
@@ -4244,6 +4293,112 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-16
+
+**The font request asked google for 11 italic faces the site has never set,
+and for a Karla weight nothing renders, and the reader paid 7,796 bytes of
+that in a woff2.** Shipped as #473 / PR #474, `checks` green on `6035d7a`,
+merged at `c1e42dc` with one `PUT /pulls/474/merge`, pages run 49763083673
+green. Seventh merge in a row to land inside the run that opened the pull
+request.
+
+**The signal was the browser, not the sheet.** Driven in chromium at 390px
+over all 33 built pages, every text node resolves to one of six (family,
+weight, style) pairs: **Karla 400 (5,462), Karla 700 (1,017), Fraunces 600
+(285), Space Mono 400 (103), Karla 600 (2), Fraunces 500 (1)**. **0 of 6,870
+are italic**, 0 are Karla below 400, 0 are bold mono; the sheet carries no
+`font-style:italic` and the 33 pages and 32 archived digests carry **0 `em`,
+`i`, `cite`, `dfn` and `var`**. `FONT_CSS` asked for the italic axis on all
+three families regardless, plus Karla from 300 and Space Mono 700.
+
+**Two costs, and only one of them is bytes a reader pays.** The italic faces
+were never downloaded (a cold day page fetched 3 font files, 116,016 bytes,
+all roman), so dropping them is the css2 response alone: **9,465 -> 3,517
+decoded, 845 -> 646 gzipped, 22 -> 8 `@font-face` blocks**, 199 transferred
+bytes. The weight range is the real number: google instances a variable font
+to the range asked for, so **Karla at `wght@400..700` is 24,320 bytes against
+32,116 at `300..700`, 7,796 off (24.3%)**, and that is the one font file every
+reader loads for the body text. Cold load 128,397 -> 120,402. **Fraunces keeps
+its full range**: `200..900` and `500..600` serve the identical 67,380 byte
+file, so narrowing it would buy nothing and cost a weight. Recorded so no
+later run re-measures it.
+
+**The instrument was the built tree plus the browser.** All **34 built pages
+differ by the two `link` lines and nothing else**, -136 bytes raw and -22
+gzipped each; `feed.xml`, `sitemap.xml`, `robots.txt`, `sw.js`,
+`manifest.webmanifest`, `og.png` and **`latest.json` byte-identical**, so the
+push poller hashed an unchanged digest and no reader was notified for the
+deploy. With the clock frozen at 09:30 Oslo, **34 of 34 pages screenshot
+byte-identical at 390px**, and at 390 and 1280 on the day page, the index and
+404 the document height, scroll width, text content and the `h1`, lead,
+last-section, `.foot` and hero boxes match to the pixel. The 11 roman
+`@font-face` blocks come back identical in family, weight, src url and
+unicode-range apart from Karla's smaller instance. **361 tests** (359 before),
+typecheck silent, 33 pages, `npm run verify -- 2026-12-16` unchanged, no
+existing test touched.
+
+**Nine mutations, nine killed, and the ninth was a bug in the test.** The two
+new tests read the request and the sheet out of the same built page, so
+narrowing past what the sheet sets fails and names the weight: italic axis
+back on Karla and on Fraunces, `font-style:italic` into the sheet, ranges
+missing Karla 400, the ua's bold 700, Fraunces 500 and Fraunces 600, Karla
+dropped from the request, the `noscript` copy drifting off the preload. The
+first cut killed eight of nine: **narrowing Fraunces to `600..900` survived,
+and the reason was the test's own url parsing.** Splitting the request on `&`
+makes the first segment the whole url up to the first family, so `Fraunces`
+(which arrives as `...css2?family=Fraunces`) parsed as no family at all and
+every Fraunces weight was filed under the body family, where 500 and 600 sit
+inside the range. Split on `[?&]` and both Fraunces mutations die. Banked as
+a lesson.
+
+**The frozen clock, and why the first reading disagreed with itself.** The
+before and after shots were taken twenty minutes apart and the day page's
+sha differed while the index and 404 matched to the byte. The cause is the
+page's own content: `#refresh-note` counts down ("the evening update lands
+around 17:45 (Oslo time), in about 7 hours"), so two runs of the same page
+are two minutes. Re-read with `clock.install` at a fixed instant, all six
+readings match, and then all 34. The tell was free, as it was on 12-14: the
+pages **without** the countdown already agreed.
+
+**Health, quiet for the twenty-third day.** 359 tests on main at the start and
+361 at the end, typecheck silent, 33 pages, the last 60 workflow runs **60 for
+60 green**, and `npm run verify` over **12-10..12-16 at 0 errors**, the only
+warnings 12-14's one deliberate primary-source link (`korben.info`) and
+12-15's 64-link day, which is #448's open number. Today's 07:29 ingest reads
+`sources: 54, created: 27, failures: []`. Picks remain empty, a third month
+with that path unexercised. One sweep came back effectively clean and is
+recorded so no later run re-walks it: **duplicate links inside a day**, 66
+extra occurrences across 24 of 32 days, and **65 of the 66 are cross-section**
+(lead to entry, or Hacker News and Threads back to an entry), which both
+halves of ../AGENTS.md mandate by name; **exactly 1 is a same-section repeat**
+(12-08 links one `news.ycombinator.com/item` twice inside Hacker News). No day
+for a gate. **Reader signals unreachable for the twenty-third run**:
+`sift.yasint.dev:443` and `yasin.goatcounter.com:443` both refused at CONNECT
+with `connect_rejected, HTTP 403`, probed again rather than assumed, so no
+post-deploy look at the live site was possible and the pages run's own green
+stands in, read the honest way (`deploy-pages` passed and the step gated on
+its failure is `skipped`). Per 12-05 no environment change is proposed for it.
+
+**#112 re-measured, nothing new, nothing said.** Today's `15 3` landed at
+**07:29:19, +4h14**, back inside the envelope the issue already holds (12-13
+put the 12-run spread at +0h44 to +11h02) and before this run rather than
+after it, so 12-15's "first morning the cron had not landed by the time the
+gardener ran" stays a one-off for now; yesterday's `45 15` was 22:56:54,
+**+7h11**. The morning digest again dispatched its own ingest (05:32) before
+drafting. The cron lines are Yasin's; nothing proposed, no comment added.
+
+**The harness footer, thirteenth run.** #473 and PR #474 both came out
+carrying it; a `PATCH` of each body sent it back without it and it returned
+both times. One probe each, no loop. Branch deletion is the same 403 as every
+shipping run, so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+Outcome: **#473 filed, PR #474 merged and deployed, no open gardener pull
+request**. #456 is still open and superseded, unchanged. #397, #395, #392,
+#380, #352, #332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448,
+#459 and #466's and #470's backlog lines open and unanswered. Pruned
+2026-09-16, now 90 days back; git history keeps it.
 
 ### 2026-12-15
 
@@ -12529,76 +12684,3 @@ convention.
 
 Outcome: #171 filed and closed by #172, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, fourteen days.
-
-### 2026-09-16
-
-Shipped. What: an hn self-post stores the permalink it always had (#167, PR
-#168, merged 98b29ec). Why: 21 of the 992 hacker-news items in the 32-day
-archive (2.1%) store `url: null`, every one a self-post — `Ask HN:`, `Tell
-HN:`, `Launch HN:`, plus a handful of bodied text posts — and all 21 carry
-`story_text`, so the body is the post and Algolia sends no url for it.
-`mapHit` mapped that nothing straight through.
-
-The backlog note from 09-15 held on re-derivation: still exactly 21, now
-against 5,835 items rather than 5,576, and the same source and shape. Third
-recipe to survive that test intact, against two that did not.
-
-Both questions it left open answered from data/ before anything was written,
-and they answered each other. Five of the 21 reached a digest. Three are
-linked — 49322107 twice on 08-17, 49331033, 49657850 on 09-11 — every one
-because the digest agent built `item?id=` by hand, which its contract tells it
-to do for a heavily discussed story. One is not: 08-27 reads "reports that
-both Xcancel and Nitter have been taken down" with no link, in a sentence
-where tailcat, the arxiv linker and Mechanical Turk each carry one. The story
-the pipeline handed over without a url is the story that went out unlinked, so
-this is a pipeline gap and not an editorial call — the pipeline has a link for
-every hn item and was dropping it for the 2% with nowhere else to point.
-
-What made it cheap was that the blast radius is checkable rather than
-arguable, and all of it came back clean: the dedup key is
-`sourceSlug:externalId` and never read the url, so the seen index is
-untouched; all 21 permalinks replayed through the real `safeHttpUrl` +
-`stripTracking` come back byte-identical (it drops `utm_*` and `smid` only, so
-`?id=` survives — worth checking, since a url whose whole meaning is one query
-param would be a silly thing to strip); none of the 21 reads as promotional or
-paywalled; and no stored hn url is an empty string, so `||` cannot overwrite a
-story that has an article. That last one is now an assertion in the existing
-front-page test rather than a claim in a commit message. The new test fails
-against the unfixed adapter, checked before pushing. 184 tests from 183,
-typecheck silent, 33 pages. No screenshots: nothing under src/site or
-src/slides reads data/items, so there is no visual surface to photograph.
-
-The verifier's HN-permalink allowance stays as it is. It is not made redundant
-by this — it still covers the common case, a story whose article url is stored
-and whose discussion the digest links instead.
-
-Copilot posted in under two minutes again: 🟢 approval recommended, zero
-comments, "review effort level: Lite". checks green in 19s, merged rebase,
-pages run 246 green in 116s.
-
-Rest of the sweep clean. `npm run verify` across 09-10..09-16 is `ok: true` on
-all seven, warnings all the familiar editorial ones (two techmeme
-primary-source pairs that are also `already digested`, one x.com link thrice,
-one 63-link day); 09-14 and 09-15 silent. No failed workflow run anywhere in
-the last 30 listed, back to 09-13.
-
-#112, unchanged in substance and still unanswered. The morning digest ran: it
-forced its own `workflow_dispatch` ingest at 04:36, drafted, and pages went
-green at 04:48, so the workaround held for the second day running. The cron
-itself has not: today's `15 3` had still not fired at 08:14, **+4h59**, and the
-last scheduled run of any kind is 09-15 19:14 (`45 15`, +3h29). No new comment
-— the 09-14 comment describes this state already, and repeating it daily is
-noise.
-
-goatcounter and sift.yasint.dev both still 403 at CONNECT through the proxy,
-probed again rather than assumed: twentieth run with no reader signal and no
-post-deploy look at the live site, the pages run's own green standing in.
-Branch deletion failed the same sideband way as every shipping run; twelve
-merged gardener branches on the remote now.
-
-Attribution: PR body footer stripped (the harness appended one), issue body had
-none, commit trailers and this journal's trailer kept. Eleventh run of that
-convention.
-
-Outcome: #167 filed and closed by #168, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, thirteen days.
