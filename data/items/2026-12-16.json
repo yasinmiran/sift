@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "generatedAt": "2026-12-16T17:32:28.892Z",
+  "generatedAt": "2026-12-16T22:47:38.425Z",
   "items": [
     {
       "sourceSlug": "hacker-news",
@@ -29,6 +29,21 @@
       "author": "Elliot Dauber",
       "publishedAt": "2026-12-15T07:00:00.000Z",
       "content": "The Workflow SDK now lets you limit how many workflow runs access a shared resource at once with . Runs using the same key wait their turn instead of all hitting the same account or service at once.experimental_lock() On Vercel, the limit is shared across workflows within a project and environment. Waiting runs suspend without using compute. By default, a lock allows one holder at a time: Set to allow multiple holders:concurrency On Vercel, supports values from 1 to 256. concurrency releases the slot at the end of its block. Slots also free automatically when their lease expires or the run ends, so a crashed or canceled run can’t permanently block them.await using Choose a lease longer than the work it protects. Expiry frees the slot but doesn’t stop an in-flight step. Downstream systems can check to reject stale writes from a previous holder.slot.fencingToken is available experimentally in 5.11.0 and later on the Vercel, Local, and Postgres Worlds. Update the SDK with , then add locks around the work you want to limit.experimental_lock()workflownpm install workflow@latest See the for setup and usage.concurrency documentation Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/making-the-web-agent-native-with-webmcp",
+      "title": "Making the web agent-native with WebMCP",
+      "url": "https://vercel.com/blog/making-the-web-agent-native-with-webmcp",
+      "author": "Eric Dodds",
+      "publishedAt": "2026-12-15T13:00:00.000Z",
+      "content": "WebMCP is a proposed browser API that lets a web page expose its features as tools that AI agents can call directly. Each tool has a name, a natural-language description, and an optional JSON Schema for its inputs and outputs, so an agent calls , , or instead of guessing which button to click.searchcontact_supportadd_to_cart As of December 2026, WebMCP is experimental and available through origin trials in Chrome and Edge. WebMCP tools run in the active tab's JavaScript runtime, using the visitor's existing session and app state without handing that data to the agent. Pages can only register tools over HTTPS in production or on during development.localhost Microsoft and Google engineers through the W3C Web Machine Learning Community Group. It's an early draft, not a W3C standard, so expect the API to keep changing.proposed WebMCP No. WebMCP borrows the vocabulary of tools, descriptions, and schemas without implementing the protocol. There is no MCP server, client, or transport. With WebMCP, a page registers tools, and the browser passes discovery and execution calls between the agent and the page. WebMCP defines tools only, omitting MCP resources and prompts.Model Context Protocol (MCP) WebMCP's authors chose a web-native API for two reasons: Both give models structured tool definitions, but they run in different environments: Browser automation is slow, brittle, and expensive. Agents have to inspect screenshots, the DOM, or accessibility snapshots, then simulate clicks and typing across multiple turns. Structured tools are because they connect actions to application logic instead of layout markup, so a redesign is less likely to break agent workflows. Schemas also remove form guesswork. Chrome's example tells the agent whether a form expects one full-name field or separate first and last names.more reliablesubmit_application In , WebMCP cut time per attempt from 27.4 seconds to 10.3 seconds, cost 58% less, and completed 60 of 60 attempts versus 56 of 60 for browser automation.Shopify's checkout benchmark Tools also run in the page itself, so when a handler updates the visible UI, the user can watch the agent work, step in, or finish the task. Use WebMCP when an agent needs to perform actions your UI already supports in a browser, especially alongside a user. Tools also work in headless browsers. Good fits include multi-step :in-browser workflows Interactive components fit well too, such as form controls and dialogs built with or web terminals in Vercel's library.UI SDKwterm If no browser is involved, use a backend MCP server. The lists purely server-side task completion as a non-goal.explainer WebMCP is currently supported by Chrome and Edge, through origin trials. WebKit opposes the proposal, and Mozilla's position is neutral but under review. Chrome runs an from Chrome 149 through Chrome 162. Register your site for the trial to enable WebMCP for visitors, or enable in your own browser for local testing. Microsoft Edge offers an origin trial listed in the .origin trialEdge 150 release noteschrome://flags/#enable-webmcp-testing is \"oppose\" (June 2026), citing consent, privacy, and security concerns and preferring HTML and ARIA fixes. is \"neutral,\" though a reviewer wrote in December 2026 that it should probably move to \"positive\" as the proposal adds generic tool calling.WebKit's standards positionMozilla's position On the agent side, only in its desktop app.ChatGPT supports WebMCP Because only Chromium-based browsers are trialing WebMCP and the API is still changing, treat it as a progressive enhancement behind feature detection so unsupported browsers skip registration cleanly. WebMCP has an for client-side state and a for plain HTML forms.imperative JavaScript APIdeclarative HTML API The spec draft defines the imperative API. Pages call with a tool object (, , and , plus optional , , , and ) and an options object containing an . The function returns any JSON-serializable value:document.modelContext.registerTool()namedescriptionexecutetitleinputSchemaoutputSchemaannotationsAbortSignalexecute Run this snippet in a browser ES module () because it uses top-level . is your app code and should update the visible UI so the user sees what the agent did. rejects on duplicate names, empty names or descriptions, or invalid schemas. Aborting the signal is the only way to unregister a tool.<script type=\"module\">awaitaddTodoItemToCollectionregisterTool() The declarative API lives in a separate explainer and isn't in the spec draft yet, though Chrome implements a version for trials. Add and to a to register it, and remove either attribute to unregister it. Use on controls to describe inputs, or let the browser fall back to text or . Add to let an agent submit without waiting:toolnametooldescription<form>toolparamdescription<label>aria-descriptiontoolautosubmit For JavaScript-handled forms that don't navigate, adds an boolean to detect agent calls and a method, called after , to return structured results.SubmitEventagentInvokedrespondWith()preventDefault() Agents reach registered tools differently depending on where they run: Registering or unregistering a tool fires on so agents refresh their list. On invocation, the browser runs inside the page with the agent's input and a cancellation for long-running tools.toolchangedocument.modelContextexecutesignal Tools exist only while the page is open, so agents must visit a page to find them. There's no cross-site index, and background service worker support for closed tabs remains an open question in the explainer. Next.js doesn't ship a WebMCP hook yet, so register client-side tools from a Client Component with . If your tools already live in an MCP server, use the bridge below instead.useEffectmcp-handler For an in-page agent, provides an experimental for ; the shows the full Next.js flow.@ai-sdk/mcpcreateMCPClientWebMCP transportWebMCP shopping cart recipe Using the add-todo pattern from earlier, create this component: Render it from a Client Component parent and memoize with so it doesn't abort and re-register on every render. Install and add to a file included in your TypeScript config.onAddTodouseCallbackwebmcp-types/// <reference types=\"webmcp-types\" />.d.ts lets you test registration in unsupported browsers, though browser agents still require native support.@w3c/webmcp-polyfill To roll WebMCP out to a subset of users, wrap the component in a feature flag. Chrome's docs also note experimental wrappers for React (), Angular (dependency injection and Signal Forms), and Vue ( in ).use-webmcp-tooluseWebMCP@vueuse/core Apps built with don't need per-tool code. Create an agent bridge with , call to expose , , and for every UI SDK component on the page, and use your callback to gate each step.UI SDKcreateAgent()registerTools()snapshotqueryactallow Use a backend MCP server for core services and headless workflows that don't need an open tab, and WebMCP for .contextual browser actions In , we added an experimental WebMCP bridge that exposes an allowlisted subset of server-side MCP tools to browser agents from one set of definitions. Install 2.2.0 or later: 2.2.0mcp-handlermcp-handler Register a tool in and add it to :roll_diceapp/api/mcp/route.tsexperimental_webMcp.tools Load the generated script from your root layout: In supporting browsers, the script lists your endpoint's tools, registers allowlisted ones with , and proxies calls to using same-origin session cookies without browser-side OAuth. Unsupported browsers ignore it. If you also load , load it first and use instead of on both scripts so they run in order.modelContext.registerTool()/api/mcp@w3c/webmcp-polyfilldeferasync The allowlist is not access control; it only chooses which tools the script registers. Anyone can still call directly, so authenticate every request, such as with set to and a verifier that ./api/mcprequired: truewithMcpAuthaccepts session cookies Use the bridge for server-side actions that return data directly, and client-side WebMCP tools for anything that must update the visible UI or client caches. Bridged calls run on the server and don't sync client state, which Shopify ran into when bridging server cart tools left the storefront UI out of sync. The bridge registers tools once per script load without refreshing, and only titles and carry over from MCP annotations. See the for current limits.readOnlyHint WebMCP guidemcp-handler With enabled, Chrome offers three testing options:chrome://flags/#enable-webmcp-testing For coding agents, exposes experimental and tools behind .chrome-devtools-mcplist_webmcp_toolsexecute_webmcp_tool--categoryExperimentalWebmcp WebMCP security is shared between the browser, which controls which pages and frames can register and see tools, and your site, which controls what each tool does when called. Both APIs are gated by the Permissions Policy, which defaults to . Top-level pages and same-origin iframes can register tools; cross-origin iframes are blocked unless embedded with , and blocked calls reject with . Registered tools stay hidden from cross-origin frames unless you list trusted origins in .toolsselfallow=\"tools\"registerTool()NotAllowedErrorexposedTo Chrome extensions can query and run WebMCP tools through content scripts, and warns that indirect prompt injection can't be prevented in the model alone. In your page and backend:Chrome's security guide For sensitive actions like purchases or deletions, set . The hint is advisory, so agents decide whether to ask for confirmation. OpenAI says ChatGPT asks before completing purchases, deleting resources, or sending messages, and that site or tool instructions can't authorize these actions.annotations: { consequentialHint: true } The spec doesn't yet define a standard way for a tool to pause and ask the user for input or confirmation. and track that discussion.Issue #165issue #50 Shopify ships on every Liquid storefront and on Hydrogen 2026-10 storefronts rendering (on by default; opt out with ), plus on eligible checkouts.WebMCP storefront toolsCheckout WebMCPShopifyScriptswebMcp={false} Checkout registers , , , and (marked with and requiring buyer confirmation), plus on three-page checkouts.get_checkoutupdate_checkoutnavigate_to_storefrontcomplete_checkoutconsequentialHintnavigate_checkout We're building WebMCP support across our open-source libraries: Both were removed as the draft evolved. Chrome replaced with in Chrome 148, and replaced with in Chrome 152.unregisterTool()AbortSignalnavigator.modelContextdocument.modelContext Chrome 160, currently in Beta, adds , which accepts a promise so browser agents know asynchronous registration is still in progress. Agents stop waiting after 10 seconds.document.modelContext.waitForToolsUntil() recommends keeping tool and parameter names to 30 characters, parameter descriptions to 150, tool descriptions to 500, and tool outputs to 1,500 characters, though those budgets may change. Shopify also notes that a tool's schema shape steers agents more reliably than prose descriptions.Chrome's security guide Yes. The WebMCP lists Brave's Leo AI chat starting with Brave 1.102.2, expected January 5, 2027, and Meta Ray-Ban Display as coming soon. Google Gemini in Chrome will support WebMCP, though it hasn't shipped as of December 2026.implementation status pagehas said Most web apps already have the client-side logic, validation, and user session an agent needs. WebMCP exposes that logic in a few lines of JavaScript or HTML so agents can take defined actions while users watch in their own tab. Start with one or two tools behind feature detection. If you use UI SDK, follow its . If you already run a backend MCP server, allowlist its tools with the .WebMCP guide bridgemcp-handler To hand the first pass to a coding agent, paste this prompt. The agent proposes tools and waits for your go-ahead before writing code: Read more What is WebMCP? Is WebMCP the same as MCP? Why WebMCP if agents can click through a UI? When should I use WebMCP? Which browsers support WebMCP? What are the two WebMCP APIs? How do agents find and call WebMCP tools? How do I add WebMCP to a Next.js app? How do WebMCP and a backend MCP server work together? How do I test WebMCP tools? Is WebMCP secure? Who is using WebMCP? Other common questions Why WebMCP matters WebMCP resources MCP targets server and process communication, with no model for origins, permissions, the DOM, or tab lifecycles. Tying a browser API to an evolving backend protocol would make stability and backward compatibility hard to maintain. Support flows that fill forms from a conversation Multi-city and multi-passenger travel booking Complex date pickers Nested settings diagnostics get the tool list directly from the browser. ChatGPT's desktop browser works this way today, and Google says Gemini in Chrome support is coming.Agents built into the browser use and . agents can wrap both calls with from and .Agents running in the page or an iframedocument.modelContext.getTools()document.modelContext.executeTool()Experimental_WebMCPTransport@ai-sdk/mcpcreateMCPClientAI SDK reach the same tools through content scripts or tooling such as .Extensions and automation toolschrome-devtools-mcp Use the to list tools, inspect logs, run tools manually, and catch schema errors.Chrome DevTools:WebMCP pane in the Application panel Test natural-language tool calls on live demos or your own app. Calling tools with Gemini requires a Gemini API key.Model Context Tool Inspector extension: Google's runs a local Node.js server built with the to test OpenAI, Google, and Anthropic models, or an on-device model via Chrome's Prompt API.Example agentic Chrome extension:example agent extensionAI SDK Treat tool arguments as untrusted form input, and validate them before changing state. Register only the tools relevant to the active view, and abort the rest on navigation. Mark tools that return external or user-generated text with .annotations: { untrustedContentHint: true } Keep server-side authorization and ownership checks in place. , in beta for React, Vue, Svelte, Solid, Web Components, and Angular, registers its components through one call. Your callback and the , , and attributes control what an agent can see and change.UI SDKregisterTools()allowdata-agent-confirmdata-agent-hiddendata-agent-secret , our browser terminal library, exposes , , , and , opted in per terminal via . Setting blocks agents from typing or pressing keys.wtermlist_terminalsread_terminaltype_in_terminalpress_terminal_keyswebmcpreadOnly: true bridges allowlisted server-side MCP tools to browser agents through one generated script. 2.2.0mcp-handler The in lets AI SDK agents call a page's tools, as the shows.WebMCP transportshopping cart recipe@ai-sdk/mcp : API guides and testing setupChrome WebMCP documentation : Community Group explainer, draft spec, and open issuesWebMCP explainer and spec repository : Chrome feature tracking entryChrome Platform Status : Register a site for the Chrome origin trialChrome origin trial registration : Sample WebMCP apps from GoogleChromeLabsWebMCP demo source : Docs for , plus the Deploy MCP servers on Vercel WebMCP changelogmcp-handlermcp-handler : Register UI SDK components as WebMCP tools with UI SDK WebMCP documentationregisterTools() : Connect an AI SDK chat agent in Next.js to page-registered WebMCP toolsAI SDK WebMCP shopping cart recipe : Companion FAQ on backend MCP serversModel Context Protocol (MCP) explained: An FAQ : Companion FAQ on reusable agent instructionsAgent skills explained: An FAQ Aspect MCP server WebMCP Where the code runs Server process (local or remote) The active page's JavaScript Who calls it Any MCP client (IDEs, chat apps, CLI agents) Agents that can reach the open page (browser agents, extensions, in-page agents) How auth works Separate credentials (OAuth 2.1 tokens or API keys) The site's existing session (cookies and app state) How tools are discovered User or host configures a server URL or command The open page registers tools (agents must visit it) Best for Headless agents and workflows that don't need a browser Interactive tasks in a browser tab, especially alongside a user Shopify Vercel What happened to and ?navigator.modelContextunregisterTool() How do pages handle tools that register asynchronously? How long should tool descriptions and outputs be? Do other browser agents plan to support WebMCP? Get started with WebMCP",
       "topics": [
         "devtools-infra",
         "frontend"
@@ -485,6 +500,66 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/ecdsa-p-384-is-now-the-default-for-tls-certificates-on-vercel",
+      "title": "ECDSA P-384 is now the default for TLS certificates on Vercel",
+      "url": "https://vercel.com/changelog/ecdsa-p-384-is-now-the-default-for-tls-certificates-on-vercel",
+      "author": "Joe Haddad",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "content": "We now use signing keys by default when issuing and renewing on Vercel. This move from RSA-2048 to P-384 is part of .ECDSA P-384TLS certificates for custom domainsour response to the NSA’s guidance on post-quantum cryptography Browsers use these certificates to verify your site’s identity during the TLS handshake. P-384 raises your certificate key’s , making the signature harder to forge.classical security strength from 112 to 192 bits To see whether your site already uses P-384, check the public key in your browser’s certificate viewer. You can also run this command in your terminal, replacing with your domain in both places:example.com If you see: P-384 has been the default for new and renewed certificates since December 4, 2026. If your certificate still uses RSA, it remains valid and trusted by browsers and switches to P-384 when we , typically 14 to 30 days before expiration. No changes required.renew it automatically Over 99.99% of real devices connecting to Vercel already support ECDSA P-384. Teams on the Enterprise plan can if they need RSA or a different elliptic curve.upload a custom SSL certificate While we already use () for compatible TLS 1.3 connections, the certificates themselves still use classical signatures.hybrid post-quantum key exchangeX25519MLKEM768 Post-quantum signatures are much larger than classical ones, so browser vendors and certificate authorities are developing to keep TLS handshakes compact.Merkle Tree Certificates Publicly trusted post-quantum certificates aren’t available yet, but we’ll roll them out automatically as certificate authorities and browsers add support. Read more Getting started Post-quantum certificates and , your certificate uses .id-ecPublicKeysecp384r1P-384 , your certificate still uses .rsaEncryptionRSA",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/typesafe-ais-jev-1-16-now-available-on-ai-gateway",
+      "title": "TypeSafe AI's Jev 1.16 50% off on AI Gateway",
+      "url": "https://vercel.com/changelog/typesafe-ais-jev-1-16-now-available-on-ai-gateway",
+      "author": "Jerilyn Zheng",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "content": "is now available on AI Gateway, with improved image and long-context handling.Jev 1.16 from TypeSafe AI The model is 50% off through December 31, 2026. Pay $0.021 per million input tokens during the 50% off period , with output free. Jev 1.16 supports and .Zero Data RetentionNo Training Jev 1.16 is TypeSafe's first long-term support release, supported through at least December 16, 2028. A new version can return different probabilities for the same input. If you act on thresholds tuned on Jev 1.14 or Jev 1.13, such as issuing a refund automatically at 0.8 or higher, recheck them before switching. Both earlier versions stay available on AI Gateway, so you can send the same state and questions to the old and new model IDs and compare. Image input lets Jev answer questions about a PNG or JPEG in the state, such as whether a product arrived damaged. Send images as parts in . Long context raises the context limit to 262K tokens, for documents, logs, and conversation histories that do not fit a standard request. Set to to turn it on.filestateproviderOptions.typesafe.longContexttrue Use as the model name with the , the , or the :typesafe-ai/jev-1.16.0AI SDKDecisions APITypeSafe-compatible API Send images as file parts in . For long inputs, set . See the for details.stateproviderOptions.typesafe.longContext: truedecision models documentation Try Jev 1.16 in the .model playground AI Gateway provides a unified API for calling models, tracking usage and cost, and configuring retries, failover, and performance optimizations for higher-than-provider uptime. It includes built-in , , , , and more.custom reportingZero Data Retention supportbudgets for API keysrouting rules AI Gateway reflects provider pricing with no markup and does not charge a platform fee on inference, including on (BYOK) requests.Bring Your Own Key You can view available on AI Gateway.all decision models Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/sign-in-with-claude-is-now-available-on-vercel",
+      "title": "You can now sign in to Vercel with your Claude account",
+      "url": "https://vercel.com/changelog/sign-in-with-claude-is-now-available-on-vercel",
+      "author": "George Karagkiaouris",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "content": "You can now sign in to Vercel with your Claude account. To sign in, add the Vercel plugin in Claude, then sign up or sign in to Vercel with your Claude account as you connect. Signing in and approving the connection are separate steps, so after you sign in, Vercel asks you to approve the connection. Once the connection is approved, \"Continue with Claude\" appears as a sign-in option on the Vercel and v0 sign-in and sign-up pages. If you already have a Vercel account, adding the plugin takes you to Vercel to sign in. Use your existing sign-in method or your Claude account, then approve the connection. The first time you sign in with Claude on an existing account, you confirm a code sent to your account email before Claude is added as a sign-in method. New users can now sign up for Vercel with their Claude account, with no new password to create. Your Vercel team's requirements, like 2FA and SSO, still apply. You can re-authenticate or disconnect the Claude sign-in method in your account .Authentication settings Signing in with Claude is available in beta for Claude Free, Pro, Max, Ultra, and Team users. and read to learn more.Get startedAnthropic's documentation Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free",
+      "title": "Raven 1 now available on AI Gateway for free",
+      "url": "https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free",
+      "author": "Jerilyn Zheng",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "content": "is now available on AI Gateway, free through December 31, 2026. It is a trajectory model, a decision model built to evaluate entire agent trajectories: the full record of an agent run, including its messages, tool calls, and tool results.Raven 1 from LangChain With a 5M-token context window, it takes long runs whole instead of making you truncate or summarize them, answers yes/no, multiple-choice, and score questions about them in one call, and returns probabilities rather than generated text. Each answer can include evidence spans that point to the messages and tool calls behind it, so you can go straight to the part of a trajectory that explains a result. In the AI SDK, spans are returned in , each with a relevance score and the message and position it came from.providerMetadata.langchain.evidence Raven 1 reads trajectories as OpenAI Chat Completions or LangSmith message histories, and plain text is sent as a single user message. Call it through the , the , or the TypeSafe-compatible API.AI SDKOpenAI-compatible Decisions API Use as the model name:langchain/raven-1 Try Raven 1 in the , or see the for request formats and question types.model playgrounddecision models documentation AI Gateway provides a unified API for calling models, tracking usage and cost, and configuring retries, failover, and performance optimizations for higher-than-provider uptime. Decision requests appear in , count toward , and can use .request logsbudgetsdecision fallbacks AI Gateway reflects provider pricing with no markup and does not charge a platform fee on inference, including on (BYOK) requests.Bring Your Own Key You can view available on AI Gateway.all decision models Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "hacker-news",
       "externalId": "50912733",
       "title": "Hospital closures cut patient mortality by shifting patients to better hospitals",
@@ -785,6 +860,21 @@
       "content": "The recent proliferation of easy to use AI-based cyberattack platforms has unleashed a torrent of data breaches and tech outages across corporate America and the U.S. government in recent weeks. Security experts warn these attack platforms help to streamline and speed up intrusions, and that cybercriminals are finding rampant success with them not by exploiting novel “zero-day” vulnerabilities but by rapidly pinpointing where organizations have buried their infosec skeletons. The FBI recently joined many security firms in warning about a spike in automated attacks from ARTEX, an AI-based autonomous penetration testing tool first released on GitHub in July 2026. ARTEX’s developer pulled the code offline in October after media reports identified its use in a growing number of cyber intrusions, but by that time the code had already been incorporated or “forked” into several dozen open-source copycat variants, with names like CyberStrikeAI and Cairn. Experts say ARTEX and its ilk work by rapidly finding and chaining together multiple low-level misconfigurations, vulnerabilities, and exposed credentials to gain administrative control over a target. Using these platforms requires little to no technical sophistication, apart from connecting them to accounts at large language model (LLM) providers — particularly China-based LLMs that have fewer (or at least more pliable) guardrails restricting what users can do on their platforms. Using natural language instructions, attackers can simply tell ARTEX what to attack or what they’re after, and the platform will spin up multiple AI “agents” that try to achieve that goal by aggressively probing the target and any of its suppliers and partners for known security weaknesses and exposed secrets. This rather “noisy” activity can include exploiting unpatched systems, brute-force “password spraying” attacks to break into online accounts, and poring over all public code commits made by employees at the targeted app, website or network in the hunt for leaked API keys. According to the FBI, ARTEX excels at “identifying and exploiting peripheral systems receiving less security attention than flagship applications, including partner and supplier portals, mobile backends, employee applications, sales-support systems, legacy services, third party integrations, and applications created across different business units.” There is a phrase in the lexicon of information security called “tech debt” that aptly describes why these autonomous attack platforms are having so much success right now. Put simply, tech debt is the accumulation and continued use of outdated IT infrastructure that is unpalatably expensive and/or inconvenient to replace. It describes a pattern of “security by obscurity” that involves hiding and limiting access to all of the IT stuff that’s woefully insecure, often while repeatedly kicking the can down the road on a variety of important security initiatives. Tech debt often flows from a failure to revisit critical security assumptions made eons ago in Internet time, such as the amount of resources an attacker would likely need to exploit security gaps, or the likelihood of certain types of cyberattacks. But as the FBI explained in its warning, tools like ARTEX provide robust automation for the time-consuming phases of attacks — vulnerability enumeration and exploitation — meaning that even small shoestring-budget threat groups can now run concurrent intrusion campaigns at a scale previously unavailable to them. Patrick Gray, co-host of the Risky Business podcast, put it succinctly in a recent show that examined a spate of ARTEX-fueled breaches, noting that tons of organizations are still laboring under the delusion that it would take an entire army of attackers, nation-state level resources, and incredible persistence to break their security. “I think there’s a lot of chickens coming home to roost,” Gray said. “I think for too long people really have relied on the fact that there aren’t enough man hours in the underground to go and exploit everything, and AI changes that.” Many of these attack frameworks lack basic authentication features and are wide open to anyone who wishes to abuse them. Security firms report that they are increasingly finding wildly different types of threat actors conducting attack campaigns at the same time from the same hosts, which can muddy the waters and make correctly attributing cyberattacks more challenging. “There are overlaps right now between the tools, the models, and the actors,” said Chris Krebs, former director of the Cybersecurity and Infrastructure Security Agency (CISA), in an interview with KrebsOnSecurty [no relation]. “A Chinese criminal group might be using the exact same operational setup as an MSS actor [China’s Ministry of State Security], so that their workflow and everything about it are going to be substantially the same as a state actor,” Krebs said. “There are a lot of people doing these attacks that don’t have the operational security you’d typically associate with a successful cybercrime group. So they’re leaving things wide open, making notes sitting on an unsecured server, and you can see everything.” In late October, KrebsOnSecurity spoke with Snorre Fagerland, founding researcher with the security firm NorForge, as he pointed out several web-based panels for the Cairn exploitation framework that were openly accessible (Fagerland’s research was first covered by Reuters). The homepage of each attack tool featured multiple projects or prior tasks set by users of the platform, and each of these could be viewed to see the various steps and logic that the platform’s AI agents followed to accomplish the requested task or “goal.” The landing page of a Cairn attack framework in late October, showing multiple different cybercrime tasks. Click to enlarge. “These tasks trigger multiple workers to solve problems like, ‘How can I compromise this webpage?,’ and they would all then try to solve that in different ways and post their findings to an internal blackboard of sorts that they’d use to keep each other up to date,” Fagerland said, describing an attack panel powered by Cairn. We can see this information sharing process in action in the screenshot below, with the blue rectangles representing “facts” about the target that the platform’s agents were able to uncover in their quest to reach their goal — which in this case was to steal payment card data from a financial services company based in Singapore. A Cairn attack harness being used to steal payment card data. Click to enlarge. “Now, if you create a new project in this dashboard, you are essentially the king of the agents,” Fagerland explained. “You define what you want and the agents do their damnedest to make that happen.” These “agentic” attack platforms also increasingly are being used to exploit newly patched security vulnerabilities, and they are massively shortening the window of time that organizations have to apply critical security updates before those flaws are exploited widely. On December 11, the security firm Infrawatch described how a Chinese-speaking threat actor using ARTEX planted working backdoor “web shells” on 81 U.S. government servers, granting the attackers remote control over these servers in under 13 hours by exploiting a vulnerability (CVE-2026-142748) that Microsoft had just patched 24 hours earlier. The Internet infrastructure monitoring firm Censys reports that it found nearly 1.5 million Internet-facing Microsoft servers vulnerable to this attack, and that only a low single-digit percentage of servers reporting identifiable build numbers showed a patched build the day after Microsoft released a security update for the flaw. Chris Ueland is co-founder and CEO of Hunt Intelligence, a cybersecurity firm that has been ingesting the report logs and data from ARTEX attack platforms and others like it, and then tracking whether those attacks accomplished their assigned goal in the process. Ueland said somewhere between five and ten percent of ARTEX’s targets are getting breached, and that the number of these attacks and attack platforms continues to ramp up. Ueland said Hunt has tracked nearly 12,000 unique Internet addresses associated with active ARTEX agentic platforms in the past 30 days, with a sizable increase in attack hosts just in the past week. Hunt.io says it is tracking thousands of hosts associated with active ARTEX attack platforms. Ueland said some of the more impactful breaches involving the use of tools like ARTEX have hit organizations that recently were acquired or that acquired the IT infrastructure of another company. “Seems like acquisitions are a great way for ARTEX [attackers] to get into companies,” he said. “A lot of it involves a bunch of things that need to be chained together. It’s mostly tech debt combined with improperly scoped API keys, and then combined with supply chain weaknesses.” Krebs said many organizations that have suffered intrusions at the hands of ARTEX probably don’t know it yet, and that detecting ARTEX attacks has less to do with looking for the usual “indicators of compromise” like known malicious Internet addresses and hostnames. “You’re looking for behavior, not indicators,” he said. “Bursts of activity, speed, brute-force logins, the noisy stuff. Defenders have caught activity like this with behavioral detection before. Both sides are adapting.” This tracks with a report released December 7 by the security firm Huntress, which found most ARTEX-driven intrusions are both uncommonly fast and noisy. Huntress said in one incident it investigated late last month, they saw an agent executing more than 270 commands in under an hour, with 82 of those happening in a single 10-minute interval. “Across every incident the SOC has handled that we have assessed to be linked to an agentic offensive framework, what sticks out is the sheer breadth of commands and the extremely fast pacing of the incident,” the Huntress report observed, noting that organizations should be looking for “account activity spikes, disabled security tools, and unusual outbound traffic that may indicate exploitation or data exfiltration.” Unfortunately, many organizations weighed down by tech debt are also now struggling to find help from competent cyber incident response firms, which appear to be understaffed and overwhelmed with incidents involving platforms like ARTEX. From conversations with people at many of the leading incident response companies over the past month, it is clear that hardly any of them are taking on new clients, and most are already struggling to service clients who paid retainers to have the company’s assistance on-call. Several months of non-stop tech outages, global patch emergencies, breaches and disruptions at banks, airlines and other critical infrastructure providers have left many consumers shaken and feeling powerless. Meanwhile, experts are telling people to get used to these inconveniences, and that organizations should make every effort to reduce the number of Internet-facing devices that require defending. That last bit was a core message of a new cyber directive on securing AI issued by the White House on December 11, which instructs agencies to inventory and “remove any internet exposure that is not operationally necessary.” There is another lesson to take from all of this uncertainty: the importance of not putting all of your eggs into one basket. Take stock of and reduce your single points of failure, whether it has to do with technology, your finances, or something else that could immediately put you in a bind if it were suddenly unavailable. Some of the world’s top financial experts are urging the same. Both Australia and New Zealand have been hit by a wave of banking outages and cyber incidents this month. Last week, New Zealand’s Reserve Bank reportedly took its website offline as a precaution against an unspecified “potential cybersecurity exploit.” According to 1news.co.nz, the Reserve Bank apologized for any inconvenience, and actually encouraged New Zealanders to consider opening accounts with a second banking provider to help minimize the impact of future disruptions.",
       "topics": [
         "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/patching-the-linux-kernel-for-99-faster-build-cache-initialization",
+      "title": "Patching the Linux kernel for 99% faster build cache initialization",
+      "url": "https://vercel.com/blog/patching-the-linux-kernel-for-99-faster-build-cache-initialization",
+      "author": "Janos Szathmary",
+      "publishedAt": "2026-12-16T03:02:00.000Z",
+      "content": "We are obsessed with speed at Vercel. That means running fast apps and agent workloads, but it also means deploying code to production as quickly as possible. For example, artifact deployments from the Vercel CLI .are measured in milliseconds The faster we turn code into a live URL, the faster you and your agents can verify it and ship it to your users. So, over the last 18 months, we have fixated on the performance of our build and deployment infrastructure: But our latest win came from an unexpected place: a regression in the Linux kernel. To keep our VM infrastructure secure, we constantly roll out security patches and keep the Linux kernel current. But earlier this year, a routine kernel upgrade made our build cache restores last seconds instead of milliseconds. This is the story of how we tracked down the regression, patched it, and sent the fix upstream, making builds initialize 2.3 seconds faster on average and 14 seconds faster at P99. When you push a commit to a project, Vercel's build pipeline runs the following steps: Fetching the source happens on every build, and for a large repo a fresh clone can take tens of seconds. We started exploring ways to make it faster, and one idea was to see if there was a way to fetch only a new commit instead of cloning the entire repo from scratch. To see how much time that would save, we benchmarked the full run from commit to the build command running. The source step ran much faster, and that meant other steps stood out in the traces. We immediately noticed that in step 3, mounts were taking over two seconds to complete on every build. Normally, mounting the build cache only takes milliseconds because the file is a compressed, read-only SquashFS image. Unlike a tar archive, it doesn't have to be unpacked ahead of time. In the restore step, we attach the cache file as a loop device, mount it, and read files on demand. We designed the restore step around mounting instead of unpacking because a build cache can be up to 5 GB compressed, and unpacking it would cost seconds on every build. Seconds of overhead would defeat the purpose of mounting because we could get similar performance streaming the files from a tar archive and unpacking it during the download. Our initial benchmark built the same project over and over, so next we sampled a wider set of production builds to see how large the footprint of the slowdown was. Interestingly, most mounts still finished in milliseconds, but a material number of them took a second or more, and two patterns separated normal restores from the slow ones: Together, those two clues pointed at the problem being how the file gets written to disk, not at a problem with the download or the cache itself. We started by investigating our own compute runtime, but couldn't confirm any regressions there. The next most likely culprit was the layer below our runtime, where the cache images were being written and mounted in the build machine's operating system. When our build initialization process downloads the cache image to the VM, it isn't sent straight to disk. Linux keeps the data in memory (in the page cache) and writes the data out in the background. That means the download doesn't have to wait on the disk, and the loop device can start reading the image straight from memory. Data from the image that hasn't reached the disk yet is called \"dirty\" data. That process seemed to match both the file size and timing clues because an image that was just downloaded would still be mostly dirty (bigger image, more data), and one from a few minutes earlier would have finished being written to disk (making the problem disappear). Our hypothesis was that the mount was waiting on writes to disk for some reason. To test it, we built a proof of concept that flushed the image straight to disk during the download and waited until dirty data was clear, which, if we were correct, would make mounts instant. It did. Mount time dropped from 2.58 seconds to 4 milliseconds, which told us that the slowdown came from dirty data waiting in memory to be written. We'd found the problem, but it didn't make sense. The build cache is a SquashFS image that we can read immediately, and nothing writes to it, so there was no reason for the mount to wait. At that point, the only thing that made sense was some kind of change in the operating system itself, so next we checked recent kernel upgrades. It turned out that a few months earlier, the guest kernel in our build VMs had moved from Linux 6.12 to 6.18. We fired up our agents and compared the kernel's loop device code across both versions, and they found that made attaching a file to a loop device always wait for its dirty data to reach the disk. Our build machines attach and mount in a single call, so the new requirement showed up as a slow mount.the commit A loop device lets Linux treat an ordinary file as if it were a disk, which is how we read the SquashFS build cache image. Once it's attached to the loop device, we can mount the file system inside it and read files immediately without unpacking anything. A loop device can read its file in two ways: In direct I/O mode, a loop device has to wait for dirty data to be written to disk before it can read it. The process of writing out that data is called a flush, and before Linux 6.15, the loop driver flushed at setup only when the device was going to use direct I/O. Our build machines use the default mode, so we never needed a flush to read build cache data. But starting with Linux 6.15, the loop driver flushes every time a file is attached to a loop device, in either mode. That meant that every build was suddenly waiting for its cache image to reach the disk before it could mount it, even though it didn't need to. But the original commit that changed flush behavior fixed a real problem. The kernel's lock checker had reported a deadlock that could occur when a loop device's file was swapped. To make the swap, the kernel would pause the loop device and flush the new file. But that flush needed a lock, and locks could be held by the file system while it was waiting to send data to the paused loop device. To unpause, the loop device needed the flush to finish. Those conditions could create a deadlock: the flush would wait on a lock, which was held by the file system, which was waiting on the paused device, which was waiting on the flush. So the fix was sound. Flushing the file before pausing the device means the flush never runs while the device is paused, eliminating the possibility of a deadlock. But that also made the flush unconditional, meaning it ran every time a file was attached to a loop device in either mode. That was a deliberate choice (a comment in the code reads \"We might switch to direct I/O mode\"), but it didn't account for loop devices in default mode that don't need the flush. The change had a major impact on our restore step because we attach the image right after downloading it, so most of the file is still dirty in memory. Bigger images meant waiting on more data to write before mounts could finish. What's more, build machines are discarded after the build completes, so we don't gain anything from the flush writing the data to disk. We wrote a small fix to restore the pre-6.15 condition where the loop driver flushes at setup only when the loop device will use direct I/O mode. touched one file, adding seven lines and removing five. Loop devices that switch to direct I/O after setup still get flushed, because that switch runs its own flush.Our patch To test the patch, we had AI build a sandbox VM with a throttled disk and a freshly written file, recreating the conditions that caused the slowdown. With the fix, , and , the block layer's test suite, gave the same results as before.a freshly written 512 MiB file attached to a loop device in under 0.1 seconds, down from about 3.5 secondsblktests The original deadlock can't come back, either. At setup, the loop device isn't paused, so the flush has nothing to get stuck behind. We shipped the patch in our own kernel build and rolled it out to our build machines on December 3. Build initialization is now 2.3 seconds faster on average, 6.5 seconds faster at P90, and 14 seconds faster at P99. For a small Python backend, the cache mount went from 1.3 seconds to 3 milliseconds. For one of our largest Next.js docs sites, it went from 8.6 seconds to 8 milliseconds. We sent the patch to the Linux block maintainers shortly after discovering the root cause of the slowdown. Christoph Hellwig, who had also reviewed the original commit, reviewed our fix on November 30. Jens Axboe applied it to the block tree on December 9, queued for Linux 7.5. The fix is tagged for backport to stable kernels. Once it lands, anyone running a kernel with the fix who attaches a freshly written file to a loop device gets the same speedup. Also, . If chasing a two-second anomaly into the Linux kernel sounds like your kind of problem, we would love to talk. we are hiring Read more We and I/O wait times for file writes by 75%. cut build initialization time by 45% We cut by splitting the build cache into parts and downloading them in parallel.another 30% We by moving work off the critical path. made deployments up to 7 seconds faster How we found the kernel regression What changed in the kernel Patching the kernel Upstreaming the fix Start an isolated build machine Fetch the source Restore the build cache Install dependencies Run the build Deploy the output to a live URL Mount time grew with the size of the cache image. Mounting was slow only right after the download finished (with enough time, large images mounted instantly). By default, it reads from the page cache so it can see data that hasn't reached the disk yet. In direct I/O mode, it skips the page cache and reads straight from disk. Chasing down the source of the problem",
+      "topics": [
+        "devtools-infra",
+        "frontend"
       ],
       "paywalled": false,
       "mediaType": "text"
@@ -2870,6 +2960,21 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/vercel-flags-now-shows-sdk-key-usage",
+      "title": "Vercel Flags now shows SDK key usage",
+      "url": "https://vercel.com/changelog/vercel-flags-now-shows-sdk-key-usage",
+      "author": "Luis Meyer",
+      "publishedAt": "2026-12-16T12:33:00.000Z",
+      "content": "now shows recent flag evaluations for each SDK key in the dashboard and Vercel CLI. Check a key’s usage before revoking it to avoid disrupting applications that still rely on it.Vercel Flags With Vercel CLI or later, run this from a linked project directory, replacing with the full from :69.2.0<hash-key>hashKeyvercel flags sdk-keys list --json type: embedded-entry-inline id: ca37b00df2f8bb33a0d30840 also checks for evaluations in the last three days and warns if it finds usage.vercel flags sdk-keys revoke Evaluation reporting requires or later, including when used through the Flags SDK adapter. Older clients don’t report evaluations, so an empty result does not guarantee a key is unused.@vercel/flags-core1.6.0 Open your project’s , or learn more in the .SDK keys pageSDK keys documentation Read more",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "techmeme",
       "externalId": "https://www.techmeme.com/261216/p25#a261216p25",
       "title": "Cloud security startup Cyera raised $1B at a $20B valuation, taking its total raised to $3.7B; a source says its revenue rose 3x in three years to $150M in 2026 (Rashi Shrivastava/Forbes)",
@@ -3826,6 +3931,20 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/95bcef8a-e237-45f2-9913-36d54b3c97cc",
+      "title": "Runway Agent Turns a Single Photo Into Reusable 3D Models",
+      "url": "https://alphasignal.ai/news/runway-agent-turns-a-single-photo-into-reusable-3d-models",
+      "author": "Runway",
+      "publishedAt": "2026-12-16T14:55:36.000Z",
+      "content": "Runway's conversational Agent can now build a 3D model from a single image or sketch, then render consistent shots of it from any angle. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "the-verge",
       "externalId": "https://www.theverge.com/?p=1057430",
       "title": "Over $200 million of stolen Nvidia chips recovered from cargo heist",
@@ -4193,6 +4312,63 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "hacker-news",
+      "externalId": "50921788",
+      "title": "Allstate has been attacked almost continuously by AI tools",
+      "url": "https://www.allstate.com/serviceupdate",
+      "author": "deroe",
+      "publishedAt": "2026-12-16T16:22:03.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 364,
+      "comments": 284
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50921804",
+      "title": "AI undermines decades of research on effective problem solving",
+      "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
+      "author": "eigenBasis",
+      "publishedAt": "2026-12-16T16:23:17.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 302,
+      "comments": 122
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50921838",
+      "title": "$799-a-month water heater uses two RTX 4090s to heat your shower and run AI",
+      "url": "https://www.techspot.com/news/114988-799-month-water-heater-uses-two-rtx-4090s.html",
+      "author": "speckx",
+      "publishedAt": "2026-12-16T16:24:50.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 182,
+      "comments": 181
+    },
+    {
       "sourceSlug": "techmeme",
       "externalId": "https://www.techmeme.com/261216/p51#a261216p51",
       "title": "The FTC says Google agreed to pay $1B and let parents and schools use Search without AI Mode, marking the largest COPPA settlement to date (Jody Godoy/Reuters)",
@@ -4202,6 +4378,34 @@
       "content": "Jody Godoy / Reuters: The FTC says Google agreed to pay $1B and let parents and schools use Search without AI Mode, marking the largest COPPA settlement to date — Alphabet's (GOOGL.O) Google has agreed to pay $1 billion and let parents and schools use its online search engine without AI mode to settle claims …",
       "topics": [
         "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/4f9ac01f-dbe0-4f14-a25b-53964a22aace",
+      "title": "NVIDIA's AutoFA Turns Failed AI Agent Runs Into Reusable Detectors",
+      "url": "https://alphasignal.ai/news/nvidia-s-autofa-turns-failed-ai-agent-runs-into-reusable-detectors",
+      "author": "NVIDIA AI",
+      "publishedAt": "2026-12-16T16:30:37.000Z",
+      "content": "NVIDIA open-sourced AutoFA, a toolkit that reads agent evaluation traces, clusters recurring failure patterns, and compiles them into reusable Python detectors. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/9969ca3e-aa87-4ea6-81a2-e6b0d371d773",
+      "title": "Google Makes Gemini for Mac's Computer Use Free and Connects to Apple Apps",
+      "url": "https://alphasignal.ai/news/google-makes-gemini-for-mac-s-computer-use-free-and-connects-to-apple-apps",
+      "author": "Google Gemini",
+      "publishedAt": "2026-12-16T16:31:09.000Z",
+      "content": "Google opens Gemini's Mac computer-use agent to free accounts, hooks it into Apple's native apps, and adds a side-by-side file workspace. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
       ],
       "paywalled": false,
       "mediaType": "text"
@@ -4235,6 +4439,20 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/16/sighting-420517649/",
+      "title": "California Brown Pelican",
+      "url": "https://simonwillison.net/2026/Dec/16/sighting-420517649/",
+      "author": null,
+      "publishedAt": "2026-12-16T16:35:00.000Z",
+      "content": "California Brown Pelican, in Pillar Point Harbor, CA, US It's bad news that we still have these glorious pelicans on our local beaches at this time of year. Ocean conditions mean food is scarce, and these birds should have returned to the south end of their range for breeding season. International Bird Rescue wrote about this in A Tough Winter for Brown Pelicans Amid an Already Difficult Year for Seabirds. They have a large number of pelican patients right now, and would appreciate your financial support. Tags: wildlife",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "techmeme",
       "externalId": "https://www.techmeme.com/261216/p53#a261216p53",
       "title": "Sources: Anthropic is in talks with lenders to raise ~$17B to buy chips from Nvidia, the first such deal out of a $500B partnership Nvidia announced in 2026 (Bloomberg)",
@@ -4247,6 +4465,39 @@
       ],
       "paywalled": false,
       "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/9e2bf362-9e46-415e-904f-b7e61047c8ad",
+      "title": "Anthropic Launches Sign in With Claude to Hook 22 Plugin Partners",
+      "url": "https://alphasignal.ai/news/anthropic-launches-sign-in-with-claude-to-hook-22-plugin-partners",
+      "author": "ClaudeDevs",
+      "publishedAt": "2026-12-16T16:47:17.000Z",
+      "content": "Anthropic adds Sign in with Claude for plugin developers, turning in-chat tool suggestions into a one-click account creation flow. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50922254",
+      "title": "New DeepSeek Flash beats Sonnet 5.5 and GPT-6 Astra on our coding benchmark",
+      "url": "https://www.requesty.ai/blog/deepseek-v4-1-flash-1214-coding-benchmark",
+      "author": "danvdb",
+      "publishedAt": "2026-12-16T16:53:55.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 195,
+      "comments": 80
     },
     {
       "sourceSlug": "alphasignal",
@@ -4336,6 +4587,39 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "hacker-news",
+      "externalId": "50922488",
+      "title": "Ask HN: Why is there such glee for AI subsuming humanity?",
+      "url": "https://news.ycombinator.com/item?id=50922488",
+      "author": "bubblegumcrisis",
+      "publishedAt": "2026-12-16T17:10:35.000Z",
+      "content": "I ask this here, because I see it here so often. HN seems to be biased in favor of AI, possibly through bots, or possibly authentically. I don't have enough information to differentiate. For some topics, it's obviously bots - see Waymo. I also feel glee- at the prospect of all of the tech companies that have used their monopolistic techniques to force us into a state of shared vendor lock in - maybe we can finally break their grip - I just want to control my own devices. But I feel no glee at AI companies training on stolen art to replace the animators, the artists, the musicians.. I feel no glee at mathematics becoming a product of money, rather than thought. But the internet definitely does. It feels like people don't value an original contribution, or the work required to arrive at an original contribution. All I feel is sadness, and maybe betrayal. What is so great about an AI being able to do an animation in the style of some famous animator? If you feel glee for this- why?",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 129,
+      "comments": 197
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/7be714e3-5972-44d7-a2ac-f97e96d4f7f4",
+      "title": "Perplexity's Hydra 1 Flash Beats GPT-6.2 Sol at a Fifth of the Cost",
+      "url": "https://alphasignal.ai/news/perplexity-s-hydra-1-flash-beats-gpt-6-2-sol-at-a-fifth-of-the-cost",
+      "author": "Perplexity",
+      "publishedAt": "2026-12-16T17:10:45.000Z",
+      "content": "Perplexity open-sourced Hydra 1 Flash, a 321B MoE model trained with multi-agent RL that tops open-weight legal research while rivaling Claude Opus 5.5. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "alphasignal",
       "externalId": "tag:alphasignal.ai,2026:story/552b1774-7acf-4ffc-85cc-0e9c5c5de32f",
       "title": "Anthropic Brings Claude Into Outlook to Fight Microsoft Copilot Directly",
@@ -4387,6 +4671,54 @@
       "content": "The AirPods Pro 3 are $100 off once again. | Photo: Amelia Holowaty Krales / The Verge With Christmas around the corner and Black Friday behind us, you might think you’ve missed your chance to snag a deal on a would-be holiday gift. Fortunately, that’s not the case. Many of our favorite gifts are getting steep discounts right now, and some have returned to their lowest price to date, including the latest AirPods Pro, Octobuddy’s suction mount, and Amazon’s new Alexa Photo Frame. To help you narrow down your options, we’ve rounded up the best deals on Verge-approved gifts that should still arrive in time for Christmas. We sprinkled in recommendations for a wide range of budgets and passions, including an old-school PlayStation ornament for retro gaming fans, a smart bird feeder for nature lovers, and a crafting machine for creative types. We’ve also included more practical picks that can make everyday life a little easier or more comfortable, from a self-heating smart mug to a portable tire inflator. Just be sure to double-check the estimated delivery date before placing your order, as shipping times may vary depending on where you live. AirPods Pro 3 Apple’s AirPods Pro are the epitome of wireless earbud refinement, with fantastic noise-canceling and transparency modes, a light and airy fit, and clear sound thanks to ear tips that seal your ears without plugging them up. The latest pair continues the quest for perfection with faster processing, more features, and better ergonomics than ever. Where to Buy: $249 $149 at Amazon $249 $149 at Walmart $249 $149.99 at Target PlayStation Console Ornament with Light and Sound Hallmark’s PlayStation ornament lets retro gaming fans deck out their Christmas tree with a tiny replica of Sony’s original console. The Keepsake features a controller, a faux A/V port, and a power button that illuminates green LEDs and plays the iconic PlayStation startup sound. Where to Buy: $28.99 $19.91 at Amazon Amazon Alexa Photo Frame The Alexa Photo Frame is a 10-inch, anti-glare touchscreen that’s available in a few design options. It supports Alexa, doubles as a smart speaker, and works with Amazon Photos, which offers unlimited storage for Prime members. Read our review. Where to Buy: $199.99 $114.99 at Amazon (black) $199.99 $114.99 at Best Buy (black) $229.99 $134.99 at Amazon (walnut) Birdfy Feeder 1 Looking at birds is cool, and we’re all better off spending more time doing it. And while birdwatching typically requires patience and a decent pair of binoculars, you could summon birds with Birdfy’s entry-level smart feeder, which features a 1080p camera and an app that lets you view birds up close as they munch on seeds. Where to Buy: $219.99 $89.99 at Amazon Ember Mug 3 (14-ounce) Ember’s latest smart mug is designed to keep your coffee at the ideal temperature for up to three hours, with five temp settings between 120 and 145 degrees Fahrenheit. The third-gen version is similar to prior models; however, you can now adjust the heat settings directly on the mug and throw it in the dishwasher, which wasn’t the case before. Where to Buy: $149.95 $99.99 at Amazon $149.95 $99.99 at Best Buy $149.95 $99.99 at Ember Amazon Kindle (2026) The latest Kindle is great for bookworms on the go, as it offers a thinner, lighter design than its predecessor, a sharp six-inch display, and up to six weeks of battery life. If your giftee enjoys reading in the tub, though, the last-gen Kindle Paperwhite offers waterproofing and adjustable warm lighting for just $10 more. Where to Buy: $149.99 $119.99 at Amazon (with ads) $149.99 $119.99 at Best Buy (with ads) $149.99 $119.99 at Target (with ads) Chill Tips press-on nails Chillhouse’s Chill Tips are a great gift for anyone who loves nail art. The press-on nails come in a mix of fun and elegant designs that look great both in person and on camera, according to The Verge’s Victoria Song, who’s worn several sets in her reviews and received many compliments. Where to Buy: $16 $9.99 at Amazon (Groovy Baby) $16 $9.99 at Amazon (That’s Amore) $16 $9.99 at Amazon (Galleria Girl) Baseus EnerCore CG11 Universal Travel Adapter If your giftee plans to travel abroad, Baseus’ palm-sized power adapter is a useful gift they’ll likely use often. It works in more than 200 countries and features a built-in retractable USB-C cable; it also has two USB-A ports, a USB-C port, and two AC outlets, so they can charge up to six devices at once. Where to Buy: $69.99 $37.99 at Amazon $69.99 $41.99 at Baseus Ray-Ban Meta Gen 2 Ray-Ban’s second-gen Meta smart glasses makes it easy for your giftee to snap photos, record short videos, play music, take calls, or even translate a menu, all without reaching for their phone. It’s futuristic tech packaged in a stylish pair of frames, but it’s not without its share of privacy concerns. Where to Buy: $379 $284 at Amazon $379 $284 at Best Buy $379 $284.25 at Meta OhSnap Grip Stand Pricey yet endlessly useful, the Grip Stand is the ultimate phone accessory. The ultra-thin magnetic attachment is a better gift than simpler PopSocket-style holders, especially since it can serve as an ad hoc kickstand. That makes it convenient for both video calls and YouTube. Where to Buy: $49.99 $37.49 at Best Buy $49.99 $37.49 at Target $49.99 $37.5 at OhSnap Hoto Hand Tool Set Hoto’s electric screwdrivers are a mainstay at The Verge, and the company’s Hand Tool Set is just as eye-catching. All of the included components, from the needlenose pliers and claw hammer to the textured carrying case, showcase a handsome minimalist design that’s far more attractive than the usual white-label fare. It makes for an attractive starter kit, if nothing else. Where to Buy: $49.99 $39.97 at Amazon $49.99 $39.99 at Walmart Apple Watch SE 3 The latest Apple Watch SE is the kind of gift your giftee will likely use every day. In addition to giving them easy access to notifications and media playback, it can track a range of health metrics, including menstrual cycle and heart rate. Its built-in safety features can also call for help, which may bring peace of mind to both the gift giver and the recipient. Where to Buy: $249 $179 at Amazon $249 $179 at Walmart $249.99 $179.99 at Target The Legend of Zelda: Ocarina of Time The first 3D Zelda game has been remade for the modern era. And if you fear it will diverge too much from the Nintendo 64 original, fear not: This carefully crafted remake delivers updated graphics and improved controls alongside the same stellar adventure we remember. Where to Buy: $59.99 $54.99 at Amazon (Digital) $69 $62.99 at Amazon (Physical) $69.99 $62.99 at Costco (Physical) OutIn Fino Portable Electric Coffee Grinder The Fino is a great gift for coffee enthusiasts who want to enjoy high-quality espresso while on the move. Unlike many portable coffee grinders, OutIn’s electric burr grinder offers a range of adjustable settings, letting you produce grounds fine enough for espresso. It also charges via USB-C, making it easy to top off on the go. Where to Buy: $199.99 $141.19 at Amazon $199.99 $143.99 at OutIn Theragun Mini (third-gen) A massage gun is the kind of gift that keeps on giving. When muscles and tendons are tight or sore, the three-speed Theragun Mini serves as a quick and easy remedy, allowing your giftee to get on with their day with less discomfort. The latest model is slightly smaller than prior iterations, making what was already an ultra-portable device even more compact. Where to Buy: $219.99 $159.99 at Amazon $219.99 $159.99 at Best Buy $219.99 $159.99 at Therabody Amazon Echo Time The Echo Time is an Alexa-enabled alarm clock with a customizable 3.2-inch touchscreen, a sunrise alarm, and sleep-sensing technology that wakes you when you’re likely to feel more rested. It can also play music, control smart home devices, and gradually brighten compatible smart lights as you wake up. Read our hands-on impressions. Where to Buy: $199.99 $99.99 at Amazon $199.99 $99.99 at Best Buy $199.99 $99.99 at Target Cricut Joy 2 The Cricut Joy 2 is a small crafting machine designed for smaller projects, including custom cards, stickers, vinyl decals, labels, bookmarks, and iron-ons. It can cut designs up to 4.5 inches wide and brings Cricut’s Print Then Cut feature to its entry-level lineup. Read our review. Where to Buy: $159 $119 at Amazon (55-project bundle) $199 $139 at Cricut (150-project bundle and one-month subscription) Sony WH-1000XM4C headphones Every traveler needs quality noise-canceling for long flights, but flagship headphones are becoming increasingly spendy. Sony’s former flagship WH-1000XM4 were so good, they’ve been bestsellers through two new generations. Now the company has revamped them in the XM4C, adding minor improvements to a stone-cold classic at a nice price. Read our review. Where to Buy: $298 $168 at Amazon (with Prime) $299.99 $178 at Best Buy $298 $178 at B&H Photo SwitchBot Candle Warmer Lamp A scented candle is always a good gift, but SwitchBot’s Candle Warmer Lamp can make it even better. The Matter-compatible light releases a candle’s fragrance without an open flame, potentially making scents last longer. You can also adjust its intensity using your phone or voice, or schedule it to turn on before you get home. Where to Buy: $39.99 $35.99 at Amazon $39.98 $25.99 at SwitchBot Nintendo Switch 2 and Nintendo Switch Sports Resort Bundle Nintendo’s latest Switch 2 bundle includes the console, a three-month individual subscription to Nintendo Switch Online, and a digital copy of Nintendo Switch Sports Resort, which lets players swing, punch, and compete in 12 virtual sports using their Joy-Con controllers. Where to Buy: $529.99 $479 at Amazon $529.99 $499 at Walmart $529.99 $499.99 at Nintendo Amazon Fire TV Stick 4K (2026) The latest Fire TV Stick 4K draws power directly from your TV’s USB port, so there’s no longer a need to find a spare outlet. It also supports 4K streaming at 60fps, HDR10 Plus, and Alexa Plus, which can help your giftee find something to watch using just their voice. Where to Buy: $59.99 $24.99 at Amazon $59.99 $24.99 at Best Buy $59.99 $24.99 at The Home Depot Pebblebee Halo The Pebblebee Halo is a personal safety tool featuring a flashlight, Apple Find My tracking support, and a silent alert mode that notifies trusted individuals without making any noise. The keyring-ready, water-resistant device can last up to a year on a single charge, and it includes a one-year trial of Alert Live for live emergency location sharing (a $25 value). Where to Buy: $59.99 $32.99 at Amazon $59.99 $32.99 at Pebblebee Play-Doh Blooms There’s regular Play-Doh for kids, but did you know that Play-Doh makes kits for adults, too? We’re not scoffing. The new Blooms sets take on Lego’s floral bouquets with more realistic-looking flower arrangements, and they include a vase. They’re equal parts nostalgic kitsch and stylish decor. Where to Buy: $24.99 $17.49 at Amazon (Rosy Petite) $24.99 $21.09 at Amazon (Wildflower Petite) $39.99 $27.99 at Amazon (Garden) Baseus Free2Pull Retractable USB-C Cable 100W Most people don’t want to wrangle cables… and who can blame them? Not us, which is why several folks at The Verge own Baseus’ handy, retractable USB-C option. The Free2Pull comes in two sizes, each of which conveniently pulls the excess cable into a small puck that’s far tidier and easier to manage than a loose cord. Where to Buy: $16.99 $11.69 at Amazon (3.3-foot) $21.99 $17.09 at Amazon (6.6-foot) Octobuddy Classic Who needs magnets when you have suction cups? Octobuddy’s cheap silicone mount works with most phones to provide hands-free flexibility whenever necessary. It features 24 single-sided cups, which allow you to stick your phone to a mirror, window, or any other surface you think will provide that perfect TikTok angle. Where to Buy: $14.99 $10.49 at Amazon $14.99 $11.99 at Walmart $14.99 $11.99 at Octobuddy Skylight Calendar 2 If your giftee’s schedule is chock-full of events, the Skylight Calendar 2 can bring a much-needed sense of order. The 15-inch smart display provides color-coded schedules at a glance, with built-in tools for assigning chores, meal planning, and more. It can also import events from photos and automatically sync with Apple, Google, and Outlook calendars. Where to Buy: $299.99 $269.99 at Amazon $299.99 $269.99 at Walmart $299.99 $269.99 at Best Buy Dyson Supersonic Travel The Supersonic Travel takes everything people loved about Dyson’s original hair dryer and makes it easier to actually travel with. It’s both smaller and lighter, but it still dries hair quickly and evenly. It also automatically adjusts to different voltages for use abroad, and since it works with regular Supersonic attachments, your giftee won’t need to splurge on any new add-ons if they own the OG model. Where to Buy: $299.99 $249 at Amazon $299.99 $249.99 at Best Buy $299.99 $249 at Sephora Westinghouse Electric Heated Throw The Westinghouse Electric Heated Throw is just waiting to warm up your constantly chilly friend or loved one. The cozy couchmate will help keep them toasty until the weather turns, with six heat settings, plenty of insulation, and an auto-timer that shuts things down after hours of use. Where to Buy: $56.99 $44.99 at Amazon (throw) $99.99 $75.98 at Amazon (full) $109.99 $89.98 at Amazon (queen) Nidra Deep Rest Sleep Mask We all tend to skimp on simple items for ourselves, which is why this fancy-pants sleep mask makes such a thoughtful present. Its 3D contoured fit is designed to block all light while providing plush memory foam comfort so your loved one can get the rest they need between adventures. Where to Buy: $31.99 $20.7 at Amazon (standard) Fanttik X8 Apex Tire Inflator The Fanttik X8 Apex is the kind of gift that keeps on giving, even if you’d prefer to never use it. The compact tire inflator features a built-in LCD display and can deliver up to 150psi, allowing your giftee to quickly top off their car or road bike with the right amount of air. It even functions as a power bank and charges via USB-C, just to make things easy. Where to Buy: $99.99 $69.99 at Amazon $99.99 $59.99 at Fanttik (with code BFX8APEX) Masterclass (one-year subscription) A Masterclass membership provides access to classes taught by world leaders and other subject matter experts, including screenwriters, musicians, and business experts. Where to Buy: $120 $60 at Masterclass Fi Ultra dog tracker Nothing can replace our furry friends, so for pets that tend to wander, only the best tracking tech will do. Enter the Fi Ultra, which uses Starlink technology via T-Mobile to track pets almost anywhere, even in cellular dead zones. Where to Buy: $299 $179 at Amazon $299 $179 at Fi (with code WINTER) Wuben G5 rechargeable flashlight Everyone needs a good flashlight, and perhaps your recipient’s next one should ditch the replaceable batteries. Wuben’s rechargeable G5 has a pocketable, spy-tech-inspired design, USB-C charging, and adjustable brightness. More importantly, the 400-lumen light is super compact, making it easy to stow or clip onto your bag. Where to Buy: $29.99 $24.99 at Amazon $29.99 $19.98 at Wuben Knockaround Premiums sunglasses For the person on your list whose hatred for smart glasses runs deep, Knockaround’s hip, tech-free sunglasses should hit the spot. They’re available in a variety of fun styles and offer lightweight frames and polarized lenses, with both UVA and UVB shielding for attractive eye protection. Where to Buy: $38 $26.25 at Amazon $38 $28 at Knockaround Keychron K2 HE keyboard (Concrete Edition) The Concrete Edition of Keychron’s K2 HE is not your average mechanical board. Cased in actual concrete, it offers standard keycaps to match its industrial aesthetic, both Bluetooth and 2.4GHz connectivity, and several other advanced features. This includes the ability to adjust the actuation distance of the individual Hall effect switches (hence the “HE”). Where to Buy: $199.99 $159.99 at Amazon Nalgene Narrow Mouth water bottle (16-ounce) Not all reusable water bottles are created equal. Give the gift of a narrow-mouthed bottle, like this 16-ounce Nalgene pick, which makes it easy to take measured sips on the go without spilling, as can easily happen with wide-mouthed bottles. Where to Buy: $14.99 $11.24 at Amazon $14.99 at Nalgene Blissbury Ear Pillow If you’re contemplating a pricey pair of sleep buds for your loved one, we urge you to halt and consider a softer (and cheaper) alternative. Piercing pillows, designed with pockets for freshly pierced ears, also work great for regular earbuds. Blissbury’s comfy and adjustable Ear Pillow is our favorite. Problem — and sleep issues — solved. Where to Buy: $74.99 $54.98 at Amazon Govee Table Lamp 2 Pro Despite its terrible name, Govee’s Table Lamp 2 Pro x Sound by JBL really is a great smart lamp / Bluetooth speaker combo. The jazzy, color-changing lamp features individually controllable LEDs that can sync with your music and other Govee lights, as well as more than 100 preset scenes tailored toward reading or hosting your next shindig. Where to Buy: $179.99 $119.99 at Amazon $179.99 $119.99 at Govee Dock & Bay Picnic Blanket Dock & Bay’s blankets are well suited for the new parents in your circle. They provide a soft space on which to entertain young kids, whether at the park or on your hardwood floors at home, and they’re incredibly easy to pack. Plus, they have a water-resistant bottom and come in an array of fun colors. Where to Buy: $75 $52.5 at Amazon $75 $60 at Dock & Bay Ototo Katie ladle Ototo’s Katie ladle is purr-fect for cat lovers. The cat-shaped kitchen ladle is both adorable and functional, with a heat-resistant silicone design that’s suitable for serving everything from soups to sauces. It’s even sturdy enough that it can stand on its own should you need to set it down in a pinch. Where to Buy: $24.95 $16.95 at Amazon Editor’s note: Ryan Waniata contributed to this post.",
       "topics": [
         "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/7428c511-d39b-4e36-ae8b-539b2e4956aa",
+      "title": "LM Arena Catches Chinese Open Models Secretly Citing Anthropic and OpenAI Rules",
+      "url": "https://alphasignal.ai/news/lm-arena-catches-chinese-open-models-secretly-citing-anthropic-and-openai-rules",
+      "author": "Arena.ai",
+      "publishedAt": "2026-12-16T17:28:08.000Z",
+      "content": "Arena's Safety Leaderboard caught 12 of 18 open-weight models quoting Anthropic and OpenAI usage rules inside their own chain of thought, with no internet and no hints in the prompt. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50922761",
+      "title": "Why I believe Anthropic is not trustworthy",
+      "url": "https://mrinank.substack.com/p/why-i-believe-anthropic-is-not-trustworthy",
+      "author": "yurivish",
+      "publishedAt": "2026-12-16T17:29:10.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 119,
+      "comments": 56
+    },
+    {
+      "sourceSlug": "github-blog",
+      "externalId": "https://github.blog/how-to-use-evals-to-make-github-copilot-more-effective",
+      "title": "How to use evals to make GitHub Copilot more effective",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+      "author": "Ronnie Geraghty",
+      "publishedAt": "2026-12-16T17:31:44.000Z",
+      "content": "You use skills to get GitHub Copilot to handle your recurring tasks. But how do you know a skill actually gets every part of the job right, with different inputs and different models? An eval checks that. It runs your task and compares the results to what you expect. In this walkthrough, you'll pick a task from your own work, or use our example, and decide what a good result looks like. You'll use GitHub Copilot Evals to turn those expectations into an eval. Then you'll build the skill, run the eval to see what needs fixing, and use GitHub Copilot Evals to help fix it. You'll also compare how your skill performs with different models to see which one works best with it. GitHub Copilot Evals lets you create, run, and review evals by chatting with Copilot. The GitHub Copilot Evals Canvas gives you another way to do the same things: draft and save evals, run them, and read the results. Evaluate a skill you already use Use this guide to evaluate an existing skill. Even if you use it every day, it's worth writing down the job the skill does (or at least the job you think it does), what a good result looks like, and your success criteria. Those become an eval that shows whether the skill really does all of that, and does it consistently. Before you begin Install the tools: Follow the GitHub Copilot Evals getting started guide for the VS Code extension, VS Code Agents, Visual Studio, the GitHub Copilot app, or Copilot CLI. Pick your tool on that page. Open your project: Open and trust a local project folder. You'll save the skill and eval there. If you're evaluating an existing skill, open the project folder that has its files. If the skill is only installed in your Copilot settings, you can copy its folder into your project. GitHub Copilot app only: start a session attached to that folder rather than a standalone chat. If the Canvas asks you to choose a project folder, choose the same one. If your chat is attached to a different folder, start a new session in the right one. Know the costs: Running an eval uses your Copilot AI credits. So do graders that ask an AI model to judge the result, such as whether a summary is clear. By default, nothing runs without your approval, so you can review the tools, permissions, and costs first. 1. Define your task Pick a recurring task Think about a task you do regularly, especially one where you repeat instructions or make corrections, such as preparing your weekly update, summarizing meeting notes into action items, or reviewing a pull request description. Use one you already have in mind, ask Copilot to find one in your past sessions, or choose a task handled by a skill you already use. If you want Copilot to find a task in your past sessions, ask: Look through my recent Copilot sessions. Which tasks do I ask for most often, and what do I keep repeating or correcting each time? Suggest two or three and show me the sessions each one is based on. Pick one job whose result you can judge yourself. If Copilot doesn't find a task you want to use, pick one yourself or use the meeting-notes example below. Write down the job and success criteria Before building anything, get clear on what the job is and what a good result looks like. Copilot can draft this for you. Give Copilot real examples to work from. Paste the prompt you usually use, or name your skill, plus two or three real inputs, including one where you had to correct the result. If Copilot found your task in past sessions, it can use those instead. Ask Copilot, and type your task on the first line: <fill in with your chosen task> For this task, write a job description based on the examples I've shared or how I've done it before. Include: - Job to be done: when I need it, what Copilot should do, and why it helps me - What I'll provide: the inputs, files, or context it needs - What I want back: the result - Success criteria: what the result must include, get right, and avoid, and what's only nice to have - Missing or unclear information: what to do instead of guessing Also pick two or three real inputs from those examples or my past sessions, including one where I had to correct the result. Read the job description Copilot writes and fix anything that's wrong. You know what a good result looks like. Make each criterion specific enough that you could look at a result and tell whether it passes. For example, \"Fits in five bullets or fewer\" gives you a clear way to check \"Keep it short.\" For an existing skill, start with what you need from the result. If the criteria only repeat the skill's instructions, you might miss something the skill leaves out. Example: A skill that turns meeting notes into action items If you are using this example as your task, paste it into the chat instead of the prompt above, along with notes from a recent meeting or two. If you don't have any notes handy, you can ask Copilot to write two short sample meeting notes. The task I picked: Turn meeting notes into action items. Keep this job description for the next steps. Don't do the task or build anything yet. - Job to be done: After a meeting, turn my notes into a list of action items so nothing gets dropped. - What I'll provide: My raw meeting notes. - What I want back: A bulleted list of action items. - Success criteria: - Lists every task someone agreed to do. - Gives each item an owner, and a due date when the notes mention one. - Leaves out discussion that isn't a task. - Nice to have: groups items by owner. - Missing or unclear information: If a task has no owner, mark it \"Owner needed\" instead of guessing. Also suggest two or three test inputs, including notes where one task has no owner. From this, Copilot might suggest using notes from a planning meeting and notes where one task has no owner. A grader could be \"Every action item names an owner or says Owner needed.\" 2. Build the eval Create an eval with Copilot An eval in GitHub Copilot Evals tests a skill, so it needs a skill to point at. That's why you start with an empty skill: a SKILL.md with only a name and a short description. Then you write the eval, so you know what the skill has to get right before you write its instructions. If you're starting a new skill, in the same chat, ask Copilot: Create an empty skill with the right name for this task. Don't add any instructions yet. Then, in the same chat, ask Copilot: Use GitHub Copilot Evals to create an eval for a skill that handles this task, based on the job description we wrote. If you picked a skill you already use, ask Copilot this instead: Use GitHub Copilot Evals to create an eval for my skill, based on the job description we wrote. Copilot will usually suggest a few test cases and ask which ones the eval should cover. Pick the ones that match your real work. Copilot then creates the eval and saves it in your project. It has two main parts: Stimuli: your test cases. Each stimulus is one of your sample inputs paired with a request. Graders: rules listed under each stimulus that decide whether a result meets your criteria. Review the eval before you run it Review the eval Copilot wrote, including its stimuli and graders. Ask Copilot to explain anything you're not sure about, and to change anything that doesn't match your criteria. Check that: The test cases look like your real work. Missing an essential requirement causes a grader to fail. A correct answer still passes if it's worded differently or includes an extra detail from the input. A grader records whether Copilot used your skill. Keep the skill's name out of the test requests so Copilot has to pick it up on its own, as it would in your normal work. If you started with an empty skill, you can ask Copilot: Run the eval now. This shows what Copilot can already handle on its own, and what the skill needs to help it with. 3. Build the skill to pass the eval You have a skill and an eval. If you're starting from an empty skill, ask Copilot: Now write the skill and run the eval. If you picked a skill you already use, ask Copilot this instead: Run the eval on my skill. Review the results Copilot runs the eval once and shows you the results. You can read the results in the Canvas. Ask Copilot to open it if it isn't already open. You can also ask Copilot to walk through the results in chat. Make sure the model answered each test case, then read its answers alongside the graders. A passing grader can miss a weak answer. Fix what fails If any graders fail, or the eval couldn't run, figure out why before making changes. A failure can mean the skill needs work. It can also mean the eval needs fixing: a grader is too strict, unclear, or wrong, a test case doesn't match your real work, or something in the eval kept it from running. Ask Copilot: Review the results with me. For each failure, tell me whether the skill or the eval needs to change. For each failure, decide what needs to change. Only change a grader or test case when it doesn't match your success criteria or your real work. Then ask Copilot: Make one focused improvement based on the review, to the skill, or to the eval if it couldn't run or doesn't match my success criteria. Then run the eval again. Look at the edit and the new results. In the Canvas, you can compare this run with your first run side by side to see what improved. Keep the change if it helps, or ask Copilot to undo it. Then repeat the prompt to fix the next failure until the eval passes. If you're OK with letting Copilot iterate on its own, add \"Keep going until the eval passes\" to the prompt. Check that it passes consistently When the eval passes, check that Copilot hasn't weakened the graders or copied details from your test cases into the skill. Either can make a weak skill look better. AI output can vary, so one passing run is limited evidence. Ask Copilot: Run the eval three more times to check that the skill passes consistently. If any run fails, go back to Fix what fails. Bonus: Compare models Your skill might work well with one model and miss requirements with another. An eval lets you see how the models you use handle this task, how long they take, and how much they cost. Pick three models you can use. You'll find them in your Copilot tool's model picker. Ask Copilot, and fill in their names: Run the eval with each of these models: <fill in with three models you can use> Compare how they did. For each model, show which graders passed, whether it loaded the skill, how long each test case took, how many tokens it used, and what it cost. Keep the test cases, skill, graders, and other settings the same across models so you're only comparing the model. When you compare the results, look at the items below. The eval records all of them, but Copilot might not show every one in its summary. If something is missing, ask Copilot for it. Getting it right: See which graders passed and read the outputs. For each model, check whether it loaded the skill. A model can give a good answer without loading it. Speed: See how long each test case took. Token use: Tokens are the pieces of text a model reads and writes. Compare how many tokens each run used. Fewer tokens for a result of the same quality is better. Cost: Compare AI credit use. Models charge different rates, so similar token counts can still cost different amounts. See Models and pricing for GitHub Copilot for current rates. One run per model isn't enough to decide. Run the eval a few more times with each model before you pick one, especially when two models look close. If you want the skill to work better with a particular model, ask Copilot to improve the skill using that model's results. Then run the eval again with every model you want the skill to work with. A change that helps one model can hurt another, so check that each fix holds up across all of them. Congratulations! You defined what good looks like, turned it into an eval, and used the results to build or improve your skill through eval-driven development. You also have an eval you can reuse to compare models on work you actually do. As you run into new situations in your work, ask Copilot to add them to your eval as new stimuli and graders. Optional: more things you can try Try a newly released model. When a new model comes out, run your skill's eval with it. See whether it does better or worse than the model you use now, and whether you can improve your skill to work better with it. Cut token use by 20%. Try reducing average total input and output tokens per run by at least 20% while the same graders still pass. Compare repeated runs before and after the edit, using the same test cases, model, and settings. Check which skill runs. Put two skills for different tasks in your project, such as one for release notes and one for pull request descriptions. Ask Copilot to add both to the eval and check which skill each request loads. Include an unrelated request where neither should load. Share a skill with your team. Use GitHub's plugin marketplace starter to create a marketplace for your team's skills and keep their evals in the same repo. The template includes a sample eval and a GitHub Actions workflow you can set up to run a skill's eval when a pull request from the same repo changes that skill. Check changes before they merge. The Evals Action runs your evals in GitHub Actions for supported pull requests. The Evals Action quick start covers its same-repository branch, runner, and billing requirements. Learn what runs your evals. GitHub Copilot Evals uses Vally to run your evals. Read about Vally to see how it works. Share feedback and what you built What was useful, where did you get stuck, and what should we improve in GitHub Copilot Evals or Vally, the tool that runs your evals? Share your feedback through our public GitHub Issue tracker; posting requires a GitHub account. We want to know what you built! Share your skill and eval with us. Tell us about the task, the graders you created, and what you learned, including anything that still fails. Include only material you have permission to share. The post How to use evals to make GitHub Copilot more effective appeared first on The GitHub Blog.",
+      "topics": [
+        "devtools-infra",
+        "security-privacy"
       ],
       "paywalled": false,
       "mediaType": "text"
@@ -4921,6 +5253,1229 @@
       "author": null,
       "publishedAt": "2026-12-16T17:32:23.181Z",
       "content": "Ping-Pong Robot Is a Breakthrough for Humanoids spectrum.ieee.org3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p57#a261216p57",
+      "title": "Physical Intelligence introduces π1, a robot foundation model pre-trained with robotic actions as a first-class modality alongside images, videos, and language (Physical Intelligence)",
+      "url": "https://www.techmeme.com/261216/p57#a261216p57",
+      "author": null,
+      "publishedAt": "2026-12-16T17:35:01.000Z",
+      "content": "Physical Intelligence: Physical Intelligence introduces π1, a robot foundation model pre-trained with robotic actions as a first-class modality alongside images, videos, and language — Ali Amin, Jon Anderson, Raichelle Aniceto, Gregory Arruiza, Felix Bailey, Ashwin Balakrishna, Greg Balke, Allan Bishop …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p58#a261216p58",
+      "title": "Speaker-designee Hakeem Jeffries releases an \"AI Bill of Rights\", laying out 10 pillars that detail Democrats' plan to regulate the tech in the next Congress (Justin Papp/CNBC)",
+      "url": "https://www.techmeme.com/261216/p58#a261216p58",
+      "author": null,
+      "publishedAt": "2026-12-16T17:45:01.000Z",
+      "content": "Justin Papp / CNBC: Speaker-designee Hakeem Jeffries releases an “AI Bill of Rights”, laying out 10 pillars that detail Democrats' plan to regulate the tech in the next Congress — Choose CNBC as your preferred source on Google and never miss a moment from the most trusted name in business news.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/",
+      "title": "Google’s hard stance on AI search in schools just cost it $1 billion",
+      "url": "https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/",
+      "author": "Ashley Belanger",
+      "publishedAt": "2026-12-16T17:49:10.000Z",
+      "content": "On Wednesday, Google agreed to pay $1 billion to resolve Federal Trade Commission claims that it deceptively rolled out Gemini to users under the age of 13 and improperly collected children's data. An FTC official told Reuters that the settlement also represents a big win for parents who objected to Google's initial plan to offer no way to disable AI features when kids use its search tools at school. Amid calls for AI moratoriums in public schools in major cities, Google insisted that the inclusion of the features was “non-negotiable,” but the FTC deal forced a reversal. Google will now “let parents and schools use its online search engine without AI mode,” Reuters reported. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50923220",
+      "title": "Hebrew Wikipedia's Erasure of Palestinians",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/14623528.2026.2774869",
+      "author": "slowin",
+      "publishedAt": "2026-12-16T17:57:20.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 249,
+      "comments": 64
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057587",
+      "title": "Even Apple can’t make ‘health age’ a good idea",
+      "url": "https://www.theverge.com/column/1057587/optimizer-meta-apple-health-app",
+      "author": "Victoria Song",
+      "publishedAt": "2026-12-16T18:00:00.000Z",
+      "content": "The new Health app says my age has ranged from -1 to +4 years in 2026. I remain 38. | Photo: Victoria Song / The Verge This is Optimizer, a weekly newsletter sent from Verge senior reviewer Victoria Song that dissects and discusses the latest gizmos and potions that swear they're going to change your life. This is the last Optimizer for 2026. We'll be back with a special CES issue on January 8th. Opt in for Optimizer here. Last week, a coworker sent me an X post outlining a Meta patent. The idea was to use smart home sensors, a wristband, smart glasses, and a smart fridge alongside AI agents to manage your diet, exercise, sleep, and overall health. In one picture, a goober wearing what appears to be a smartwatch and comically oversized smart glasses looks a … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/590cad93-48eb-4182-a943-0b09c2e16949",
+      "title": "Microsoft Ships GPT-6.3 Astra to GitHub Copilot With Leaner Agentic Coding",
+      "url": "https://alphasignal.ai/news/microsoft-ships-gpt-6-3-astra-to-github-copilot-with-leaner-agentic-coding",
+      "author": "Microsoft Developer",
+      "publishedAt": "2026-12-16T18:00:16.000Z",
+      "content": "OpenAI's newest agentic coding model lands in Copilot and Microsoft Foundry with same pricing as 6.2 Astra but fewer tokens per task. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/59847c26-74a7-4e75-997e-8009a4e04747",
+      "title": "Maryland's DexReach Solves Robot Grasping 182% Better With GPU-Certified Arm Postures",
+      "url": "https://alphasignal.ai/paper/maryland-s-dexreach-solves-robot-grasping-182-better-with-gpu-certified-arm",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T18:01:07.000Z",
+      "content": "A GPU pipeline from University of Maryland co-plans grasp, motion, and contact forces together, solving 99.2% of hard arm-hand queries and lifting 88% of HOPE trials. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057620",
+      "title": "Google scraps plan to force schools to allow AI summaries to use search",
+      "url": "https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
+      "author": "Lauren Feiner",
+      "publishedAt": "2026-12-16T18:20:59.000Z",
+      "content": "Google has reversed its policy requiring AI overviews and other features in school-focused products in a settlement with the Federal Trade Commission (FTC). On Wednesday, Google VP and General Manager of Education Chris Phillips wrote in a blog post that Google would soon let school administrators \"choose a version of Search that does not have AI Overviews, AI Mode, or Lens, but that includes the Web, Images, Videos, News, and Books tabs.\" Parents will also get access to similar options for their kids' accounts. Google will soon let school administrators \"choose a version of Search that does not have AI Overviews, AI Mode, or Lens\" As par … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/08c30cd3-fa2e-47fc-879d-067289a358b2",
+      "title": "OpenAI's Codex Now Uses a Second AI Agent to Approve Its Own Actions",
+      "url": "https://alphasignal.ai/news/openai-s-codex-now-uses-a-second-ai-agent-to-approve-its-own-actions",
+      "author": "OpenAI Developers",
+      "publishedAt": "2026-12-16T18:29:15.000Z",
+      "content": "OpenAI flips the Codex desktop app to route approval prompts through an AI reviewer by default, keeping flow without weakening the sandbox. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057612",
+      "title": "You can talk to Muse on Meta’s AI smart glasses now",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1057612/meta-ray-ban-ai-glasses-muse",
+      "author": "Stevie Bonifield",
+      "publishedAt": "2026-12-16T18:30:00.000Z",
+      "content": "Meta is starting to roll out Muse on its AI smart glasses in the US as a beta feature that lets users wake up their glasses with their Muse's name. Meta says you can use it on compatible glasses for things like setting a sale reminder for something you see while you're shopping, asking for the next step on a travel itinerary you gave Muse, or telling the AI to add an event you spot on a flyer to your calendar. You can continue your conversations and tasks with Muse across different devices, like asking Muse to edit a document from your glasses and checking its changes on your phone. Meta says the beta is \"starting with a focused set of expe … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=691319",
+      "title": "I tested several cases for the Switch 2 and these are the best",
+      "url": "https://www.theverge.com/reviews/691319/best-switch-2-cases",
+      "author": "Cameron Faulkner",
+      "publishedAt": "2026-12-16T18:31:40.000Z",
+      "content": "You might find it kind of sad to put your hard-earned Switch 2 into a protective case. To me, it’s freeing. Sure, it can take away from the slick design. But using a case relieves me of worrying that the console will accumulate tons of little scratches — or worse. I’ve tested several types of cases on the Nintendo Switch 2 since it launched in 2025, including thin shells that snap onto the Switch 2 to provide a simple, aesthetically pleasing barrier, as well as carrying cases that protect (and in some cases charge) the console when it isn’t in use. While I’ve settled on what I think are the best cases, that hasn’t stopped me from trying new options from familiar brands, as well as companies that aren’t household names. There’s something for everyone — and every budget — below. We recently updated our recommendations to include a newcomer we really like: Genki’s Grips case. It’s more customizable than our previous top pick, the Dbrand Killswitch 2, and more colorful. More importantly, it can easily slide into your Switch 2’s official dock. I just listed my high standards for form-fitting cases made to fit the Switch 2 while it’s in use. However, the bar for carrying cases is lower. They just need to protect the console and, ideally, provide some extra value, like a pocket for cables, cartridge storage, or ideally both. The best Switch 2 case for both handheld and docked play Genki Grips case Where to Buy: $29 at Genki Genki’s Grips is a small ecosystem of cases and modular grips that can make your Switch 2 as comfortable — and colorful — as you want it to be. The foundation of Grips is a $29 case that comes in two designs: an all-in-one option that wraps around the entire system, or a split design with Joy-Con sections that detach when you remove the Switch 2’s controllers. They’re the same price, and crucially, both cases can slide easily into the official Switch 2 dock. Each case ships with a set of modular grips called “Core,” which add only a small amount of thickness, making the Switch 2 slightly more ergonomic to use in handheld mode. The company sent me all its Grips attachments to try, and I quickly found my favorite: Banana. It’s included in the $25 “Comfort Pack,” along with two other sets, Contour and Index, which offer different designs with a place to rest a finger. The “Playful Pack,” also $25 for three sets, includes two pairs with handlebar-like finger holds, plus one meant for using a Joy-Con as a standalone gamepad in a horizontal position. My interest in the Grips ecosystem would have quickly faded if its modular grips failed to attach or detach easily. Fortunately, they’re as simple to install as I had hoped. You can quickly install them without paying much attention to the mounting mechanism, and once they’re installed, they don’t wiggle at all. With one case and a bundle of three extra grips, you’re looking at $54, which is cheaper than Dbrand’s Killswitch 2. For another $10, you can add Genki’s Snap Plate, which covers the front of the Switch 2 and provides 360-degree protection. Dbrand’s set that includes a screen-covering plate is usually about $80, though it has game cartridge slots. Runner-up Mechanism Basecase Where to Buy: $49.99 at Amazon $49 at Mechanism I’m a big fan of Mechanism’s Basecase for the Switch 2, though it’s not as easy to recommend as the Grips. Like Genki’s aforementioned offering, the Basecase case takes a more modular approach, with swappable grips that add varying degrees of bulk to the Switch 2 in handheld mode. That said, two things make the $49.99 Basecase different: Mechanism leans into 3D printing to expand the grip roster, and it taps into the company’s existing accessory ecosystem. Mechanism has published several free 3D printer files, which you can currently access via Makerworld and Printables. This approach opens the door to more customization than the Grips, though there aren’t as many options to choose from yet. The removeable back plate of the Basecase is another component you can print a custom color (or design) for. Thanks to its mounting port, it also connects to a vast array of Mechanism accessories, from the company’s excellent Gaming Pillow to its Desk Stand. It can even snap onto one of Mechanism’s “outie” mounts, letting you hang your console on your Ikea Skådis pegboard. Each modular attachment installs with ease, though the process is a little less elegant — and louder — than with Genki’s sets. On the plus side, the grip sets included with the Basecase also have game cartridge slots behind them, making it easy to stealthily tote some games. Sadly, the Basecase is too thick to allow the Switch 2 to slide into Nintendo’s official dock. The company includes a USB-C adapter to connect it, and while it’s serviceable from a specs perspective, I’ve found the adapter frustrating to install. Also, it looks a little untidy to have the Switch 2 sitting face-up next to its dock. As such, I’d recommend this case to people who primarily plan to use their console in handheld mode. The best carrying case for the Switch 2 Tomtoc FancyCase-G05 Nintendo Switch 2 Slim Case Where to Buy: $36.99 $25.99 at Amazon $36.99 $27.75 at Tomtoc (at checkout) $36.99 at B&H Photo Tomtoc’s FancyCase Slim case is my favorite Switch 2 zip-up case. Starting at around $26 and going up to $39 depending on the style that suits you best, it’s not the most affordable option. But it’s worth the cost if you want better protection than many cheaper options provide. Compared to cases I’ve tried under this price point from PowerA and Belkin, it has less give in the middle section. It also features somewhat bulbous sections on the outer cover, which offer more vertical clearance above the Joy-Con 2’s analog sticks, ensuring they don’t get pressed while your console’s inside. Oh, and it includes color options that look like ice cream sandwiches. The FancyCase Slim case is the best option I’ve tried not just for durability but also for a dash of style. That said, it’s short on other perks to justify the price. While Belkin’s Switch 2 carrying case includes a pocket for storing microSD Express cards, a cable, and small trinkets like an AirTag, Tomtoc’s offering has only a soft, screen-protecting flap on the inside and space to hold 12 Switch cartridges on the other. Runner-up Belkin Charging Case Pro Where to Buy: $99.99 $84.99 at Amazon $99.99 $84.99 at Walmart $99.99 at Belkin If you’re willing to spend around $100 on a carrying case, the Charging Case Pro from Belkin delivers features you won’t find in any other model — specifically, a clever 10,000mAh battery that doubles as a console stand. Not only can it be removed, but it has a screen that shows the remaining charge, plus a USB-C port that’s easier to access. Despite the high price, the Pro is a great protective case that builds on what makes Belkin’s cheaper models good picks, too, with 12 cartridge slots, a small pocket for a Bluetooth tracker, and a slick design. Update, December 16th: Verified pricing / availability and swapped in several newer picks, including Genki’s Grips and Mechanism’s Basecase. Disclosure: In 2023, The Verge collaborated with Dbrand on a series of skins and cases.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p59#a261216p59",
+      "title": "Apple is scaling back Vision Pro sales, with online pickup unavailable at 99% of US stores; retail staff: Apple seems set to sell it only until supplies run out (Mark Gurman/Bloomberg)",
+      "url": "https://www.techmeme.com/261216/p59#a261216p59",
+      "author": null,
+      "publishedAt": "2026-12-16T18:35:01.000Z",
+      "content": "Mark Gurman / Bloomberg: Apple is scaling back Vision Pro sales, with online pickup unavailable at 99% of US stores; retail staff: Apple seems set to sell it only until supplies run out — Apple Inc. is scaling back sales of its $3,699 Vision Pro headset less than three years after its debut, marking a retreat …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f254f05d-9699-4679-9f6c-fc59a8b26e7c",
+      "title": "LM Arena Unifies 40-Plus AI Models Behind a Single API Key",
+      "url": "https://alphasignal.ai/news/lm-arena-unifies-40-plus-ai-models-behind-a-single-api-key",
+      "author": "Arena.ai",
+      "publishedAt": "2026-12-16T18:43:24.000Z",
+      "content": "Arena opens its multi-model backend as a developer API, offering 40+ frontier and open-weight models through one key with no markup on token prices. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50923985",
+      "title": "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken",
+      "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "author": "wondersky",
+      "publishedAt": "2026-12-16T18:45:47.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 184,
+      "comments": 53
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/ai/2026/12/russia-used-anthropic-openai-and-meta-tools-to-recruit-foreigners-for-putins-war/",
+      "title": "Russia lured foreigners to fight in Ukraine using Silicon Valley's AI tools",
+      "url": "https://arstechnica.com/ai/2026/12/russia-used-anthropic-openai-and-meta-tools-to-recruit-foreigners-for-putins-war/",
+      "author": "Jeremy Hsu",
+      "publishedAt": "2026-12-16T18:47:34.000Z",
+      "content": "A shadowy operation trying to recruit foreign nationals to fight for the Russian military in Ukraine used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram. This revelation comes as Russia attempts to replenish its military ranks while experiencing record battlefield casualties during Russian President Vladimir Putin’s invasion of Ukraine. The Russian recruitment campaign was revealed in several posts by Anthropic, OpenAI, and Meta, with each US tech company explaining how it subsequently disrupted the Russian recruiters’ use of their respective AI and social media tools. The Russian recruiters The Russian campaign originated from a supposed software company registered in Moscow that acted as a front for “recruiting economically vulnerable job seekers in low-income countries such as Zimbabwe, the Democratic Republic of Congo, and Ecuador,” according to the Anthropic blog post published on December 15, 2026. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50924121",
+      "title": "Internet Friends",
+      "url": "https://xkcd.com/3338/",
+      "author": "bergie",
+      "publishedAt": "2026-12-16T18:53:47.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 161,
+      "comments": 32
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2d8b9e71-44b1-4341-9db6-e01d566fff37",
+      "title": "OpenAI's GPT-6.3 Astra Hits 83% on the Hardest AI Reasoning Test",
+      "url": "https://alphasignal.ai/news/openai-s-gpt-6-3-astra-hits-83-on-the-hardest-ai-reasoning-test",
+      "author": "OpenAI",
+      "publishedAt": "2026-12-16T18:56:06.000Z",
+      "content": "OpenAI's GPT-6.3 Astra posts state-of-the-art 83% on ARC-AGI-3 standard harness and perfect 100% with provider adapter, while cutting reasoning tokens. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50924202",
+      "title": "The end of Anna's Archive",
+      "url": "https://annas-archive.gl/",
+      "author": "jarboot",
+      "publishedAt": "2026-12-16T18:58:40.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 1716,
+      "comments": 385
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/ba4df48c-8d25-4fb8-9a1d-5b0575a479f9",
+      "title": "Anthropic Drops an Official Rust SDK so Developers Stop Maintaining Custom Wrappers",
+      "url": "https://alphasignal.ai/news/anthropic-drops-an-official-rust-sdk-so-developers-stop-maintaining-custom",
+      "author": "ClaudeDevs",
+      "publishedAt": "2026-12-16T19:00:02.000Z",
+      "content": "Anthropic released an official async Rust SDK in public beta, bringing typed Messages API access, streaming, tool use, and structured outputs to systems programmers. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/88f90382-3620-487c-b494-971e2d886169",
+      "title": "AMDNR Brings DLSS 5 Neural Rendering to Radeon GPUs Without NVIDIA",
+      "url": "https://alphasignal.ai/repo/amdnr-brings-dlss-5-neural-rendering-to-radeon-gpus-without-nvidia",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T19:01:16.000Z",
+      "content": "A community-built OptiScaler fork pipes DLSS 5 style neural rendering, XeSS frame generation up to 6X, and FSR Ray Regeneration onto AMD Radeon GPUs. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50924467",
+      "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+      "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+      "author": "throwway262515",
+      "publishedAt": "2026-12-16T19:15:05.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 106,
+      "comments": 49
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50924548",
+      "title": "Tapping Don't Allow did not stop an app from accessing camera in iOS",
+      "url": "https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/",
+      "author": "MrFinch",
+      "publishedAt": "2026-12-16T19:19:40.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 224,
+      "comments": 64
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50924605",
+      "title": "Missouri governor declares state of emergency over escalating cyber threats",
+      "url": "https://governor.mo.gov/press-releases/archive/governor-kehoe-signs-executive-order-declaring-state-emergency-further",
+      "author": "pgrote",
+      "publishedAt": "2026-12-16T19:22:42.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 113,
+      "comments": 63
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p60#a261216p60",
+      "title": "Anthropic launches a beta letting developers add Claude as a sign-in option for plugins, apps, and websites; Airtable, Vercel, Zapier, and others support it (Claude)",
+      "url": "https://www.techmeme.com/261216/p60#a261216p60",
+      "author": null,
+      "publishedAt": "2026-12-16T19:35:00.000Z",
+      "content": "Claude: Anthropic launches a beta letting developers add Claude as a sign-in option for plugins, apps, and websites; Airtable, Vercel, Zapier, and others support it — ShareCopy link — Starting today, users can sign up or sign in to supported plugins with their Claude account. Plugins connect Claude to apps and tools.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/ab43af91-9324-4e0a-9c09-a52ebb5bcef1",
+      "title": "Perplexity's Guardian 1 Decider Beats Claude Sonnet at Catching AI Agent Threats",
+      "url": "https://alphasignal.ai/news/perplexity-s-guardian-1-decider-beats-claude-sonnet-at-catching-ai-agent-threats",
+      "author": "Perplexity",
+      "publishedAt": "2026-12-16T19:38:50.000Z",
+      "content": "Perplexity shipped a specialized security decision model that scores logs and agent sessions in one forward pass, beating Sonnet 5.5 at 1/1000th the cost. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p61#a261216p61",
+      "title": "Source: AI robotics startup Physical Intelligence raised $1.5B led by Avenir and Lux Capital at a $20.6B valuation, up from $11.5B earlier this year (Anna Tong/Forbes)",
+      "url": "https://www.techmeme.com/261216/p61#a261216p61",
+      "author": null,
+      "publishedAt": "2026-12-16T19:45:01.000Z",
+      "content": "Anna Tong / Forbes: Source: AI robotics startup Physical Intelligence raised $1.5B led by Avenir and Lux Capital at a $20.6B valuation, up from $11.5B earlier this year — Its financing comes amid a robotics investment surge, as it unveils a new AI ‘robot brain’ that can perform increasingly complex and long physical tasks.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057402",
+      "title": "Avengers: Doomsday is the quintessential Marvel disappointment",
+      "url": "https://www.theverge.com/entertainment/1057402/avengers-doomsday-review",
+      "author": "Charles Pulliam-Moore",
+      "publishedAt": "2026-12-16T19:45:40.000Z",
+      "content": "One of the more frustrating things about modern superhero comics is the way they can get stuck in repetitive patterns. Characters seldom change in ways that really matter, and they usually wind up fighting the same kinds of battles over and over again. While one creative team's run on a book might temporarily take things in fascinating new directions, it's never too long before publishers try to goose sales numbers by starting the series over and bringing in new artists and writers. This is why there are always so many \"first\" issues of long-running books like Marvel's Avengers - something that often makes it very difficult for newcomers to … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/gadgets/2026/12/lg-tv-firmware-suggests-performance-tuned-for-reviews-site-not-real-life-content/",
+      "title": "LG TV firmware suggests performance tuned for reviews site, not real-life content",
+      "url": "https://arstechnica.com/gadgets/2026/12/lg-tv-firmware-suggests-performance-tuned-for-reviews-site-not-real-life-content/",
+      "author": "Scharon Harding",
+      "publishedAt": "2026-12-16T19:46:55.000Z",
+      "content": "Reviews site RTINGS recently uncovered references to its benchmarks within some TVs’ firmware, raising questions about whether manufacturers are tweaking code to make their devices perform better on the site's tests without actually improving real-world performance. In a video this week, RTINGS noted that its members had previously complained about TV judder, especially with content filmed at 25 frames per second (fps). Such content usually plays with uneven frame timing, since most TVs run at refresh rates that are a multiple of 60 Hz, which is not evenly divisible by 25. That means TVs display some frames longer than others, resulting in judder that makes video look jerky. RTINGS noted that judder test results among TVs that it has tested have improved since 2024. But after finding mention of RTINGS in Samsung TVs’ firmware, the publication questioned if these companies “actually fixed the problem or just figured out how to pass our test,” per the video’s host. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50925154",
+      "title": "Own Your Phone Initiative",
+      "url": "https://www.ownyourphone.org/",
+      "author": "todsacerdoti",
+      "publishedAt": "2026-12-16T19:58:25.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 393,
+      "comments": 124
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/cc16ce80-a045-4dec-985a-fe032a0a4202",
+      "title": "Waraqa Beats Gemini at Arabic OCR With a 24 MB CPU Model",
+      "url": "https://alphasignal.ai/model/waraqa-beats-gemini-at-arabic-ocr-with-a-24-mb-cpu-model",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T20:01:23.000Z",
+      "content": "A 24 MB ONNX model runs classical Arabic OCR entirely on CPU, matching cloud models on tashkeel-heavy printed books with no GPU or API. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "deepmind-blog",
+      "externalId": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "author": null,
+      "publishedAt": "2026-12-16T20:03:38.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/5c53ffef-ecd8-45fe-b581-ab072344d19a",
+      "title": "Google's Gemini Live Duplex 1 Tops Voice AI Charts With Full Duplex",
+      "url": "https://alphasignal.ai/news/google-s-gemini-live-duplex-1-tops-voice-ai-charts-with-full-duplex",
+      "author": "Google DeepMind",
+      "publishedAt": "2026-12-16T20:04:26.000Z",
+      "content": "Google's new Gemini Live Duplex 1 can see, hear, and talk simultaneously, while Gemini Live 1 upgrades production voice agents across 70+ languages. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057600",
+      "title": "Alexa is coming to the Amazon Photos app",
+      "url": "https://www.theverge.com/tech/1057600/amazon-alexa-smart-assistant-photos-mobile-app-search",
+      "author": "Andrew Liszewski",
+      "publishedAt": "2026-12-16T20:06:29.000Z",
+      "content": "One of the most useful features of Amazon's recently-launched Alexa Photo Frame is coming to the Amazon Photos mobile app. Alexa is being added to the app so instead of having to manually hunt and sort through potentially thousands of image you can ask the smart assistant to find specific photos in your library that can then be turned into organized albums. Alexa for Amazon Photos is rolling out \"over the coming weeks\" on iOS and Android for users in the US with an Amazon Prime membership or a $19.99/month Alexa Plus subscription. You'll be able to search for images using natural language descriptions such as \"Show me the girls playing in t … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50925298",
+      "title": "Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+      "author": "acossta",
+      "publishedAt": "2026-12-16T20:07:25.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 158,
+      "comments": 62
+    },
+    {
+      "sourceSlug": "eff-deeplinks",
+      "externalId": "112635 at https://www.eff.org",
+      "title": "Cryptography Research Ban from OpenAI and Anthropic Doesn’t Make Us Safer",
+      "url": "https://www.eff.org/deeplinks/2026/12/cryptography-research-ban-openai-and-anthropic-doesnt-make-us-safer",
+      "author": "Jacob Hoffman-Andrews",
+      "publishedAt": "2026-12-16T20:20:49.000Z",
+      "content": "Recently news broke about cryptographic weaknesses, discovered independently by OpenAI and Anthropic. The details of the weaknesses are still a secret, but those who secure the internet (including EFF and Let’s Encrypt) have been hastening to upgrade to newer, stronger algorithms. Meanwhile, the two AI companies involved have issued a joint statement that they are “increasing safeguards around our commercial and internal models to prevent them from helping to develop new attacks on widely used cryptography.” In computer security, finding weaknesses isn’t just a means to attack systems, it’s also a means to make them stronger. A cryptographer who develops a new attack on a cryptosystem and publishes it makes the world safer, both because the attack may inspire future, better systems, and because users and deployers will upgrade to those new systems faster. At the same time, it’s true that when a widespread weakness is found, it is often helpful to give defenders time to upgrade before the details become public. OpenAI and Anthropic are likely trying to protect the public by slowing public discovery of cryptographic results, but the result will be to slow down the folks best equipped to keep us safe. We’re with the cryptographers: Restricting cryptographic research is a mistake. We call on OpenAI and Anthropic to change course on cryptographic research limitations.",
+      "topics": [
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057759",
+      "title": "Apple Vision Pro availability has reportedly dried up at most of Apple’s stores",
+      "url": "https://www.theverge.com/tech/1057759/apple-vision-pro-low-supply",
+      "author": "Stevie Bonifield",
+      "publishedAt": "2026-12-16T20:21:56.000Z",
+      "content": "The Vision Pro is no longer available for pickup at nearly all of Apple's US stores, Bloomberg reports, signaling Apple may be \"scaling back\" and turning its attention to smart glasses instead. Apple was rumored to have a less expensive version of its $3,499 headset in the works, but that likely isn't launching any time soon, and people interested in cheaper access can snag a used model at a discount. Only three out of Apple's 269 total US locations are still offering pickup for online Vision Pro orders with estimated pickup dates that aren't until February, according to Bloomberg, along with little supply for walk-in customers or deliverie … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/1912923d-1d85-41d7-b85d-047e76bd88ab",
+      "title": "Google's Gemini Agent Runs Errands, Books Tickets, and Shops for You",
+      "url": "https://alphasignal.ai/news/google-s-gemini-agent-runs-errands-books-tickets-and-shops-for-you",
+      "author": "Google Gemini",
+      "publishedAt": "2026-12-16T20:28:53.000Z",
+      "content": "Google's new Gemini agent handles errands in one continuous conversation, running in the background across Gmail, Calendar, and the web, free of charge. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1057643",
+      "title": "This compact 45W power bank with two built-in cables is down to $30",
+      "url": "https://www.theverge.com/gadgets/1057643/baseus-picogo-ar11-power-bank-two-usb-c-cablesdeal-sale",
+      "author": "Sheena Vasani",
+      "publishedAt": "2026-12-16T20:30:00.000Z",
+      "content": "Whether you’re looking to travel light over the holidays or just slim down your everyday carry, a portable charger with built-in cables is a very useful accessory to have. Now through December 31st, the Baseus PicoGo AR11 is on sale in black for $29.29 ($50 off) at Amazon when you use promo code K9D6WWD at checkout, which is its best price to date. After entering the code, make sure to also select the promotional credit to receive the full discount. Baseus PicoGo AR11 Power Bank with Dual Cables 10000mAh 45W Where to Buy: $79.99 $29.29 at Amazon (with code K9D6WWD) $79.99 at Baseus This power bank is particularly handy thanks to its two built-in USB-C cables, leaving less for you to pack. One retracts into the power bank and can be extended to seven different lengths up to about 28 inches, letting you comfortably use your phone while it charges without leaving excess cable dangling. The second cable is detachable, doubling as a lanyard, so you can carry the power bank while filling up your phone’s battery, or plug it in to charge another device. The power bank’s pretty lightweight, too, weighing about as much as an iPhone 17 Pro Max. Despite being small enough to fit in the palm of your hand, the power bank offers a 10,000mAh battery, which should be enough to fully recharge most smartphones at least once. It also delivers up to 45W of power, allowing you to quickly charge compatible phones and tablets, even if its capacity may be too small to fill them fully. You can even charge up to three devices simultaneously, though the total output drops to 15W when charging more than one gadget. Meanwhile, a built-in digital display lets you keep tabs on both the remaining battery life and charging speed.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p62#a261216p62",
+      "title": "Google launches Gemini Live Duplex 1, its first full-duplex model that can see, listen, and talk at once, and Gemini Live 1, an upgrade from Gemini 4 Live (Google)",
+      "url": "https://www.techmeme.com/261216/p62#a261216p62",
+      "author": null,
+      "publishedAt": "2026-12-16T20:35:02.000Z",
+      "content": "Google: Google launches Gemini Live Duplex 1, its first full-duplex model that can see, listen, and talk at once, and Gemini Live 1, an upgrade from Gemini 4 Live — Today, we're announcing Gemini Live 1 and Gemini Live Duplex 1. Built on a shared foundation of low-latency audio-visual dialogue …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents",
+      "title": "Agent Plugins 1.1 brings portable hooks to agents",
+      "url": "https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents",
+      "author": "Jonathan Hefner",
+      "publishedAt": "2026-12-16T21:00:00.000Z",
+      "content": "1.1 is now available, bringing portable hooks to agents. Plugin authors can package hooks alongside skills and MCP server configurations to run checks, supply context, and automate steps across compatible clients.Agent Plugins Version 1.1 launches with support in , , , , and .ChatGPT and CodexGitHub CopilotGoogle AntigravityGrok Build (formerly Cursor)Kiro Agent Plugins defines a shared package format for plugins that work across compatible agent clients. A plugin can combine skills that explain how to approach a task with MCP server configuration for the tools needed to carry it out. Version 1.1 adds hooks: executable handlers that run at defined points in the agent's work. For example, a team could distribute a plugin containing its coding conventions and a check that runs after the agent uses a file-editing tool. The handler runs the project's linter on the affected files and returns any findings to the agent before it continues. Teammates using different clients can use the same plugin to bring those instructions and checks into their work. The plugin registers its handler in a file at the package root:hooks.json Clients have different tools for editing files and represent their inputs differently. One editing tool might take text to replace, while another takes a patch. Version 1.1 introduces to give hook handlers a common view of these operations. For example, clients can describe a file edit using the profile, regardless of how their native editing tool expresses it.portable tool profilesfile.modify After a tool call completes, the client sends JSON to the hook handler. Below is the full input for a successful edit, using an illustrative editing tool. Its native name, input, and result appear alongside the portable :tool_profile The handler uses the paths in to decide which files to check. It can use the same logic across clients that provide this profile, without interpreting each client's native editing-tool input. If the linter finds a problem, the handler returns context such as:tool_profile The client includes that finding in the agent's context before it continues from the tool result. Hooks also let authors supply context when a session starts or a user submits a prompt, allow or deny a pending tool call, and request further work before the agent yields control. Portable tool profiles cover MCP calls, shell commands, file reads and modifications, web fetches, and web searches. Google DeepMind has joined the Agent Plugins Technical Steering Committee, represented by Tamara Mitrovska. Its Antigravity client supports hooks at launch. The committee now includes maintainers from Amazon, Google DeepMind, Microsoft, OpenAI, SpaceXSI, and Vercel, which in August. Since then, the list of has grown from five to 14.initiated Agent Pluginscompatible clients Follow our and share your skills, MCP server configurations, and hooks across clients. The includes a handler example you can run and adapt.guide to create a pluginnew hooks guide If you build an agent client, so your users can use their plugins in your client.implement Agent Plugins 1.1 Read more Portable hooks Also in Agent Plugins 1.1 Google DeepMind joins the steering committee Build with Agent Plugins 1.1 for plugin branding.Display names and icons , letting authors target additional capabilities across clients that implement the same extension. Individual MCP server configurations can also carry extension data, keeping integration settings with the server they describe.Shared extensions , giving authors fields for their own privacy policy and terms of service.Publisher policy links",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p63#a261216p63",
+      "title": "Google's Gemini Live Duplex 1 ranks #1 on Artificial Analysis' Speech to Speech Index, just above Phonic 1.1; Gemini Live 1 is #3 at under half Duplex 1's price (@artificialanlys)",
+      "url": "https://www.techmeme.com/261216/p63#a261216p63",
+      "author": null,
+      "publishedAt": "2026-12-16T21:00:57.000Z",
+      "content": "@artificialanlys: Google's Gemini Live Duplex 1 ranks #1 on Artificial Analysis' Speech to Speech Index, just above Phonic 1.1; Gemini Live 1 is #3 at under half Duplex 1's price — Google's Gemini Live Duplex 1 (Medium) takes #1 on the Artificial Analysis Speech to Speech Index at 90.9, and Gemini Live 1 (High) ranks #3 at 89.6 ➤ Speech to Speech Index: Phonic 1.1 (High) sits between them at 90.2 ➤ 𝜏-Voice 2.0: Gemini Live 1 86.9% (#2), Gemini Li...",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/c6b33f72-cc99-41c1-9e3c-08a862b94514",
+      "title": "Cohere's Parse 5.1 Slashes Document Parsing Costs and Adds 71 Languages",
+      "url": "https://alphasignal.ai/news/cohere-s-parse-5-1-slashes-document-parsing-costs-and-adds-71-languages",
+      "author": "Cohere",
+      "publishedAt": "2026-12-16T21:01:16.000Z",
+      "content": "Cohere's new document parser hits 95% of Claude Opus 5.5's score at ~1.4% of the cost, with 80-language support and nearly 4x throughput. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/8fb9e529-766a-432c-a828-906813a91384",
+      "title": "Milano-Bicocca Builds a Face Anonymizer That Keeps Expressions Intact in 12.55 ms",
+      "url": "https://alphasignal.ai/paper/milano-bicocca-builds-a-face-anonymizer-that-keeps-expressions-intact-in-12-55",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T21:01:34.000Z",
+      "content": "A new framework extends DeepPrivacy with dense landmarks and photometric post-processing, keeping expressions, lighting, and skin tone intact after identity removal. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "fireship",
+      "externalId": "yt:video:gDui2Yjezmo",
+      "title": "Jensen's worst month just got even worse...",
+      "url": "https://www.youtube.com/watch?v=gDui2Yjezmo",
+      "author": "Fireship",
+      "publishedAt": "2026-12-16T21:15:00.000Z",
+      "content": "",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "video"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p64#a261216p64",
+      "title": "Meta rolls out Muse in beta on its AI glasses in the US; a few Meta AI features, including some calling, live AI, and navigation, aren't supported yet (Karissa Bell/Engadget)",
+      "url": "https://www.techmeme.com/261216/p64#a261216p64",
+      "author": null,
+      "publishedAt": "2026-12-16T21:15:03.000Z",
+      "content": "Karissa Bell / Engadget: Meta rolls out Muse in beta on its AI glasses in the US; a few Meta AI features, including some calling, live AI, and navigation, aren't supported yet — You'll have to choose between the company's two assistants. — Keep up with Engadget: — Meta is beginning to integrate its AI agent into its lineup of smart glasses.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p65#a261216p65",
+      "title": "Pirate library Anna's Archive says it is ceasing operations after losing access to its servers, data, and most donations in a suspected enforcement action (Alex Lekander/CyberInsider)",
+      "url": "https://www.techmeme.com/261216/p65#a261216p65",
+      "author": null,
+      "publishedAt": "2026-12-16T21:25:01.000Z",
+      "content": "Alex Lekander / CyberInsider: Pirate library Anna's Archive says it is ceasing operations after losing access to its servers, data, and most donations in a suspected enforcement action — Anna's Archive, one of the world's largest shadow libraries, has announced it is ceasing operations after losing access to its servers …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p66#a261216p66",
+      "title": "Sources: SpaceX is developing an AI chip with Broadcom, to be made by TSMC, not Terafab, as early as mid-2028, though its design may not be ready until 2029 (Reuters)",
+      "url": "https://www.techmeme.com/261216/p66#a261216p66",
+      "author": null,
+      "publishedAt": "2026-12-16T21:45:02.000Z",
+      "content": "Reuters: Sources: SpaceX is developing an AI chip with Broadcom, to be made by TSMC, not Terafab, as early as mid-2028, though its design may not be ready until 2029 — Elon Musk's SpaceX (SPCX.O) is developing an AI chip with Broadcom (AVGO.O), according to two people briefed on the plans, a move that could reduce SpaceX's reliance on Nvidia.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "google-research",
+      "externalId": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/",
+      "title": "Building planetary resilience against disease outbreaks",
+      "url": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/",
+      "author": null,
+      "publishedAt": "2026-12-16T21:50:44.000Z",
+      "content": "Earth AI",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/a411541d-1188-4cd7-ba43-52c081cb72dc",
+      "title": "Luwu Dynamics Releases XGO-Duck, a Printable Open-Source Biped Anyone Can Build",
+      "url": "https://alphasignal.ai/repo/luwu-dynamics-releases-xgo-duck-a-printable-open-source-biped-anyone-can-build",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T22:01:35.000Z",
+      "content": "Luwu Dynamics open-sourced XGO-Duck, a 3D-printable bipedal robot that rebuilds Pollen Robotics' Microduck around the Arduino UNO Q and Feetech servos. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
+      "title": "xkcd 3338: Internet Friends",
+      "url": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
+      "author": null,
+      "publishedAt": "2026-12-16T22:17:40.000Z",
+      "content": "xkcd 3338: Internet Friends Today's xkcd is beautiful, and worth spending some time with (it's a long one). Via Lobste.rs Tags: internet-history, xkcd, ai, generative-ai, llms",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25075",
+      "title": "Theta: A Foundation Model of Neural Networks",
+      "url": "https://huggingface.co/papers/2612.25075",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:33.096Z",
+      "content": "Theta: A Foundation Model of Neural Networks",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.22969",
+      "title": "SkillRefiner: Offline Skill Refinement from Historical Agent Traces",
+      "url": "https://huggingface.co/papers/2612.22969",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:33.096Z",
+      "content": "SkillRefiner: Offline Skill Refinement from Historical Agent Traces",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25016",
+      "title": "IDEdit: IDentity-Preserving Post-Training for Faithful Video Editing",
+      "url": "https://huggingface.co/papers/2612.25016",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:33.096Z",
+      "content": "IDEdit: IDentity-Preserving Post-Training for Faithful Video Editing",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.230Z",
+      "content": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1 blog.google6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense?linkId=64670165",
+      "title": "Advancing frontier cyber defense with Gemini Titanium",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense?linkId=64670165",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.231Z",
+      "content": "Advancing frontier cyber defense with Gemini Titanium blog.google9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/technology/physical-intelligence-launches-new-model-after-raising-15-billion-new-round-2026-12-16",
+      "title": "Physical Intelligence launches new model after raising $1.5 billion in new round, source says",
+      "url": "https://www.reuters.com/technology/physical-intelligence-launches-new-model-after-raising-15-billion-new-round-2026-12-16",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.231Z",
+      "content": "Physical Intelligence launches new model after raising $1.5 billion in new round, source says reuters.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/business/media-telecom/spacex-developing-in-house-ai-chip-with-broadcom-sources-say-2026-12-16",
+      "title": "SpaceX developing in-house AI chip with Broadcom, sources say",
+      "url": "https://www.reuters.com/business/media-telecom/spacex-developing-in-house-ai-chip-with-broadcom-sources-say-2026-12-16",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.232Z",
+      "content": "SpaceX developing in-house AI chip with Broadcom, sources say reuters.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://epoch.ai/publications/inference-scaling-research-mathematics",
+      "title": "Testing the limits of inference scaling for research mathematics",
+      "url": "https://epoch.ai/publications/inference-scaling-research-mathematics",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.232Z",
+      "content": "Testing the limits of inference scaling for research mathematics epoch.ai23 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://annas-archive.gl",
+      "title": "The End of Anna's Archive",
+      "url": "https://annas-archive.gl",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.233Z",
+      "content": "The End of Anna's Archive annas-archive.gl1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://x.com/perplexity_ai/status/2133248476440117552",
+      "title": "Perplexity reports single Hydra agent ranked first among open-weight models in Vals AI evaluation",
+      "url": "https://x.com/perplexity_ai/status/2133248476440117552",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.235Z",
+      "content": "Perplexity reports single Hydra agent ranked first among open-weight models in Vals AI evaluation x.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://agus.red/DirtyWrap",
+      "title": "Dirty Wrap: any user becomes root through kTLS",
+      "url": "https://agus.red/DirtyWrap",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.236Z",
+      "content": "Dirty Wrap: any user becomes root through kTLS agus.red12 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.theinformation.com/articles/replit-buys-small-coding-rival-paying-6-5-million-per-employee",
+      "title": "Replit Buys Small Coding Rival, Paying $6.5 Million Per Employee",
+      "url": "https://www.theinformation.com/articles/replit-buys-small-coding-rival-paying-6-5-million-per-employee",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.236Z",
+      "content": "Replit Buys Small Coding Rival, Paying $6.5 Million Per Employee theinformation.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://mrinank.substack.com/p/why-i-believe-anthropic-is-not-trustworthy",
+      "title": "Former Anthropic safeguards researcher alleges safety failures in Claude Opus 4 ASL-3",
+      "url": "https://mrinank.substack.com/p/why-i-believe-anthropic-is-not-trustworthy",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.237Z",
+      "content": "Former Anthropic safeguards researcher alleges safety failures in Claude Opus 4 ASL-3 mrinank.substack.com12 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.theinformation.com/articles/openai-executives-discussed-springtime-ipo",
+      "title": "OpenAI Executives Discussed Springtime IPO",
+      "url": "https://www.theinformation.com/articles/openai-executives-discussed-springtime-ipo",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.237Z",
+      "content": "OpenAI Executives Discussed Springtime IPO theinformation.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://cognition.com/blog/zellic-joining-cognition",
+      "title": "Cognition is acquiring Zellic and V12",
+      "url": "https://cognition.com/blog/zellic-joining-cognition",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.237Z",
+      "content": "Cognition is acquiring Zellic and V12 cognition.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.bloomberg.com/news/articles/2026-12-16/apple-vision-pro-headset-out-of-stock-at-99-of-apple-stores-for-online-pickup",
+      "title": "Apple Vision Pro: Headset Out of Stock at 99% of Apple Stores for Online Pickup",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-16/apple-vision-pro-headset-out-of-stock-at-99-of-apple-stores-for-online-pickup",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.239Z",
+      "content": "Apple Vision Pro: Headset Out of Stock at 99% of Apple Stores for Online Pickup bloomberg.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.bloomberg.com/graphics/2026-openai-chatgpt-saves-sensitive-data",
+      "title": "How ChatGPT Memory Works and Where to See What It Saved About You",
+      "url": "https://www.bloomberg.com/graphics/2026-openai-chatgpt-saves-sensitive-data",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.239Z",
+      "content": "How ChatGPT Memory Works and Where to See What It Saved About You bloomberg.com13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.datacenterdynamics.com/en/news/tsmc-to-invest-226bn-in-chip-manufacturing-hub-in-brazos-county-texas",
+      "title": "TSMC to invest $22.6bn in chip manufacturing hub in Brazos County, Texas",
+      "url": "https://www.datacenterdynamics.com/en/news/tsmc-to-invest-226bn-in-chip-manufacturing-hub-in-brazos-county-texas",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.239Z",
+      "content": "TSMC to invest $22.6bn in chip manufacturing hub in Brazos County, Texas datacenterdynamics.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://investors.applovin.com/news/news-details/2026/AppLovin-Submits-Binding-Offer-to-Acquire-Criteo-for-27-50-Per-Share-in-Cash-to-Accelerate-Growth-of-Consumer-Advertising-Business/default.aspx",
+      "title": "AppLovin Submits Binding Offer to Acquire Criteo for $27.50 Per Share in Cash to Accelerate Growth of Consumer Advertising Business",
+      "url": "https://investors.applovin.com/news/news-details/2026/AppLovin-Submits-Binding-Offer-to-Acquire-Criteo-for-27-50-Per-Share-in-Cash-to-Accelerate-Growth-of-Consumer-Advertising-Business/default.aspx",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.240Z",
+      "content": "AppLovin Submits Binding Offer to Acquire Criteo for $27.50 Per Share in Cash to Accelerate Growth of Consumer Advertising Business investors.applovin.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://far.amazon/blog/far-1-manipulation",
+      "title": "FAR-1 Manipulation: Toward Scalable and Deployable Physical AI",
+      "url": "https://far.amazon/blog/far-1-manipulation",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.240Z",
+      "content": "FAR-1 Manipulation: Toward Scalable and Deployable Physical AI far.amazon9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://x.com/ubereng/status/2133247173173408237",
+      "title": "Uber SWE Benchmark: Scoring Coding Agents on Our Own Merged Pull Requests",
+      "url": "https://x.com/ubereng/status/2133247173173408237",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.240Z",
+      "content": "Uber SWE Benchmark: Scoring Coding Agents on Our Own Merged Pull Requests x.com13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.vccafe.com/agentic-protectionism",
+      "title": "The Rise of Agentic Protectionism",
+      "url": "https://www.vccafe.com/agentic-protectionism",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.241Z",
+      "content": "The Rise of Agentic Protectionism vccafe.com4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000053&version=1",
+      "title": "A proof of the Gyárfás-Sumner-conjecture",
+      "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000053&version=1",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.241Z",
+      "content": "A proof of the Gyárfás-Sumner-conjecture palomar-registry.org1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones",
+      "title": "Building AI agents with Angie Jones",
+      "url": "https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.242Z",
+      "content": "Building AI agents with Angie Jones newsletter.pragmaticengineer.com15 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://maxsobolmark.com/optimist",
+      "title": "Optimist: An Open-Source Model for Controlling Any Robot, Zero-Shot",
+      "url": "https://maxsobolmark.com/optimist",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.243Z",
+      "content": "Optimist: An Open-Source Model for Controlling Any Robot, Zero-Shot maxsobolmark.com24 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/16/tesla-kicks-off-regulatory-push-to-bring-robotaxi-service-to-california",
+      "title": "Tesla kicks off regulatory push to bring robotaxi service to California",
+      "url": "https://techcrunch.com/2026/12/16/tesla-kicks-off-regulatory-push-to-bring-robotaxi-service-to-california",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.243Z",
+      "content": "Tesla kicks off regulatory push to bring robotaxi service to California techcrunch.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://x.com/humanoidsdaily/status/2133235152960582028",
+      "title": "Persim Labs exits stealth with $12M seed and robot-learning preview",
+      "url": "https://x.com/humanoidsdaily/status/2133235152960582028",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.244Z",
+      "content": "Persim Labs exits stealth with $12M seed and robot-learning preview x.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://martinalderson.com/posts/anthropic-has-a-new-remote-browser-in-claude",
+      "title": "Anthropic has a new remote browser in Claude",
+      "url": "https://martinalderson.com/posts/anthropic-has-a-new-remote-browser-in-claude",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.244Z",
+      "content": "Anthropic has a new remote browser in Claude martinalderson.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.thediligencestack.com/p/the-generational-monetization-of",
+      "title": "CoreWeave charges $150.40 hourly for eight NVIDIA B300 GPUs",
+      "url": "https://www.thediligencestack.com/p/the-generational-monetization-of",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.245Z",
+      "content": "CoreWeave charges $150.40 hourly for eight NVIDIA B300 GPUs thediligencestack.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://medcitynews.com/2026/12/report-frontier-ai-models-practicing-medicine-fail-most-of-the-time",
+      "title": "Report: Frontier AI Models Practicing Medicine Fail Most of the Time",
+      "url": "https://medcitynews.com/2026/12/report-frontier-ai-models-practicing-medicine-fail-most-of-the-time",
+      "author": null,
+      "publishedAt": "2026-12-16T22:47:34.245Z",
+      "content": "Report: Frontier AI Models Practicing Medicine Fail Most of the Time medcitynews.com6 min read",
       "topics": [
         "ai-llms",
         "devtools-infra",
