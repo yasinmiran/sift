@@ -77,9 +77,17 @@ describe("the page shell", () => {
     expect(withCss).toContain("<code>/* grain */</code>");
   });
 
-  it("leaves the inline script's comments where they are", () => {
-    // `"//gc.zgo.at/count.js"` and `"https://yasint.dev"` live in that block,
-    // so a js comment stripper is a parser rather than a regex. Not this.
-    expect(html).toContain("// Visitors arriving from yasint.dev");
+  it("ships no inline script comments either", () => {
+    // Until #477 this read the other way round: the block holds
+    // `"//gc.zgo.at/count.js"`, `"https://yasint.dev"` and
+    // `!from.startsWith("//")`, so the stripper had to be a parser rather
+    // than a regex and the comments stayed. script.ts is that parser, so the
+    // claim is now the inverse, plus the three `//` that are not comments.
+    const script = /<script>([^]*?)<\/script>/.exec(html)?.[1] ?? "";
+    expect(script).not.toMatch(/^[ \t]*\/\//m);
+    expect(script).toContain('navigator.serviceWorker.register("/sw.js")');
+    expect(script).toContain('!from.startsWith("//")');
+    expect(script).toContain('"https://yasint.dev"');
+    expect(html).toContain('src="//gc.zgo.at/count.js"');
   });
 });
