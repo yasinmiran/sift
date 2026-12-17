@@ -2,6 +2,7 @@
 // backlink script every page carries.
 import { stripCssComments } from "./css";
 import { escapeHtml } from "./html";
+import { stripScriptComments } from "./script";
 
 export const BASE_URL = "https://sift.yasint.dev";
 export const REPO_URL = "https://github.com/yasinmiran/sift";
@@ -293,5 +294,16 @@ if (matchMedia("(display-mode: standalone)").matches || navigator.standalone ===
   // The sheet above is the only `<style>` the shell emits and it closes inside
   // the head, so the first non-greedy match is it whatever the body carries.
   // The comments stay in this file; they stop riding to the reader.
-  return html.replace(/<style>([^]*?)<\/style>/, (_match, css: string) => `<style>${stripCssComments(css)}</style>`);
+  //
+  // The bare `<script>` blocks are this file's and the ones build.ts,
+  // today.ts, notify.ts and not-found.ts hand in with the body, and they are
+  // the whole of the javascript a reader runs. The ld+json block and the
+  // goatcounter tag carry attributes, so neither matches; a digest cannot open
+  // one at all, since markdown.ts renders raw html as escaped text.
+  return html
+    .replace(/<style>([^]*?)<\/style>/, (_match, css: string) => `<style>${stripCssComments(css)}</style>`)
+    .replace(
+      /<script>([^]*?)<\/script>/g,
+      (_match, js: string) => `<script>${stripScriptComments(js)}</script>`,
+    );
 }

@@ -1139,6 +1139,31 @@ describe("buildSite", () => {
     }
   });
 
+  // The sheet's comments stopped riding to the reader with #470; the scripts'
+  // kept riding until #477. Asserted over every built page rather than over
+  // the shell alone, because the index and 404.html carry blocks the shell
+  // never sees (notify.ts, today.ts, not-found.ts) and a new one would be
+  // wired in the same way.
+  it("ships no comment lines in any inline script", () => {
+    digest("2026-07-03", "body");
+    digest("2026-07-04", "body");
+    buildSite(root, out);
+    let blocks = 0;
+    for (const file of readdirSync(out).filter((f) => f.endsWith(".html"))) {
+      const html = readFileSync(join(out, file), "utf8");
+      for (const [, js] of html.matchAll(/<script>([^]*?)<\/script>/g)) {
+        blocks += 1;
+        const line = /^[ \t]*\/\/.*/m.exec(js!)?.[0];
+        expect(line, `${file} ships a script comment: ${line}`).toBeUndefined();
+      }
+      // The three `//` that are not comments, and the tag that is not a
+      // bare script, come through untouched.
+      expect(html, `${file} lost a // that was not a comment`).toContain('!from.startsWith("//")');
+      expect(html).toContain('src="//gc.zgo.at/count.js"');
+    }
+    expect(blocks).toBeGreaterThan(4);
+  });
+
   // showModal() makes everything outside the dialog inert, so the dialog's own
   // accessible name is all a screen reader is given on entry, and a native
   // <dialog> takes no name from its contents. Chromium's AX tree printed
