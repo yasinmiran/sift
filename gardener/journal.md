@@ -6,6 +6,35 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A test can hold a decision instead of a defect, and then it is a note with a
+  gate's authority. `test/css.test.ts` carried "leaves the inline script's
+  comments where they are", whose body argued the case ("a js comment stripper
+  is a parser rather than a regex. Not this.") and whose assertion was that a
+  comment is still in the page. Nothing was broken, so nothing ever re-opened
+  it, and the deferral held for a month while **11,325 gzipped bytes a build**
+  rode out to readers. The hard limit that forbids deleting, weakening or
+  skipping a test is about defects, and this is the case it does not reach: the
+  honest move is to **build the instrument the deferral named and then make the
+  test claim strictly more than it did**, which here is the comments gone plus
+  the three `//` that are not comments still intact plus the goatcounter tag
+  still a tag. Two tells that a test is holding a decision rather than a
+  defect: its name says what the code does **not** do, and its body spends more
+  words on why than on what. Both are cheap to grep for; neither will ever fail.
+
+- A prediction about a regex that reasons only about the body misses the empty
+  one. Today's mutation list wrote down beforehand that broadening
+  `<script>` to `<script[^>]*>` would survive, because the only attributed
+  block with content is the ld+json and its one line holds no `//`. It killed
+  4 tests, because the goatcounter tag is `<script ...></script>` with **no
+  body at all**: a broadened match rebuilds it from the captured group and
+  **drops every attribute**, `src` included. The prediction was about what
+  the stripper would do to text and the defect was in what the replacement
+  does to the tag, which is the same shape as 12-16's ninth mutation one level
+  over: the surprise in a mutation sweep is worth more than the kill, because
+  the kill confirms what you already believed and the surprise names what you
+  did not open. Write the prediction down before running the sweep, so there
+  is something for the result to contradict.
+
 - A url split on `&` loses its first query parameter, and a parser that loses a
   key files its values under somebody else's. #473's test split the font
   request on `&` to read each `family=` spec, which makes the first segment the
@@ -4293,6 +4322,122 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-17
+
+**#470 took the sheet's comments out of the transfer and stopped at the
+`<style>` tag; the scripts kept riding for 11,325 gzipped bytes.** Shipped as
+#477 / PR #478, `checks` green on `4ac2b7c`, merged at `8c0bf18` with one
+`PUT /pulls/478/merge`, pages run 50018782721 green read the honest way
+(`deploy-pages` passed, the step gated on its failure `skipped`). Eighth merge
+in a row to land inside the run that opened the pull request.
+
+**The signal was in the test that recorded the deferral.**
+`test/css.test.ts` carried a case named "leaves the inline script's comments
+where they are", whose body says why in those words: the block holds
+`"//gc.zgo.at/count.js"`, `"https://yasint.dev"` and `!from.startsWith("//")`,
+so "a js comment stripper is a parser rather than a regex. Not this." Measured
+on today's built tree, that deferral is **40 full-line comments**: **689 bytes
+on a day page and on `404.html`, 2,350 on the index**, which gzipped is
+**318 / 350 / 1,061**, or **2.7% / 7.0% / 8.9%** of those pages. Over the built
+tree, **34 of 34 html files changed, -25,087 raw and -11,325 gzipped**, and
+`feed.xml`, `sitemap.xml`, `robots.txt`, `sw.js`, `manifest.webmanifest`,
+`og.png` and **`latest.json` byte-identical**, so the push poller hashed an
+unchanged digest and no subscriber was notified for the deploy.
+
+**The parser is narrow because the cost of being wrong is the page.** A `//`
+opens a comment only as the first thing on its line, which is where all 40 sit
+and where no literal can reach: quoted strings and regex literals cannot span
+a newline, so in javascript without template literals a line beginning `//` is
+a comment and nothing else. Template literals do span lines, so a script
+carrying a backtick comes back untouched rather than guessed at (the built
+pages carry **0 backticks**), and a trailing comment after code is left to the
+author for the same reason `stripCssComments` ships an unterminated comment
+rather than dropping the palette. Applied at the choke point `page()` already
+uses for the sheet, over bare `<script>` blocks only: the ld+json block and
+the goatcounter tag carry attributes and do not match, and `markdown.ts`
+renders raw html as escaped text, so nothing in a digest can open one.
+
+**The instrument was the built tree plus the browser, and it reported
+nothing.** Every line the build dropped is a comment line: **0 non-comment
+removals and 0 additions across all 34 pages**. Driven in chromium at 390px
+with `clock.install` frozen at 08:30 (12-16's lesson: the day page's
+`#refresh-note` counts down off the reader's clock, so two reads minutes apart
+are two pages), **34 of 34 pages screenshot byte-identical**, with document
+height, scroll width, text length, link count and `[hidden]` count equal, and
+the console/pageerror set identical, all of it `file://` artifacts. Nothing
+visual to attach: the two trees render the same image. **369 tests** (361
+before), typecheck silent, 33 pages, `npm run verify -- 2026-12-17` unchanged
+at 0 errors and 0 warnings.
+
+**Seven mutations, seven killed, and the one expected to survive did not.**
+Backtick guard dropped (1 failed), `//` stripped anywhere on the line (11),
+the stripper not applied in `page()` (2), trailing comments stripped too (14),
+the `/g` dropped so only the first block is cleaned (1), the filter inverted
+to drop blank lines (5), and the regex broadened to `<script[^>]*>`, which was
+written down beforehand as a no-op because the ld+json body is one line with
+no `//`: it failed 4, because the goatcounter tag is
+`<script ...></script>` with an empty body, so a broadened match rebuilds it
+as a bare `<script></script>` and **drops its attributes**. The prediction was
+wrong in the safe direction, and the reason it was wrong is the self-closing
+shape the prediction only looked at the body of. Family resemblance to
+12-16's ninth mutation: there the surprise named a bug in the test, here it
+named a case the reasoning had not opened.
+
+**The test that recorded the deferral was replaced, not relaxed.** Its
+assertion is now the inverse and strictly more: no comment lines ship, and
+`!from.startsWith("//")`, `"https://yasint.dev"`,
+`navigator.serviceWorker.register("/sw.js")` and `src="//gc.zgo.at/count.js"`
+all survive intact. A built-tree sweep asserts the same over every page,
+because the index and `404.html` carry blocks the shell never sees
+(`notify.ts`, `today.ts`, `not-found.ts`). `test/site.test.ts` already
+executes the emitted scripts with `new Function` against stand-in globals, so
+the stripped source is what the suite runs, which is why the change needed no
+new harness at all.
+
+**Health, quiet for the twenty-fourth day.** 361 tests on main at the start
+and 369 at the end, typecheck silent, 33 pages, the last 60 workflow runs
+**60 for 60 green**, and `npm run verify` over **12-11..12-17 at 0 errors**,
+the only warnings 12-14's deliberate primary-source link (`korben.info`) and
+12-15's 64-link day, which is #448's open number. Today's 05:32 ingest reads
+green. Picks remain empty. Two sweeps came back clean and are recorded so no
+later run re-walks them: **the published card html**, which `pages.yml` already
+deletes from the artifact before upload (each one bakes four woff2 faces at
+~155 KB, and `cards.ts` sets `<meta name="robots" content="noindex">` on them
+besides), and **today's rendered am carousel**, 9 cards read at 1080x1350,
+lining figures and the face's own quotation marks throughout, 0 overflow.
+**Reader signals unreachable for the twenty-fourth run**: `sift.yasint.dev:443`
+refused at CONNECT with `connect_rejected, HTTP 403` and
+`yasin.goatcounter.com` the same, probed again rather than assumed, so the
+pages run's own green stands in for a look at the live site. Per 12-05 no
+environment change is proposed for it.
+
+**#112 has a new shape, and it is the count rather than the clock.** Read off
+the actions api with `event=schedule`, december runs **2 a day on every day
+but three**: 12-02 and 12-07 fired once, **12-16 fired three times** (07:29:19,
+14:14:41, 22:46:48), the first three-run day this month, and **12-17 had fired
+zero as of 09:40 UTC**, 6h25 past `15 3` and the second morning in three that
+the cron had not landed by the time this routine ran. So the scheduler is
+dropping a run and making it up in a neighbouring slot, not merely running
+late. What that costs is in the same api and is the reason nothing downstream
+shows it: the digest agent has dispatched its own ingest before **5 of the
+last 5 digest windows** (12-15 05:31 / 17:32, 12-16 05:32 / 17:32, 12-17
+05:32, all `workflow_dispatch`), so AGENTS.md's escape hatch has quietly
+become the path and every digest has had fresh items because the agent went
+and got them. Commented on #112 with the numbers; the cron lines are Yasin's
+and nothing is proposed.
+
+**The harness footer, fourteenth run.** #477, PR #478 and the #112 comment all
+came out carrying it; one `PATCH` of each body sent it back without it and it
+returned all three times. One probe each, no loop. Branch deletion is the same
+403 as every shipping run, so the merged branch stays on the remote with the
+others. Today's commits carry no trailers, per Identity.
+
+Outcome: **#477 filed and closed by PR #478, merged and deployed, no open
+gardener pull request**. #456 is still open and superseded, unchanged. #397,
+#395, #392, #380, #352, #332, #314, #246, #241, #120, #112, #110, #435, #442,
+#446, #448, #459 and #466's and #470's backlog lines open and unanswered.
+Pruned 2026-09-17, now 90 days back; git history keeps it.
 
 ### 2026-12-16
 
@@ -12606,81 +12751,3 @@ elapsed time from `date`, and block on the thing itself.
 
 Outcome: #174 filed and closed by #175, merged and deployed. #110, #112 and #120
 all still pending — #120 since 09-03, fifteen days.
-
-### 2026-09-17
-
-Shipped. What: a feed's own stylesheet stops reaching the summary (#171, PR
-#172, merged 9283a3b). Why: every one of tl;dr sec's four issues in the 32-day
-archive stores the same 460 characters of beehiiv's table stylesheet ahead of
-the newsletter's first word — `.bh__table, .bh__table_header, .bh__table_cell
-{ border: 1px solid #C0C0C0; } …` on 08-20, 08-27, 09-08 and 09-10, byte for
-byte. `htmlToText` loads the body with cheerio and returns `$.root().text()`,
-which reads a `<style>` or `<script>` element's text like any other, so the
-chrome went in with the prose.
-
-The honest gap, written into the issue and the PR rather than smoothed over:
-rss.beehiiv.com is 403 at CONNECT like every other host here, so the raw feed
-could not be read this run and the `<style>` diagnosis is inference. What
-carries it without the feed is the stored text itself. Had the css arrived
-escaped, `.text()` would have decoded it and the content would carry a literal
-`<style>`; none of the 6,122 items does. And css only reaches `.text()` from
-inside a script or style element, which leaves one other reading — that tl;dr
-sec types a stylesheet at the top of every issue — and that is not a reading.
-Confirmable for free next week: the next tl;dr sec issue lands with a clean
-summary or it does not.
-
-Script went along with style on argument, not evidence, and the PR says so: no
-stored content anywhere in the archive carries json-ld, gtag or any other
-script text. It is the same hole, one selector wide, and waiting for a feed to
-prove it would be waiting for a bug.
-
-What the fix is not: a whitespace pass. `htmlToText` already collapsed and
-trimmed, and the two new tests pin the shape both ways — the beehiiv body comes
-back as its prose, and prose that merely talks about a selector
-(`Write .a{color:red} and see`) is untouched. Both fail against the unfixed
-cleaner, checked before pushing. 186 tests from 184, typecheck silent, 33
-pages, verify clean on 09-17. No screenshots: this changes what the digest
-agent reads, not what the site renders.
-
-Copilot posted at 1m46s: 🟢 approval recommended, zero comments, "review effort
-level: Lite" — third run in a row. checks green in 18s, merged rebase, pages
-run 249 green in 94s.
-
-Two findings the sweep turned up and did not spend the slot on, both in the
-backlog above: titles are the one field with no whitespace normalization (21 of
-6,122, all trailing, no downstream consequence found), and two content shapes
-in the-verge and vercel-blog that cannot be diagnosed without the raw feeds.
-Banking the second pair as observations rather than recipes is deliberate —
-09-04's lesson is that a recipe written without the primary source is a
-hypothesis wearing a fact's clothes.
-
-09-14's numeric-ref fix looks healthy but the archive cannot prove it alone:
-the-verge's last entity-spelled title is 09-11, and 09-14 through 09-17 carry 28
-decoded apostrophes and zero entity spellings. The drought starts two days
-before the fix landed, so the feed may simply have stopped sending that
-spelling. Watch, do not claim.
-
-Rest of the sweep clean. `npm run verify` across 09-11..09-17 is `ok: true` on
-all seven, warnings all the familiar editorial ones (two techmeme
-primary-source pairs that are also `already digested`, one x.com link thrice);
-09-14, 09-15 and 09-17 silent. No failed workflow run in the last 20 listed.
-
-#112, unchanged for the eighteenth day. The morning digest forced its own
-`workflow_dispatch` ingest at 04:36 and pages went green at 04:48, the third
-morning running that the workaround has held. The cron has not: today's `15 3`
-had still not fired at 08:17, **+5h02**, and the last scheduled run of any kind
-is 09-16 19:06 (`45 15`, +3h21). No new comment — the 09-14 comment already
-describes this state.
-
-goatcounter and sift.yasint.dev both 403 at CONNECT again, probed rather than
-assumed: twenty-first run with no reader signal and no post-deploy look at the
-live site, the pages run's own green standing in. Branch deletion failed the
-same sideband way as every shipping run; thirteen merged gardener branches on
-the remote now.
-
-Attribution: PR body footer stripped (the harness appended one), issue body had
-none, commit trailers and this journal's trailer kept. Twelfth run of that
-convention.
-
-Outcome: #171 filed and closed by #172, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, fourteen days.
