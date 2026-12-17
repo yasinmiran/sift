@@ -1,0 +1,1613 @@
+{
+  "day": "2026-12-17",
+  "generatedAt": "2026-12-17T05:32:32.137Z",
+  "items": [
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/gemini-live-1-and-gemini-live-duplex-1-now-available-on-ai-gateway",
+      "title": "Gemini Live 1 and Gemini Live Duplex 1 now available on AI Gateway",
+      "url": "https://vercel.com/changelog/gemini-live-1-and-gemini-live-duplex-1-now-available-on-ai-gateway",
+      "author": "Jerilyn Zheng",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "content": "and from Google are now available on AI Gateway. Both are real-time audio and video conversation models with more than 2,000 expressive voices, live camera and screen understanding, automatic implicit context caching, Google Search grounding, and SynthID audio watermarks.Gemini Live 1Gemini Live Duplex 1 is built for production voice agents across 70+ languages, with stronger multilingual task completion, consistent speech over long sessions, and smooth narration while running multi-step tool calls.Gemini Live 1 ()google/gemini-live-1 is Google's first full-duplex model for English, streaming audio, live video, and speech in parallel. Users can think out loud or acknowledge mid-sentence without cutting it off, while it gives active-listening cues, interjects to catch mistakes or react to live video as it speaks, and yields when redirected.Gemini Live Duplex 1 ()google/gemini-live-duplex-1 Mint a short-lived token on your server, so your AI Gateway API key never reaches the browser: Then start a voice session from the browser: adds a text transcript of each spoken reply to . Both models apply implicit context caching automatically with no setup when later turns repeat a long prefix such as system instructions.outputAudioTranscriptionrealtime.messages Both models answer with the lowest latency when thinking is off (the default). For multi-step requests and tool calls, set a thinking level of , , or in so the model reasons and executes tools in the background without pausing the conversation:lowmediumhighsessionConfig Gemini Live Duplex 1 takes 16 kHz audio, so set the input format in :sessionConfig AI Gateway streams silence to Google whenever the microphone pauses, so you don't need a keepalive loop. Duplex 1 takes audio and video only (not text messages) and bills per second of session time, at a higher rate for seconds with video, plus tokens for background thinking. Because it listens continuously, let users know when a session is open. Both models take video as JPEG frames sent about once per second, and Gemini Live 1 also accepts PNG. The event is not in the AI SDK types yet, so cast it: Try and in the model playground.Gemini Live 1Gemini Live Duplex 1 AI Gateway provides a unified API for calling models, tracking usage and cost, and configuring retries, failover, and performance optimizations for higher-than-provider uptime. It includes built-in , , , , and more.custom reportingZero Data Retention supportbudgets for API keysrouting rules AI Gateway reflects provider pricing with no markup and does not charge a platform fee on inference, including on (BYOK) requests.Bring Your Own Key You can view available on AI Gateway.all models Read more Model Model ID How it converses Best for Gemini Live 1 google/gemini-live-1 Turn-based, with optional thinking Production voice agents across 70+ languages Gemini Live Duplex 1 google/gemini-live-duplex-1 Full-duplex: sees, listens, and speaks at once Real-time audio-visual collaboration in English Getting started Thinking levels Duplex 1 session settings Send video",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/mark-mildenberger-joins-vercel-as-chief-legal-officer",
+      "title": "Mark Mildenberger joins Vercel as Chief Legal Officer",
+      "url": "https://vercel.com/blog/mark-mildenberger-joins-vercel-as-chief-legal-officer",
+      "author": "Guillermo Rauch",
+      "publishedAt": "2026-12-16T08:00:00.000Z",
+      "content": "When our customers run agents on Vercel, they're trusting us with software that can write code, call models, and act on their behalf. Legal plays a central role in earning that trust, and today we're welcoming to lead the team as our Chief Legal Officer.Mark Mildenberger Mark joins us after more than 14 years at AWS, where he saw quarterly revenue grow from under $1 billion to $46 billion. He built the commercial legal team from a handful of lawyers into a global organization supporting sales and marketing, then led the legal team behind AWS's global data center buildout. Most recently, as Chief Counsel, he oversaw more than 500 legal professionals in 21 countries. Mark invests in tooling so teams can get answers from Legal quickly and keep shipping. He has a line for it: \"Never in the way. We are the way.\" He has also seen how hypergrowth changes the risks a company faces across sales, product, and physical infrastructure. He knows which problems to solve before they arrive. If you want to work with Mark and the rest of us at Vercel, .see our open roles Read more A legal team that moves as fast as our customers Building Legal like a product Join us I watched companies go from trying out the cloud to running their whole business on it, and I'm seeing that happen even faster with agents. Developers are already deploying them on Vercel. I came here to build a legal team that moves as fast as our customers do, so they can ship agents to production with confidence. Mark Mildenberger, Chief Legal Officer When an agent acts on your behalf, you want to know what it's allowed to do, what data it's touched, and who's responsible. We ask the same questions about our own agents. Our job in Legal is to answer them quickly and clearly so we can all ship. Mark Mildenberger, Chief Legal Officer",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50921498",
+      "title": "What's using all my System Data on iOS?",
+      "url": "https://sebastian.io/blog/tracking-ios-storage-system-data",
+      "author": "skimberk1",
+      "publishedAt": "2026-12-16T16:00:10.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 160,
+      "comments": 55
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/569ec169-315f-4632-98d5-b0f49eac23c8",
+      "title": "Perplexity's Hydra 1 Flash Tops Open-Weight Legal AI at $0.09 per Task",
+      "url": "https://alphasignal.ai/news/perplexity-s-hydra-1-flash-tops-open-weight-legal-ai-at-0-09-per-task",
+      "author": "Vals AI",
+      "publishedAt": "2026-12-16T17:42:11.000Z",
+      "content": "Perplexity's 321B open-weight Hydra 1 Flash tops open models on Vals legal research benchmark at 9 cents per task, beating base model GLM-5.3-Flash. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50922999",
+      "title": "Ladybird 2026.51.0 (alpha) released with browser extension support",
+      "url": "https://github.com/LadybirdBrowser/ladybird/releases/tag/2026.51.0",
+      "author": "long____cat",
+      "publishedAt": "2026-12-16T17:44:53.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 117,
+      "comments": 11
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50923155",
+      "title": "SDR32 – A Modern RTL-SDR Alternative",
+      "url": "https://hackaday.io/project/207324-sdr32-a-modern-rtl-sdr-alternative",
+      "author": "zdw",
+      "publishedAt": "2026-12-16T17:54:12.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 152,
+      "comments": 42
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/3c892c42-d0ba-4bc8-a7ad-b54c2ca1f3a4",
+      "title": "Zed's Delta Now Lets Developers Comment Directly on Live Web Previews",
+      "url": "https://alphasignal.ai/news/zed-s-delta-now-lets-developers-comment-directly-on-live-web-previews",
+      "author": "Zed",
+      "publishedAt": "2026-12-16T18:45:16.000Z",
+      "content": "Zed added inline commenting to Delta's built-in browser, letting you mark up a live preview while the agent is still mid-task. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/fd4fe7a3-33f4-4ebe-a5b3-be0afc0d0f68",
+      "title": "PyTorch Finally Maps Hidden GPU Kernels to Exact AI Model Layers",
+      "url": "https://alphasignal.ai/news/pytorch-finally-maps-hidden-gpu-kernels-to-exact-ai-model-layers",
+      "author": "PyTorch",
+      "publishedAt": "2026-12-16T18:52:40.000Z",
+      "content": "PyTorch now tags every CUDA graph kernel with its originating layer name, letting profilers show exactly where each GPU hot-spot came from. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50925118",
+      "title": "Xorg-Server 26.1.0",
+      "url": "https://lists.x.org/archives/xorg-announce/2026-December/003775.html",
+      "author": "marmight",
+      "publishedAt": "2026-12-16T19:55:58.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 157,
+      "comments": 76
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50925121",
+      "title": "Upcoming Critical PHP Security Release",
+      "url": "https://www.php.net/archive/2026.php",
+      "author": "xd",
+      "publishedAt": "2026-12-16T19:56:01.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 187,
+      "comments": 115
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50925648",
+      "title": "Muse Ember 1.1",
+      "url": "https://dev.meta.ai/models/muse-ember",
+      "author": "nthypes",
+      "publishedAt": "2026-12-16T20:31:53.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 162,
+      "comments": 67
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50926931",
+      "title": "Windscribe Is Leaving Canada",
+      "url": "https://windscribe.com/blog/windscribe-is-leaving-canada/",
+      "author": "sdko",
+      "publishedAt": "2026-12-16T22:05:48.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 236,
+      "comments": 27
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/4703676d-3847-4515-a2b0-c3647a7c096e",
+      "title": "Google Earth AI Predicted 83% of Ebola Outbreaks Before They Spread",
+      "url": "https://alphasignal.ai/news/google-earth-ai-predicted-83-of-ebola-outbreaks-before-they-spread",
+      "author": "Google Research",
+      "publishedAt": "2026-12-16T22:07:08.000Z",
+      "content": "Google Research opens early access to its Earth AI stack for public health teams, pairing planetary data with local records to forecast outbreaks in minutes. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/b6579f57-a811-4713-8008-2e3f5dc7be5c",
+      "title": "Meta Releases Muse Video 2 to Turn Reference Images Into Editable Sequences",
+      "url": "https://alphasignal.ai/news/meta-releases-muse-video-2-to-turn-reference-images-into-editable-sequences",
+      "author": "Meta",
+      "publishedAt": "2026-12-16T22:08:26.000Z",
+      "content": "Meta's second-generation media models generate 30-second clips with native audio, extend shots seamlessly, and support natural-language video-to-video editing. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/966ca221-766f-454e-b7a0-7378a6bd7857",
+      "title": "Epoch Spent $4.5M Proving AI Swarms Can Crack Unsolved Math",
+      "url": "https://alphasignal.ai/news/epoch-spent-4-5m-proving-ai-swarms-can-crack-unsolved-math",
+      "author": "Epoch AI",
+      "publishedAt": "2026-12-16T22:11:24.000Z",
+      "content": "Epoch AI spent $4.5M letting GPT-6 Astra and GPT-6.2 Astra attack 68 open Erdős problems, and found inference returns did not plateau. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f5cc3766-72b1-4518-ac02-fad8c84d1d92",
+      "title": "TypeSafe Locks Jev 1.16 Into a Two-Year Support Window",
+      "url": "https://alphasignal.ai/news/typesafe-locks-jev-1-16-into-a-two-year-support-window",
+      "author": "TypeSafe AI",
+      "publishedAt": "2026-12-16T22:43:43.000Z",
+      "content": "TypeSafe AI ships Jev 1.16 as its first long-term support decision model, with a 262K context, image input, workspaces, and a 50 percent launch discount. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p67#a261216p67",
+      "title": "Meta launches Muse Video 2, which can generate clips of up to 30 seconds with synced audio, and Muse Image 2, both available in Muse and via the Meta Model API (Meta Newsroom)",
+      "url": "https://www.techmeme.com/261216/p67#a261216p67",
+      "author": null,
+      "publishedAt": "2026-12-16T22:50:02.000Z",
+      "content": "Meta Newsroom: Meta launches Muse Video 2, which can generate clips of up to 30 seconds with synced audio, and Muse Image 2, both available in Muse and via the Meta Model API — Today, we're introducing new ways to create with Muse, powered by Muse Video 2 and Muse Image 2, our most capable models for creating and editing video and images.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/129be348-1492-45ff-8443-672d2cd97822",
+      "title": "UkisAI's Swift Qwen4 Slashes Reasoning Tokens by 54% Without Losing Accuracy",
+      "url": "https://alphasignal.ai/model/ukisai-s-swift-qwen4-slashes-reasoning-tokens-by-54-without-losing-accuracy",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-16T23:01:46.000Z",
+      "content": "UkisAI's Swift Qwen4-35B-A3B cuts thinking tokens by over half while beating its Qwen4 base on coding, math, and agent benchmarks. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50927560",
+      "title": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "url": "https://wisdomtable.ai/",
+      "author": "pmandelstein",
+      "publishedAt": "2026-12-16T23:02:25.000Z",
+      "content": "Hi HN. I'm 80. Over a long life I've been a tailor, co-founded The Farm community in Tennessee and The Book Publishing Company, and spent six decades practicing Zen in Suzuki Roshi's lineage. I'm not a programmer. I built this over a few months on my iPad, by talking it through with Claude. The idea is simple: bring a real question, choose up to ten voices from 79 (the Buddha, Jesus, Marcus Aurelius, Hannah Arendt, Freud, Mary Oliver, a hospice nurse, your grandmother…) or add your own favorite, and they answer together, nodding to or gently differing with each other. You can ask a follow-up, have one voice \"tell me more,\" or sum up the table: where the voices agree, where they differ, and one thing to carry with you. The replies are imagined by AI from each person's real teachings and way of speaking. They're not quotes, and the site says so. I think of it as an invitation to go and read the real words. Under the hood it's one HTML page on GitHub Pages, with a small Cloudflare Worker that calls Claude. There are no accounts, no ads and nothing stored. It's free; I cover the AI costs as a gift. The few people I've shown it to have found it fun, and sometimes moving. I'd love to hear what you'd ask it, who's missing from the table, and where it falls short.",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 210,
+      "comments": 45
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p68#a261216p68",
+      "title": "Internal memo: Meta plans to roll out monthly AI token budgets for full-time employees starting in January as it moves to rein in its internal AI costs (Jyoti Mann/The Information)",
+      "url": "https://www.techmeme.com/261216/p68#a261216p68",
+      "author": null,
+      "publishedAt": "2026-12-16T23:05:01.000Z",
+      "content": "Jyoti Mann / The Information: Internal memo: Meta plans to roll out monthly AI token budgets for full-time employees starting in January as it moves to rein in its internal AI costs — Meta Platforms is rolling out monthly AI token budgets for full-time employees starting in January as it moves to rein in its internal AI costs …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/6b020987-c389-4dbc-ae02-0ccf42b30614",
+      "title": "Meta's Muse Image 2 Hits Arena's Top Ten at Just One Cent",
+      "url": "https://alphasignal.ai/news/meta-s-muse-image-2-hits-arena-s-top-ten-at-just-one-cent",
+      "author": "Meta",
+      "publishedAt": "2026-12-16T23:10:54.000Z",
+      "content": "Meta's new image model lands near the top of Arena.ai's leaderboards at one cent per image, undercutting rivals by more than 70% on cost. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50927814",
+      "title": "I don't want your goddamn Claude output",
+      "url": "https://news.ycombinator.com/item?id=50927814",
+      "author": "pupppet",
+      "publishedAt": "2026-12-16T23:28:40.000Z",
+      "content": "Jesus H Christ the number of people bombarding me with walls of text generated by their Claude is burying me alive. No, the fact that you were able to string together a sentence or two and send it as a prompt does not make you an expert or useful at anything. I don’t want to see your fucking Claude output like you’re some two year-old proudly pointing to your poo poo in the toilet. “Does this make sense?” Fuck off. If you don’t understand what Claude wrote you shouldn’t even be part of the conversation. “Is there anything here we should act on?” Oh you want me to verify your multiple pages of bullshit? What makes you think your Claude gets to assign me work? We’re going in the wrong direction here.",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 1282,
+      "comments": 583
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50927980",
+      "title": "Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving",
+      "url": "https://news.ycombinator.com/item?id=50927980",
+      "author": "slopinthebag",
+      "publishedAt": "2026-12-16T23:44:46.000Z",
+      "content": "According to the Canadian Civil Liberties Association, the bill lets the government order any digital service–your messaging apps, smart home devices, your laptop or your phone–to build surveillance tools into their products without judicial authorization, and companies could be forced to track every single person’s location, who they interacted with, and what apps they use, and keep it all for up to 6 months. No judicial authorization is required, and these obligations can be imposed in secret. This comes on the same day the government advises citizens to keep cash and supplies on hand in case AI-driven cyberattacks infiltrate and take out critical businesses and infrastructure. As a response, Canadian VPN provider Windscribe announced they are not complying and pulling out of Canada. The bill was opposed by all opposing parties in Canada’s legislature. https://ccla.org/take-action/civil-liberties-alerts/bill-c-2... https://windscribe.com/blog/windscribe-is-leaving-canada/",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 912,
+      "comments": 366
+    },
+    {
+      "sourceSlug": "simon-willison",
+      "externalId": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+      "title": "Datasette Enrichments (Datasette Advent Day 16)",
+      "url": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+      "author": null,
+      "publishedAt": "2026-12-16T23:54:15.000Z",
+      "content": "Datasette Enrichments (Datasette Advent Day 16) Datasette Enrichments provides a way to apply row-by-row transformations to a table, for things like Geocoding or extracting data using regular expressions. The latest release adds support for Datasette Agent, so your agent can now suggest and configure enrichments for you to run against your data. Tags: youtube, datasette, enrichments, datasette-agent",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/d26c6c9c-1164-4273-9ae6-786cedb8ffa5",
+      "title": "Brown University's sCSSMs Beat FlashAttention by 14x on Video Reasoning",
+      "url": "https://alphasignal.ai/paper/brown-university-s-scssms-beat-flashattention-by-14x-on-video-reasoning",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-17T00:01:58.000Z",
+      "content": "A new state space primitive moves convolutional recurrence into the frequency domain, matching human visual reasoning while cutting compute and parameters. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50928210",
+      "title": "Linux privilege escalation on every kernel from v4.20",
+      "url": "https://seclists.org/oss-sec/2026/q4/1214",
+      "author": "MarcScott",
+      "publishedAt": "2026-12-17T00:04:32.000Z",
+      "content": "https://agus.red/DirtyWrap",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 248,
+      "comments": 82
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p69#a261216p69",
+      "title": "A US judge approves Character.AI's $24.7M sale of its app and business to a new company, despite an objection from a Justin Sun-backed bidder that offered $40M (Dietrich Knauth/Reuters)",
+      "url": "https://www.techmeme.com/261216/p69#a261216p69",
+      "author": null,
+      "publishedAt": "2026-12-17T00:15:00.000Z",
+      "content": "Dietrich Knauth / Reuters: A US judge approves Character.AI's $24.7M sale of its app and business to a new company, despite an objection from a Justin Sun-backed bidder that offered $40M — A US bankruptcy judge on Wednesday allowed Character.AI to sell its app and chatbot business for $24.7 million …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "meta-engineering",
+      "externalId": "https://engineering.fb.com/?p=25315",
+      "title": "A Framework for Anonymizing Unstructured Data",
+      "url": "https://engineering.fb.com/2026/12/16/security/a-framework-for-anonymizing-unstructured-data/",
+      "author": null,
+      "publishedAt": "2026-12-17T00:30:37.000Z",
+      "content": "Anonymization of unstructured data is a hard problem for the industry to solve. At Meta, we’ve developed a set of data transformation techniques that reduce identifiability rates of unstructured text so that the possibility of re-identification, whether by an external intruder or through internal attempts to reverse the process, is very low. This blog post outlines our motivation for building these techniques, how they work, and how we intend to continuously improve them. Meta’s vision is to build personal superintelligence that works for everyone. To make this vision a reality, we want our generative AI products to understand and interact effectively with people all over the world. This means teaching our models to speak more languages, with a deep understanding of regional dialects and cultural contexts. We also want our models to be useful to everyone. This means, among other things, giving them the ability to support agents like Muse. One of the ways that we instill these capabilities in our AI products is through the data we use to train our models. Some of the data that is most effective comes from our apps and services. This includes, for example, some of the posts people make in Facebook Groups, which are rich with global languages and regional conversational syntax, and include the practical, everyday questions people ask and discuss, from fixing a noisy car, to knowing the latest fashion, to finding age-appropriate gifts. These kinds of data are full of patterns we want our models to learn, but they may also contain personal information that we don’t want our models to be trained on. When people post on our platform, they share details about themselves, their friends, and their families. They have an expectation that this information only reaches its intended audience. And very often there is no practical value to including these personal details in model training: We only want our models to learn useful patterns from these data, not personal details about our users. We’ve spent the last two-plus years building a range of techniques to find and remove personally identifying information (PII) before training, so that our models are only exposed to the information they need. Today we want to share details about these techniques, and how we decide when to apply them to certain data. In particular, we’re going to focus on a framework we’ve developed for unstructured data anonymization. We will also explore various trade-offs associated with deploying these techniques that must be taken into account on a case-by-case basis. What Is Unstructured Data Anonymization? When an organization claims that data are anonymous, it must meet specific privacy standards. Under many data privacy laws, anonymization means transforming data so that a person can no longer be identified by any means reasonably likely to be used, whether from the data alone or in combination with other available information. Anonymization is already a well-established practice in areas like healthcare and finance. But most of the industry-standard techniques that exist today were built to handle structured data that comes in tables with clearly schematized fields and values, such as spreadsheets with employee payroll information, demographic data from a census, or patients’ health information from a clinic. Applied to unstructured data, which is the kind of data that exists on our platforms (i.e., free-form text, images, audio, and video), industry anonymization techniques and standards are much less mature. The attributes that make unstructured data identifying are more varied, harder to detect with standard detection tools at scale, and they can be influenced by non-obvious contextual attributes hidden in the data. This means unstructured data can’t be anonymized with 100% accuracy. It has to be measured to show that an intruder would not reasonably be able to find any PII, even if they gained access to the transformed data. We’ve built a framework that aims to address these inherent challenges by defining (a) a set of transformations that can be used to reduce the identifiability of unstructured data while retaining the useful patterns, and (b) a measurement framework that determines how robust the data are to re-identification efforts post-transformation. That framework is described below in detail. What is the Framework and How Does it Work? The framework is implemented through a six-step process. Its exact application varies somewhat by type of unstructured data, and we expect it to evolve alongside AI. The description and examples below focus on textual data. The six-step process is: Remove structured metadata Detect potential identifiers Identifiability risk assessment Remove or replace identifiable information Measure residual identifiability Ring-fence the anonymized data 1. Remove Structured Metadata Before transforming the unstructured data, we strip all structured information and metadata that could link the content back to someone’s account, such as their Instagram or Facebook account name or ID. What’s left is isolated unstructured content with no link to Meta’s ecosystem. This prevents internal ID mappings or other metadata from being used to link transformed data back to the data owner or other users. In the example below, the Facebook Group post and the account of the person who posted it are disassociated from the text, along with their structured identifiers in our systems. 2. Detect Potential Identifiers We then scan the unstructured content for anything that could possibly help identify an individual. We do this by finding and tagging “identifiers,” which include “direct identifiers” which are identifying on their own (e.g., full names, phone numbers, and email addresses), as well as “indirect identifiers,” which are not identifying alone but can become identifying in combination or context (e.g., partial names, imprecise locations, dates of birth, and ages). In the example below, our tools have flagged eight direct identifiers (names, phone numbers, and email addresses) and more indirect identifiers including age, employer, and imprecise location. We do this using a suite of machine learning (ML) and large language model (LLM)-based solutions, some of which we’ve developed in-house. For any given dataset, we configure a set of the best available solutions depending on the type of data. Most often, we use an in-house tool called Privacy Named Entity Recognition (PriNER) for this task. PriNER is a specialized fine-tuned GLiNER model with an mmBERT backbone (an encoder-only language model trained on over 1,800 languages) that identifies and labels exact spans of potentially identifying text. The benefit of this approach is that PriNER can use surrounding context to evaluate whether a span maps to one of our identifiers, rather than relying only on fixed patterns (such as phone number formats). PriNER is also less compute-intensive than LLM inference. Our training and evaluation data combines human-annotated real-world text with synthetic examples to improve coverage of infrequent identifiers, such as passport and Social Security numbers. We’re continuously expanding the languages and identifier types covered, and fine-tuning on complex document types, including longer documents, multi-turn conversations, and text associated with multimodal media like image captions, optical character recognition (OCR) extractions, and audio transcripts. Today, our solution is able to detect 31 granular personal identifier types (shown below) across 63 languages. Names and contact details: full names; email addresses; phone numbers. Accounts and authentication: Meta product identifiers; non-Meta usernames and handles; authentication secrets (such as passwords, API keys, and access tokens). Government identifiers: driver’s license numbers; government-issued IDs; individual tax IDs; passport numbers; resident registration numbers (RRNs); Social Security numbers. Financial identifiers: bank account numbers; payment card numbers; bank routing numbers; cryptocurrency identifiers; international bank account numbers (IBANs). Devices and networks: IP addresses; MAC addresses; mobile equipment identities (IMEIs); mobile identification numbers (MINs); unique device identifiers (UDIDs). Addresses and vehicles: street addresses; GPS locations; license plate numbers; vehicle identification numbers (VINs). Personal details: partial names; ages; dates of birth. General locations and vehicle details: imprecise locations (such as a city); general vehicle identifiers (such as make or model). When we benchmark PriNER against leading identifier detection tools on real user-generated content from Facebook and Instagram, we find that our model performs as well or better than those tools, across most languages and use cases. While we’ve invested heavily in PriNER, we’ve also built a flexible and dynamic system of tools around identifier detection to ensure we are deploying the optimal tools for every data type. For example, we’ve created a fine-tuned version of OpenAI’s Privacy Filter (OPF) trained on Meta’s unique style of data. We also have a set of in-house regular expression libraries and LLM-based detection models that we can deploy, in combination with PriNER. We continually evaluate these different detection configurations to help ensure that our detection performance stays state-of-the-art. Step 5 explains how we measure and hold an internal bar designed to ensure high performance. 3. Identifiability Risk Assessment Once we’ve detected potential identifiers and flagged any data that could contain PII, the next step is to verify if each detection is correct. There’s a chance of false positives such as public location names that contain a full name (e.g., Aéroport de Paris-Charles de Gaulle). There’s also PII that isn’t identifiable on its own, even with surrounding context. For example, referring to someone only by a common first name (e.g., “John”) doesn’t narrow down the identity of a specific individual to a meaningful degree, just as mentioning a “doctor in New York” doesn’t lead to identifying a particular doctor or any of their patients. Identifiability risk assessment helps ensure that we only apply remediations to PII that actually identifies a person. We do this by applying a rule of thumb: If the combination of identifiers in a piece of content could be used to narrow someone down to fewer than 100 people an identifier must be removed or replaced. This threshold is chosen to align with k-anonymity techniques in structured data. The examples below illustrate how our policy would rule under various assessments. Low risk = group size >100, high risk = group size ≤ 100. This check is inherently imprecise because measuring exact population sizes for each open-ended combination of PII is infeasible. So we use LLMs to reason about the group size by assessing the content in full. Leveraging LLMs allows us to operationalize this evaluation effectively at scale, however it’s important to continuously test the effectiveness of such checks in offline evaluations. We also account for inherently public information, i.e., information that is (a) about public figures in a public context (the author is not privy to private information about them), (b) from widely available public media, or (c) about a business (see illustrations below). When this information is already generally available publicly, off of Meta’s platforms, we don’t consider it a privacy loss for the information to be included in the dataset, and we allow it to remain in the data without remediation. In the example below, we would determine that eight of the 14 detected spans are identifiable, shown in red. The other six, shown in green, are not identifying in this example. Personal names and contact details automatically require remediation; home location and employment could identify a person in combination, and also need remediation. Once those details are removed or replaced, “Houston” and “34” can remain because the remediation of other identifiers makes these details too generic to identify the original subject of the post. Court and club information such as “200 Elm Avenue,” “(713) 555-0123,” and their email address is public information. 4. Remove or Replace Identifiable Information After the identifiability risk assessment is complete, we remove all the information flagged as “high risk,” usually by replacing it with synthetic data, though we may also delete or redact the information. We prefer replacement because it keeps data realistic for training. And in the unlikely event some PII passes the identifiability risk assessment, replacement hides it among synthetic data, making it generally indistinguishable to the reader. We don’t use anyone’s known PII for replacement, so overlap with real people is coincidental. And once the replacement is made, the mapping back to the original span of PII is deleted so that the replacement can’t be reversed. Replacing information with synthetic data while retaining the patterns of the original is a complex challenge. We need to be careful, for example not to replace a male name with a female name, or not to introduce a factual mistake that would feed misinformation into the model’s training data. We track how well we are doing by evaluating our replacements across a number of quality axes, including (but not limited to): Axis What We Check Why It Matters Context Preservation The replacement fits the setting; a Lagos address stays Lagos-shaped, “my doctor” doesn’t become “my professor.” If regional names and locations drift toward a generic default, a model will fail to learn a regionally diverse set of patterns, languages, and cultural contexts Semantic Consistency References to the same person move together: name, nickname, username, pronouns. If we replace inconsistently, the text will no longer make sense Factuality Dates, ages and places stay coherent; known facts aren’t replaced with wrong ones. Anonymization should remove who someone is, not corrupt what’s true and publicly known. Coherence Grammar and tone stay intact; a phone number is still shaped like one. Mangled text surfaces later as stilted or malformed output. 5. Measure Residual Identifiability The process in steps 1-4 is inherently imperfect. Even the best detection models can’t catch 100% of identifiers, LLMs can make the wrong identifiability risk assessment call on edge cases, and the replacement process can miss something it was supposed to change, or produce obvious replacements that don’t effectively hide real data. We therefore run an independent test to ensure the “Residual Identifiability Risk” (RIDR) is below a certain threshold. The idea behind RIDR is simple: Any remaining identifiable information (post-transformation) makes the data less anonymous The more hidden the remaining identifiable information is among fake information, the safer it is Our measurement approach ensures that in order to consider a dataset anonymous, the remaining identifiable information must be sufficiently rare, and/or there must be sufficiently high ratio of fake to real identifiers, such that the cost of a “motivated intruder” identifying even one person should be far higher than it is worth. The Motivated Intruder Model We measure RIDR by modeling how a motivated intruder would search the data for PII and estimating how often they would succeed. That requires making assumptions about how an intruder would behave. In our model, we assume that the hypothetical intruder has obtained the entire anonymized dataset. This is unlikely to happen in practice, but we model the scenario to ensure that we hold a very high bar in reducing the data’s identifiability, even under extreme circumstances. We assume the intruder’s goal is to identify as many real people as they can. They know the data has been through the above transformation, so they know some of the personal information they encounter is fabricated. They do not know which pieces are fabricated, which records still describe a real person, or how many such records exist. Given that, we model their behavior as follows. They work through the data in no particular order: With no signal to prioritize, we model as though they pick records at random and read each one in full. They use the best available technology: Given the size of the data we anonymize, we don’t assume that the intruder checks all the data by hand. Instead, we model our risk on the basis that the intruder will use a frontier LLM for their tasks. Within a record, they judge each candidate: The intruder looks for anything resembling personal information, and for each thing they find they make a call: Is this real, or is it one of the replacements? Both steps are imperfect, and we model the process assuming they will overlook some real information and mistake some of the fake identifiers for real information. Anything they judge to be real, they try to verify: Deciding whether a name, a place, or a date describe an actual person requires corroboration from outside the dataset, and it costs real time and/or money to successfully verify a real identity. If their verification attempt shows the data to be fake, the attempt fails but the time and cost are spent anyway. If the attempt succeeds, they will have some identifiable information in hand to exploit. They are not infinitely patient: Given the above cost, we assume the intruder will have some cost-driven patience budget for dealing with verifications. Within a single record, we assume they will tolerate only so many failed attempts before setting it aside and moving to the next record. Across the dataset, we likewise assume they will abandon the attack altogether if they find that most of the records contain only fake information. Perfect identifier detection: The intruder detects all identifiers (synthetic or real) and never detects anything that is not an identifier. This is a very unrealistic but conservative assumption, it makes the attack much stronger but simplifies the treatment of the problem. This is one among several models of intruder behavior that we could test, and we plan to continually update which models we test to ensure that the framework is robust to a number of different intruder behaviors. For example, we’ve chosen to focus on a model in which the intruder attacks the dataset at scale, with reasonable access to widely available external sources. We assume that the intruder is not skilled in investigative or detective work, that they have finite resources for the attack, and that they don’t have a predefined set of targets they are attempting to de-anonymize. We also assume that the primary way the attack is conducted is by searching for identifiable information, and not from other indirect methods such as writing style inference. We believe that data that is robust to the random, scaled attack model we’ve chosen is very likely robust to several other types of attacks, and we intend to actively test this hypothesis and adjust our attack model if needed. Residual Risk Measurement RIDR estimates how often a motivated intruder with the above behavior would be successful in identifying real individuals. It’s the number of identifiable documents an intruder would discover before running out of patience, as a proportion of the full dataset: Where: Extractable Prevalence is the share of records where we estimate an intruder would discover identifiable records if they scrutinized each one individually, according to the above behavioral model. Patience Burn Rate is the share of records where an intruder would be forced to spend costly time and money verifying information they judged to be real, but turns out to be fake. P is the maximum patience of the intruder, i.e., how much wasted effort they tolerate before abandoning the dataset, expressed as a share of the total dataset. For example, P=20% assumes the intruder would abandon the attack once they’ve wasted verification efforts on 20% of the records. The min function caps the effect of the patience parameter in cases where there is not enough fake information to exhaust the intruder’s patience. For example, if P=20%, but Patience Burn Rate is only 10%, we would assume the intruder would eventually make their way through the entire dataset and discover all possible identifiable information. Unpacking the Formula The RIDR formula becomes more complex as we estimate the values for these key terms. For example, we can look at Extractable Prevalence as the average probability of extracting a real identity from a given document, or Extractable Prevalence = AVG(Pextract). And we can look at Patience Burn Rate as the average probability that the document burns patience, or Patience Burn Rate = AVG(Pburn) Pextract and Pburn are not quite as simple as counting rows with identifiable information and ones without, because an intruder may discover multiple potential identities within one document, and each of these may require an independent attempt at verification. Similar to the patience burn rate at the dataset level, we assume the intruder has a patience burn rate at the document level, expressed as k,which is the number of failed verification attempts the intruder will tolerate within a document before moving to the next document. Pextract is then the chance that one document gives up a real identity before failing k attempts. Pburn is the chance that all k attempts fail for a given document. That gives us: Where: Pattempt = the probability that a document triggers at least one attempt by the intruder (i.e., at least one instance is recognized as real PII, correctly or incorrectly). Pyield = the probability that an attempt is successful. Those two formulas model the attempts as a Bernoulli race: Each attempt is treated as independent of the others, successful with a fixed probability Pyield. The record gives up an identity if a successful attempt arrives before k failures, and burns patience if k failures arrive first. Treating the attempts as independent is an approximation: the intruder really works through a finite set of identifiers, so an attempt spent on verifying a replacement can serve to eliminate the replacement from the overall pool of identifiers that remain, making what remains a potentially richer pool. It is exact at k of 1, where nothing has been depleted yet, and it converges to exact as records hold more identifiers. We calculate Pattempt and Pyield by observing the actual rate of real identifiable information and the actual rate of fake identifiable information that exists in the dataset post-transformation, and making an assumption about the rate at which an intruder would be able to spot the real versus the fake without costly verification. That gives us: Where: nreal = real identifiable instances we failed to detect or replace. nsynth = the identifiable instances we successfully replaced with synthetic identifiers. Areal = the rate at which an intruder correctly identifies a real identifiable instance as real. Asynth = the rate at which an intruder correctly identifies a fake identifiable instance as fake (without costly verification). Pyield carries an approximation too. How many identifiers of each kind actually draw the intruder’s attention in a given record is random, so the successful share of what they attempt is random too, and the formula uses the expected counts rather than the realized ones. This is a plug-in approximation. It also converges as the counts grow, since they settle onto their averages. Ultimately, the RIDR formula above can be calculated with these six variables: nreal, nsynth, Areal, Asynth , P, and k. The last four of these are assumptions that we make about the intruder’s abilities and behavior. But nreal and nsynth are real results that must be measured from the data itself. Judge Assessment To estimate nreal and nsynth, we sample the transformed data and evaluate its identifiability through an LLM judge, calibrated to a human-annotated “golden dataset,” to determine how much identifiable information remains. Sampling lets us use the highest-compute method available, generally the most powerful frontier LLM, to replicate a highly informed human’s assessment. Calibration corrects for known biases versus a human ground truth. We tell the judge what has already been replaced so it doesn’t mistake synthetic data for real remaining identifiers. The judge assessment process, shown below, gives us an estimate of nreal and nsynth to plug into the RIDR formula. RIDR Sensitivity and Thresholds We set a threshold for RIDR that must be verified after the anonymization transformation in order to consider the data anonymous. In general, we use RIDR ≤ 1% as the point at which a successful attack on the data becomes impractical. What this threshold does in practice is ensure that our rate of recall (our success in detecting and successfully remediating the true identifiable instances in the data) throughout steps 2-4 is sufficiently high. A higher recall is what necessarily results in a low nreal and a high nsynth , resulting in a low RIDR. As you can see below, the rate of recall that is required to meet the 1% threshold varies depending on how prevalent identifiable information is in the data to begin with: At low prevalence, identifiable information is rare enough that we don’t need as high a recall for identifiability to be rare in the transformed data. But at high prevalence levels, a much higher rate of recall is required. The table below shows that 1% in general is a very high bar, often requiring 95%+ recall at high levels of prevalence. RIDR Values at Varying Identifiable Share (Prevalence) and Identifier Detection Recall Rates Passes 1% bar Does not pass 1% bar Identifiable share \\ recall 90% 95% 97% 98% 99% 99.5% 99.9% 100% implied recall for the bar 10% 1.3133% 0.6801% 0.4141% 0.2781% 0.1401% 0.0703% 0.0141% 0.0000% 92.52% 20% 2.6265% 1.3602% 0.8281% 0.5562% 0.2802% 0.1406% 0.0282% 0.0000% 96.36% 30% 3.9398% 2.0403% 1.2422% 0.8343% 0.4203% 0.2110% 0.0423% 0.0000% 97.60% 50% 6.6667% 3.1579% 1.8557% 1.2245% 0.6061% 0.3015% 0.0601% 0.0000% 98.36% Note: The RIDR calculation is based on P=20%, k=1, Areal=75%, Asynth=75%. Assumes ~3 identifiable instances per record with >=1 identifiable instance, following a Poisson distribution. The recall bar also remains high in different configurations of the motivated intruder model parameters. The chart below shows that decreasing the patience tolerance, for instance, does not significantly decrease the recall bar. Notes: Fixed assumptions: Areal =75%, Asynth =75%; 0% false positives; identifier-count mean parameter 3, dispersion 1.5. For each color, the curves overlap until the patience budget limits the search. The required recall then levels off: dotted for 10%, dashed for 20%. The solid 50% curve does not level off in the range shown. With identifier counts capped at 60 and no false positives, k = 100 is effectively unlimited. Our RIDR formula and the 1% bar are therefore a conservative measure of the residual risk in a number of ways: They assume an intruder would have 75% accuracy (Asynth ) in spotting synthetic data prior to verification. We think this likely overstates the intruder’s ability, particularly for things like names. They assume an intruder would have perfect recall of detecting all the PII that remains in the data. In fact, the PII that remains after our transformations is the hardest to detect, and an intruder is also likely to struggle to find them all without deploying extremely costly means. RIDR assumes identifiable instances are binary, and does not account for variation in the group size. Many of the identifiable instances discovered by an intruder will reveal a group of candidates up to 100 that would require further verification and cost, which is not accounted for. RIDR does not account for the opportunity for actual harm. In fact, many instances of identifiability do not provide an opportunity for the individual identified to be harmed. For example, if an intruder discovers a real name in the data with no additional information or private context, they’ve uncovered nothing to exploit. This means that the actual harm-weighted residual risk of the data is strictly lower than what is measured by RIDR. Taken together with the high recall threshold that the 1% bar requires, the possibility of re-identification and exploitation in a dataset that meets this threshold is very low. 6. Ring-Fence the Transformed Data At this point the replacements we’ve made are irreversible with respect to the resulting dataset in isolation. All structured metadata has been removed, making it impossible to trace a record back to its original poster, or to the group it was posted in, using any structured ID fields. And the mapping from the original unstructured identifiers to the replacement data has been deleted. However, it’s still possible for the anonymization to be undone by looking at the original data that’s retained in our systems, separate from the anonymous data. This presents two risks that need to be addressed before we can consider the data to be fully anonymous: The process that is engaged on the anonymous data could be contaminated with the original data. The people with access to the anonymous data could look up the originals We work to prevent these scenarios with a combination of technical and policy-based controls. For example, when we use this framework to anonymize data for model training, the data goes through a data compliance platform that is designed to ensure that only content that clears planned mitigations can get through. When we decide to anonymize training data, this would mean that the data is allowed in only after it is certified to have met the RIDR bar. Data not meeting the bar, would not be considered compliant by default and would not be permitted to enter the training pool. Additionally, we run targeted table-lineage checks before ingestion into that platform, looking for joins that could attempt reconnecting transformed data with the original records. We also aim to ensure that Meta employees cannot access the originals to “look up” any true identities. Our user data policies explicitly prohibit re-identification. Access to all tables — including original records, temporary/intermediate tables, and the resulting anonymous data — is governed by the system-enforced permissions and requires a documented business purpose and approval under the applicable access rules. These controls exist on top of the existing Meta-wide security protections, preventing unauthorized access or abuse by malicious internal and external actors. Navigating Data Quality Trade-Offs Even the best technology that detects and removes PII from unstructured data isn’t 100% accurate. That means that pushing for perfection can lead to overcorrection, or replacing entities that we don’t mean to. Overcorrection can be detrimental to the data’s usefulness in model training. This means that every form of anonymization, including the framework presented here, carries trade-offs between the scope of PII removal, impact on the quality of the training data, and compute cost. We navigate these trade-offs by applying different frameworks as appropriate, depending on the likelihood of harm of the data involved. In practice, we either apply the framework described in this post, or one of several variant techniques. In the table below we show a side-by-side comparison with two potential variant techniques: direct identifier removal and synthetic data generation. Types of Privacy-Enhancing Techniques Direct Identifier Removal For less privacy-relevant data — e.g., data from our platforms where users are already expecting it to be used in Meta’s model training, but may contain PII that we don’t want our models to learn. Anonymization (framework described in this blog) For more privacy-relevant data — e.g., data that cannot be used in its original form, and requires comprehensive transformation to be suitable for training. Synthetic Data Generation For the most privacy-relevant data, where Meta cannot and does not access the original content. Transformation Steps Applied Structured Data Removal ✓ ✓ N/A: Original content is not used. Instead, we augment our training and evaluation processes with synthetic data. Direct Identifier Replacement ✓ ✓ Identifiability Risk Assessment ✓ ✓ Indirect Identifier Replacement ✓ RIDR measurement ✓ Outcomes and Trade-Offs Impact on quality of the data for model training Small: Removing or replacing direct identifiers for non-public individuals rarely leads to quality loss. Numeric identifiers are structurally easy to replace. Medium: More replacements are harder to make consistent contextually and grammatically, typically higher quality regression is seen when anonymization is applied. High: Datasets only directionally resemble the original data, with large distribution shifts. Compute cost required to conduct the transformation Medium High Very High Here’s an example output from each of these techniques applied to the same data: The Path Forward Unstructured data anonymization remains a hard problem for the industry to solve, requiring layers of transformation, measurement and safeguards. No framework is perfect, but we’ve worked hard to build something that is effective in removing PII to the point where the possibility of re-identification, whether by an external intruder or through internal attempts to reverse the process, is very low. This framework is designed to evolve. As model capabilities advance, both our mitigation techniques and the methods available to a motivated intruder will improve. We will continuously evolve these techniques, including how we measure RIDR, how we model attack behaviors, and where we hold the RIDR bar, as needed to ensure that we continue to hold a high standard whenever we anonymize. We also intend to apply this framework to non-textual unstructured data, including images, audio, and video, and plan to share more information in the future as our techniques mature. Acknowledgments This publication would be impossible without the hard work of the anonymization team over the last few years. Thank you to Mubashwir Alam, Geo Badita, Nikita Bakanchev, Sara Beja, Lucas Bernardi, Andrey Golda, Sagar Gupta, Tanuj Gupta, Cristina Ivanov, Shaleen Kalsi, Norbert Keresztes, Shiv Kushwah, Kah Hin Lai, Hossam Mossalam, Kien Nguyen, Nivedita Rufus, Harkirat Sachdeva, Georgii Satosov, Alex Sibiryakov, Alex Uslontsev, Brandon Vo, Marinos Vomvas, Sean Wang, Tomasz Wołcyrz, and Ruochi Zhang for doing the work and seeing it through, and to Shashank Bezgoan, Alexander Kirsanov, Sebastian Poehlmann, Ananth Raghunathan, Yuqiong Sun, Haozhi Xiong, and Raj Yadav for their leadership and support. We’re also grateful to the former teammates and collaborators who helped shape this work along the way. We want to thank our partners for providing really thorough feedback and support when writing this: Leonardo Chain de Oliveira, Magdalena Delgado-Friedman, Shirin Eghtesadi, Christy Harris, Ashley Hunter, Chrystal Szeto, and Emil Vazquez. Lastly, we want to thank leaders across Meta for their support for the team’s mission: Craig Cook, Nathan Davis, Olivia Grace, Chinmay Karande, Arash Nikkar, Oliver Pell, Zef RosnBrick, Steve Satterfield, and Rob Sherman. The post A Framework for Anonymizing Unstructured Data appeared first on Engineering at Meta.",
+      "topics": [
+        "devtools-infra"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/c56be5a6-611a-4f40-9c0c-d11685acf744",
+      "title": "Meta's Muse Video 2 Tops 5 Leaderboards at 43% Below Rival Prices",
+      "url": "https://alphasignal.ai/news/meta-s-muse-video-2-tops-5-leaderboards-at-43-below-rival-prices",
+      "author": "Meta",
+      "publishedAt": "2026-12-17T00:31:33.000Z",
+      "content": "Meta's new video model tops five of six Artificial Analysis leaderboards and undercuts rivals on price, with 720p clips up to 30 seconds and native audio. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/181b8204-5fe8-4f74-9881-922e010fec21",
+      "title": "Kettu Brings 40 Coding Agents Like Claude and Codex Into One Desktop",
+      "url": "https://alphasignal.ai/repo/kettu-brings-40-coding-agents-like-claude-and-codex-into-one-desktop",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-17T01:02:03.000Z",
+      "content": "Kettu packs Claude Code, Codex, OpenCode and 40+ other terminal coding agents into one desktop window with git, approvals, and mobile remote control. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50928992",
+      "title": "PgBouncer 1.26.2 fixes 10 CVEs, including login with the password 'MD5'",
+      "url": "https://www.pgbouncer.org/changelog.html#pgbouncer-126x",
+      "author": "wondersky",
+      "publishedAt": "2026-12-17T01:12:08.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 102,
+      "comments": 12
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p70#a261216p70",
+      "title": "Trump says Amazon and Microsoft will be allowed to sign the White House's voluntary AI safety accord, signed by Nvidia, OpenAI, Meta, and others in September (Reuters)",
+      "url": "https://www.techmeme.com/261216/p70#a261216p70",
+      "author": null,
+      "publishedAt": "2026-12-17T01:15:02.000Z",
+      "content": "Reuters: Trump says Amazon and Microsoft will be allowed to sign the White House's voluntary AI safety accord, signed by Nvidia, OpenAI, Meta, and others in September — US President Donald Trump said on Wednesday that Amazon (AMZN.O) and Microsoft (MSFT.O) will sign the White House Accord on Super Intelligence.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/4d597ae3-23d1-473a-8c2f-da7f80c4b714",
+      "title": "GitHub Adds Commit-Linked Artifacts so Agents Can Review Their Own Code",
+      "url": "https://alphasignal.ai/news/github-adds-commit-linked-artifacts-so-agents-can-review-their-own-code",
+      "author": "GitHub",
+      "publishedAt": "2026-12-17T01:25:08.000Z",
+      "content": "GitHub pull requests get a new Artifacts tab for commit-linked Markdown and interactive HTML reports, giving agents and humans a dedicated place to attach evidence. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p71#a261216p71",
+      "title": "A State Department memo in June warned of \"industrial-scale\" AI chip diversion to China worth $1.2B+; source: Commerce \"took no action\" on 12 flagged companies (Josh Boswell/CBS News)",
+      "url": "https://www.techmeme.com/261216/p71#a261216p71",
+      "author": null,
+      "publishedAt": "2026-12-17T01:55:14.000Z",
+      "content": "Josh Boswell / CBS News: A State Department memo in June warned of “industrial-scale” AI chip diversion to China worth $1.2B+; source: Commerce “took no action” on 12 flagged companies — State Department officials in Taiwan were sounding alarms six months ago over what they deemed the failure …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/3742fb8e-1d7b-4cc1-8aad-4001d7579c59",
+      "title": "Thinking Machines Opens Inkling 2 Mini Base for Custom Fine-Tuning",
+      "url": "https://alphasignal.ai/model/thinking-machines-opens-inkling-2-mini-base-for-custom-fine-tuning",
+      "author": "Thinking Machines",
+      "publishedAt": "2026-12-17T02:02:46.000Z",
+      "content": "Thinking Machines dropped the pre-post-training checkpoint of its 26B looped transformer, giving researchers raw access to a novel depth-reuse architecture. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p72#a261216p72",
+      "title": "Sources: Howard Lutnick did little in response to a March warning from staff that billions of dollars of Nvidia chips were being illegally diverted to China (Wall Street Journal)",
+      "url": "https://www.techmeme.com/261216/p72#a261216p72",
+      "author": null,
+      "publishedAt": "2026-12-17T02:20:00.000Z",
+      "content": "Wall Street Journal: Sources: Howard Lutnick did little in response to a March warning from staff that billions of dollars of Nvidia chips were being illegally diverted to China — Commerce secretary is set to testify Thursday before Congress, where he will face questions about his department's handling of chip exports",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "latent-space",
+      "externalId": "urn:latent-space:post:pod_ep_01a281bc-e138-73a1-b0ea-caac4bda0caf",
+      "title": "🔬 A GPU for Biology — Adrian Veres & Sam Sinai, Dyno Therapeutics",
+      "url": "https://latent.space/p/dyno/",
+      "author": "Latent.Space",
+      "publishedAt": "2026-12-17T02:22:56.000Z",
+      "content": "What’s the most valuable thing an AI model can do for a biologist? Sam Sinai has a pretty good answer. Save them an experiment. Sam and Adrian Veres were roommates long before they were cofounders. At Dyno Therapeutics, they’ve spent years on a deceptively simple question. If you know which cells need a genetic medicine, how do you get it to them? Adrian compares their lab to a GPU. The interesting part of running so many experiments in parallel is what you learn from all the misses. Sam sees an alignment problem. You can get very good at predicting what happens in the lab and still be wrong about what happens in a patient. Join Brandon Anderson and RJ Honicky for this edition of AI for Science. If you can, watch the full conversation on YouTube for the visuals. In this episode Why a failed experiment can be worth more than another hit The difference between a faster prediction and a shorter research cycle Why Sam thinks about human relevance as an alignment problem Could Dyno solve delivery so well it puts itself out of business? What scientists still have to do after an agent finishes its work The Anthropic collaboration and what a biology benchmark misses What “genetic agency” would mean for patients and their families Show notes Adrian Veres (@adrianveres), cofounder and Chief Scientific Officer Sam Sinai (@samsinai), cofounder and Head of Machine Learning Dyno Therapeutics Chapters 00:00 One protein, 700 letters 01:27 Meet Adrian Veres and Sam Sinai 02:01 Can a model save you an experiment? 05:30 What a hit looks like in a sea of misses 08:21 What counts as genetic medicine? 12:06 A computer scientist’s view of gene therapy 14:50 What animal studies can tell us about humans 16:25 Sam’s alignment problem 20:47 Adrian’s GPU analogy 26:50 What would it take for Dyno to put itself out of business? 29:02 What genetic medicine can learn from surgery 40:08 Why the brain is a special case 46:37 What clinical trials can teach a model 51:23 Where foundation models fit 58:39 Working with patient families 1:01:52 Where AI agents save scientists time 1:10:04 The bitter lesson meets the lab 1:11:51 From roommates to cofounders 1:30:16 What makes a measurement trustworthy? 1:36:04 Benchmarking with Anthropic 1:45:41 What the field gets wrong about genetic medicine 1:50:53 What Sam means by genetic agency",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p73#a261216p73",
+      "title": "Resy, a restaurant reservation platform, has experienced service disruptions since early Wednesday after detecting \"suspicious activity\", affecting 20K+ clients (New York Times)",
+      "url": "https://www.techmeme.com/261216/p73#a261216p73",
+      "author": null,
+      "publishedAt": "2026-12-17T02:55:01.000Z",
+      "content": "New York Times: Resy, a restaurant reservation platform, has experienced service disruptions since early Wednesday after detecting “suspicious activity”, affecting 20K+ clients — The dining world was scrambling for solutions as the Resy platform dealt with an unexpected outage. The cause was not immediately clear.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/d97d2ccc-7af2-4551-9b70-0063584befff",
+      "title": "Tencent's Hy Image 3.5 Ships Transparent Output and 30% Capability Boost",
+      "url": "https://alphasignal.ai/news/tencent-s-hy-image-3-5-ships-transparent-output-and-30-capability-boost",
+      "author": "Tencent Hy",
+      "publishedAt": "2026-12-17T02:56:16.000Z",
+      "content": "Tencent's new image model adds transparent PNG output, cohesive image sets, and point-and-edit controls, with 2K generations priced at $0.032. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/e073f65a-55d9-4fa7-acc7-5ce8bb4f4f13",
+      "title": "UT Dallas' PMI-OE Beats Every Baseline Catching AI Agent Failures",
+      "url": "https://alphasignal.ai/paper/ut-dallas-pmi-oe-beats-every-baseline-catching-ai-agent-failures",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-17T03:03:05.000Z",
+      "content": "A new training-free method turns scattered step-level doubts into a calibrated distribution over final answers, improving failure detection across nine agent settings. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p74#a261216p74",
+      "title": "Chicago-based Coinflow, which lets merchants accept traditional payments and settle them via stablecoins, raised $42M led by HSG in July at a $500M+ valuation (Camila Grigera Naón/Fortune)",
+      "url": "https://www.techmeme.com/261216/p74#a261216p74",
+      "author": null,
+      "publishedAt": "2026-12-17T03:15:01.000Z",
+      "content": "Camila Grigera Naón / Fortune: Chicago-based Coinflow, which lets merchants accept traditional payments and settle them via stablecoins, raised $42M led by HSG in July at a $500M+ valuation — AI agents can now find and buy a product in seconds, but paying the merchant can still take days.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p75#a261216p75",
+      "title": "The literary industry may hurt its credibility and help cheaters by rejecting AI detectors like Pangram as unreliable or biased, despite their accuracy (Gilad Edelman/The Atlantic)",
+      "url": "https://www.techmeme.com/261216/p75#a261216p75",
+      "author": null,
+      "publishedAt": "2026-12-17T03:40:01.000Z",
+      "content": "Gilad Edelman / The Atlantic: The literary industry may hurt its credibility and help cheaters by rejecting AI detectors like Pangram as unreliable or biased, despite their accuracy — People who claim that AI detectors don't work are the best friends a chatbot author could ask for. — Literary journals and award committees …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p76#a261216p76",
+      "title": "Sources: Anthropic suspended its work with Mercor after a late November cyberattack on the AI data company that also prompted Google to pause its partnership (Richard Nieva/Forbes)",
+      "url": "https://www.techmeme.com/261216/p76#a261216p76",
+      "author": null,
+      "publishedAt": "2026-12-17T04:00:13.000Z",
+      "content": "Richard Nieva / Forbes: Sources: Anthropic suspended its work with Mercor after a late November cyberattack on the AI data company that also prompted Google to pause its partnership — After a cyberattack hit Mercor late last month, Google paused its work with the startup as well, Forbes earlier reported.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/3ef524fb-99d3-4ffe-ad28-45afaf5a89e4",
+      "title": "RePixel Brings Private Open-Source Image Upscaling to Rust Desktop",
+      "url": "https://alphasignal.ai/repo/repixel-brings-private-open-source-image-upscaling-to-rust-desktop",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-17T04:03:14.000Z",
+      "content": "A Rust-based desktop app brings Real-ESRGAN and Kandinsky image upscaling to your Mac, with no cloud, account, or subscription required. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p77#a261216p77",
+      "title": "Filing: Allstate says it believes AI-driven cyberattacks starting on November 18 led it to take applications offline (Sarah Perez/TechCrunch)",
+      "url": "https://www.techmeme.com/261216/p77#a261216p77",
+      "author": null,
+      "publishedAt": "2026-12-17T04:15:01.000Z",
+      "content": "Sarah Perez / TechCrunch: Filing: Allstate says it believes AI-driven cyberattacks starting on November 18 led it to take applications offline — After telling employees its massive systems outage was “necessary,” Allstate on Tuesday finally admitted as to why: The company had experienced a cyberattack.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p78#a261216p78",
+      "title": "X announces that X Money is now available to all US users, after launching it in July to US Premium and Premium+ subscribers (Zac Hall/9to5Mac)",
+      "url": "https://www.techmeme.com/261216/p78#a261216p78",
+      "author": null,
+      "publishedAt": "2026-12-17T04:20:01.000Z",
+      "content": "Zac Hall / 9to5Mac: X announces that X Money is now available to all US users, after launching it in July to US Premium and Premium+ subscribers — X announced today that X Money is now available to all US users. That includes folks who don't pay for X. — X's Apple Cash competitor launched in July …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261216/p79#a261216p79",
+      "title": "Docs: Google executives said it was too much of a \"boy scout\" in its strategy promoting Gemini to kids, telling workers to \"stop playing nice\" and go \"hardcore\" (Julia Love/Bloomberg)",
+      "url": "https://www.techmeme.com/261216/p79#a261216p79",
+      "author": null,
+      "publishedAt": "2026-12-17T04:40:03.000Z",
+      "content": "Julia Love / Bloomberg: Docs: Google executives said it was too much of a “boy scout” in its strategy promoting Gemini to kids, telling workers to “stop playing nice” and go “hardcore” — Some Google employees were uncomfortable with the company's aggressive plan to push …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25179v1",
+      "title": "AlignDiag: Stage-Aware Multi-Source Diagnosis for Cross-Hardware Training Migration",
+      "url": "https://arxiv.org/abs/2612.25179",
+      "author": "Tianyi Zhou, Zhixin Wang, Junwei Chen, Siyuan Feng",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Large language model training increasingly spans accelerator generations and vendors as model development outpaces datacenter renewal. Common frameworks make such migration practical, yet backend-specific implementations can introduce legitimate numerical differences under finite-precision arithmetic. Meanwhile, similar losses may conceal internal faults whose effects propagate through subsequent computations. Reliable diagnosis must distinguish permissible drift from material errors and separate their sources from downstream effects. We introduce AlignDiag, the first staged multi-source diagnostic framework for training migration. It builds a contract-grounded evidence library that distinguishes noise, permitted drift, and controlled faults while preserving their provenance and lineage. Building on this structured evidence, a semi-automated procedure selects role-aware rules without using evaluated metrics to define labels. With these rules fixed, AlignDiag automatically detects material divergence, localizes multiple error sources through iterative intervention, and uses targeted replay to verify their effects on downstream computations. Across our experiments, we organize 5,861 comparison pairs into 844 controlled groups covering expected variation and injected faults. Overall, AlignDiag achieves 98.61% accuracy distinguishing drift from faults. In prospective evaluations across GPU and NPU platforms, AlignDiag recovers injected source sets and validates endpoint recovery through joint interventions and individual withdrawals. When all sources are initially visible, multi-source localization reduces scans by 36.0% over a one-at-a-time strategy while preserving complete source recovery.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25183v1",
+      "title": "SIRCL: Systematic Prompt Design for Single-Inference Root Cause Localization in Microservices",
+      "url": "https://arxiv.org/abs/2612.25183",
+      "author": "Yifang Tian, Yiran Li, Ruiwu Liu, Yifeng He, Hans-Arno Jacobsen",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Root cause localization (RCL), which pinpoints the faulty service during a microservice incident, is a central AIOps task that must be accurate, fast, and inexpensive enough to run routinely at scale. Recent LLM-based RCL methods often rely on multi-turn agentic workflows that drive a model through tool use and intermediate analysis; these workflows can be effective, but require many calls and large token budgets per incident. Fine-tuned methods instead require labeled incidents and model-training overhead. We ask how far a single inference with a frozen language model can go when the prompt itself is systematically designed. We present SIRCL, a prompt-design framework for single-inference RCL that compiles heterogeneous telemetry into one prompt for one frozen-model call. SIRCL casts prompt construction as a search over five decisions governing both telemetry evidence and reasoning instructions, and fixes each decision through a sequential selection protocol with paired significance tests. On four held-out test sets, Qwen3.5-9B, an open-weight 9B model, reaches 0.596 MRR with the selected SIRCL design, exceeding the strongest external baseline by +0.129 while consuming far fewer tokens than agentic pipelines. The fixed design transfers across seven LLM backbones, and a per-decision analysis shows what evidence the prompt should contain and how that evidence should be shaped.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25206v1",
+      "title": "AscendArena: Can Coding Agents Optimize Production-Grade NPU Kernels?",
+      "url": "https://arxiv.org/abs/2612.25206",
+      "author": "Zixiao Huang, Jiehao Wu, Chuyun Shen, Wenhao Li, Huiting Shen, Junjie Sheng, Congliang Chen, Tian Ding, Ruoyu Sun, Xiangfeng Wang",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Production kernel optimization aims to improve an existing implementation while preserving its interfaces and tested behavior and controlling performance regressions across workloads. Evaluating coding agents in this setting requires a shared starting implementation and a case-aware acceptance rule. We introduce AscendArena, a repository-level optimization benchmark of 101 vendor-maintained AscendC operators from the official CANN libraries, spanning eight categories. Agents edit implementation and necessary build files; frozen references, bindings, and cases support staged correctness checks and profiling on Ascend 910B hardware. A patch that passes the correctness checks achieves robust success when aggregate speedup exceeds 1.05 and every profiled case has speedup at least 0.95. Across six model-harness configurations, robust successes range from 12 to 50 operators. Their combined coverage is 59, with five operators succeeding under all six configurations. The higher-scoring harness differs between the two shared models. Of 191 aggregate-gain results, 16 breach the per-case regression floor. AscendArena connects repository-level code changes to correctness, aggregate speedup, and per-case performance, providing a common evaluation resource for NPU optimization agents.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25218v1",
+      "title": "Orbital AI over Space Computing: Opportunities, Challenges, and Sustainable Architectures",
+      "url": "https://arxiv.org/abs/2612.25218",
+      "author": "Long Chen, Cheng Pan, Zhe Chen, Zheng Lin, Haoyuan Zhao, Yi Ching Chou, Hao Fang, Cong Zhang, Jiangchuan Liu",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "The growing energy demand of artificial intelligence (AI) is motivating interest in space computing powered by virtually unlimited solar energy. Recent advances in Low Earth Orbit (LEO) mega-constellations provide a natural foundation for this vision. Their significance, however, extends beyond merely relocating computation workloads from ground to near-Earth space. We advocate Orbital AI as a constellation-scale, orbit-native AI paradigm that coordinates learning, inference, and autonomous decision-making across space--ground platforms. We emphasize that orbital conditions should be treated as architectural primitives rather than after-the-fact constraints, given the dual role of the Sun: both as the primary source of locally harvested orbital energy and a driver of radiation and space weather risks that can disrupt computing and increase energy stress. We systematically examine the Radiation-Adaptive Space Computing Continuum, an orbit-aware space computing architecture that seamlessly combines predictive workload migration, shared orbital energy, and federated space-ground orchestration to sustain Orbital AI under changing environmental and resource conditions. We discuss its design principles, enabling technologies, and open challenges toward future 6G-integrated orbital computing.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25237v1",
+      "title": "Dynamic LLM Routing: When to Admit a New Model?",
+      "url": "https://arxiv.org/abs/2612.25237",
+      "author": "Ruijiang Dong, Zesheng Ye, Jianzhong Qi, Feng Liu",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "To leverage newly released Large Language Models (LLMs) cost-effectively, dynamic routing methods onboard new LLMs using observations of whether they answer the queries correctly (i.e., correctness observations). Such observations may mislead the routers to redirect queries from existing LLMs that would answer correctly to a new LLM that answers incorrectly. Consequently, this worsens the overall system accuracy. However, existing dynamic routing methods focus solely on router updating, leaving the deployment decision: whether to admit a candidate LLM, unaddressed. To bridge this gap, we propose the Dual-Evidence Admission Filter ($E^2$-Filter), an admission decision method that can operate on top of existing dynamic routing methods. $E^2$-Filter combines pool-history evidence with self-simulated evidence. The former quantifies the reliability of predicted routing gains using residuals from pseudo-onboarding trials; the latter uses the candidate LLM's observations to assess whether redirecting queries to the candidate improves accuracy. These dual-channel evidences are then jointly used to determine whether to admit the candidate. Experiments across multiple benchmarks and routing methods demonstrate that $E^2$-Filter reduces harmful model admissions while retaining beneficial routing updates.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25255v1",
+      "title": "Auto-KForge: Agentic Kernel Generation for Heterogeneous AI Accelerators",
+      "url": "https://arxiv.org/abs/2612.25255",
+      "author": "Ankita Nayak, Burak Bartan, Taras Sereda, Natali\\k{e} Serrino",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Heterogeneous deployments need high-performance kernels for the same operators on every backend in the mix, and each new architecture ships ahead of the hand-tuned libraries that provide them. The techniques that make a new architecture fast are sparse in model weights and scattered across vendor documentation, so a coding model given an unfamiliar target clears the correctness bar and stops well short of the hardware. Reported speedups do not show how much of that gap remains, and they say even less about whether a kernel is deployable. We present Auto-KForge, a production kernel generation system driven by autonomous coding agents. It pairs the agent with a remote verification worker that compiles, verifies, and times every candidate on real hardware and records each attempt for later analysis, while a skill-synthesis pipeline distilled from hardware documentation adapts the same system to each backend. Three objectives then separate a benchmark pass from a deployable kernel, and Auto-KForge builds a mechanism for each. Capability is measured as attainment against a modeled speed-of-light rather than a speedup over a baseline of unknown strength. Correctness is enforced as the intended numerical contract rather than a loose tolerance. Coverage is optimized across the deployed shape distribution rather than a single tuned configuration. We report results on two accelerator families, including a fused attention kernel on NVIDIA Blackwell that reached roughly 3x a tuned Triton reference and a PagedAttention kernel in HIP on AMD MI350X that raised prefill throughput by 35% end to end. We close with the lessons that generalize, including what a reported kernel generation result should make legible.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25258v1",
+      "title": "FlowMatch-Parallel: Low-Latency Multi-GPU Temporal Parallelism for Flow Matching Inference",
+      "url": "https://arxiv.org/abs/2612.25258",
+      "author": "Hongjin Lin, Kexin Chen, Zhiyong Wang",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Flow Matching (FM) inference uses only a few dozen sampling steps, yet sequential state dependencies still constrain single-job latency. We find that Classical Parareal scales poorly in this low-step regime because cross-partition boundary propagation exposes substantial GPU waiting, while FM trajectories exhibit pronounced temporal heterogeneity in numerical sensitivity, with interval rankings that remain stable across sampled inputs. We present FlowMatch-Parallel, which combines an online Exactness-Gated Parareal Pipeline (EGPP) with a Flow-Aware Offline Planner. EGPP uses Dependency-Ready Propagation and Exactness-Gated Skipping and Retirement to shorten the dependency-critical execution path without changing the Parareal update. The Planner applies Heterogeneous Solver Assignment (HSA) and Partition Rebalancing (PR) to reduce and rebalance fine-solver work, selecting cached plans through risk screening and endpoint verification. On eight GPUs, the complete EGPP+HSA+PR configuration (Full) achieves 2.45x to 2.61x speedup across four 24-step CFM workloads and 3.19x on 32-step SD3.5 Large. EGPP reduces eight-GPU dependency stall from 40.04% to 0.41%. Across CFM workloads, paired endpoint errors remain small; CFM FID and SD3.5 FID/CLIP evaluations further characterize generation quality alongside the measured speedups.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25263v1",
+      "title": "Think harder, not hotter? Temperature and reasoning effort in LLM unit test generation",
+      "url": "https://arxiv.org/abs/2612.25263",
+      "author": "Simon Leunig",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Context: Unit-test generation with large language models means choosing a temperature and, for reasoning models, an effort level. Studies usually fix the first, omit the second, and judge tests by coverage or mutation score. Objective: We measure their effect on six outcomes: line and branch coverage, mutation score, pass rate, and historical-bug detection on whole files (strict) or tests passing on fixed code (green). Method: Six models produced 41,730 generations for 107 single-function BugsInPy bugs, varying temperature (0.0-1.0) and, on four models, effort. Prompts show fixed code, so detection means catching regressions. Results: Temperature mostly matters little: after correction, five of 36 linear effects remain, all 3- to 7-point declines on two models. Reasoning matters more. Over no reasoning, its highest level improves all six outcomes on three of four models and multiplies strict detection by 1.8-4.2, mostly through cleaner files, and green detection by 1.2-1.4. On files with a green test, coverage rises less than green detection on all four models, as does mutation score on three, partly because both started higher, though not detectably when only assertion failures count. At equal token cost, the lowest level beats extra non-reasoning samples on distinct bugs in 17 of 20 strict comparisons but only about half the green ones. With a different seed for each generation, temperature zero consistently repeated files for one of six models, and effort settings mean different things across vendors. Conclusions: For practitioners, reasoning pays off most when every test must pass. For researchers, coverage and mutation score can understate its effect.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25264v1",
+      "title": "Waking a Harness-Invoked Agent: A Blocking Receive in a Child Process and the Token Cost of Polling Instead",
+      "url": "https://arxiv.org/abs/2612.25264",
+      "author": "Vasili Gavrilov",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "A language-model agent run by a command-line harness exists only while the harness invokes it: between turns there is no process, no socket and no event loop to deliver a message to. Coordinating several such agents on one machine is usually handed to a queue, a broker or an inter-agent protocol, which deliver to a running consumer. The missing primitive is a wakeup, and we give one: a blocking receive in a child process. The agent parks a small C program on a shared log; the program sleeps on an inotify watch, costs nothing while it waits, and exits when a message for its seat arrives, which is the one signal a harness already turns into an invocation. The alternative, the model polling the log itself, costs one activation per poll, and every activation is billed for the whole context, cached or not. We measure that on two models: billed tokens per poll equal the context at every interval, almost all of them cache reads, so an idle seat's bill is polls per hour times context, from cents to tens of dollars an hour for an empty board, while the parked child makes no model call at all. The transport under the wakeup is an append-only log in one directory, locked for writers, with a cursor per member, claims as exclusive file creation and presence as held locks, in under a thousand lines of C99 with no heap allocation. A send and the wake it causes take about two milliseconds whatever the log's size, since a reader starts from its own cursor. A pilot put three agent seats on one such log to repair a SWE-bench Verified issue; the official harness scored the joint patch resolved, and the whole exchange is one readable file.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25269v1",
+      "title": "Legate: Trust-Boundary Conformance Testing for AI-Integrated Software",
+      "url": "https://arxiv.org/abs/2612.25269",
+      "author": "Debjyoti Paul",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "AI is being integrated into high-stakes, citizen-facing software faster than it can be assured, and the governments regulating it write policy they can neither implement nor verify at scale. We present Legate, an expert-driven, report-only harness that assesses an AI-integrated system -- from a single model call to an autonomous agent -- by reconstructing it as a trust-boundary graph and certifying that graph against policy. Legate has five layers. It identifies the security boundaries where untrusted content or privileged authority crosses into the system; compiles them into a directed trust-boundary graph, derived from design and/or code by a coding agent, with reflexion analysis and severity-ranked unknowns for under-specified components; translates controls from OWASP (the LLM and Agentic Top 10) and NIST (the AI RMF) into machine-checkable predicates over the graph; orchestrates existing tools -- garak, promptfoo, AgentDojo, static scanners -- as witnesses for those predicates rather than reimplementing them; and emits a conformance attestation explicit about coverage, so under-specified parts lower a coverage score and are never silently passed. We give a formal model and prove the attestation is sound -- it never issues a passing verdict that conceals an unassessed boundary -- that its severity ranking is monotone in the authority a blind spot gates, and that monitor placement admits a (1-1/e) approximation via submodular maximization. We specify a benchmark (graph fidelity, detection, orchestration lift, and coverage honesty under partial input) against single-tool baselines, demonstrate the pipeline on a government citizen-services assistant, and report a first measured instantiation of the detection claim across five model families that grounds the model transmission probability in real compliance data. The full benchmark study is forthcoming.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25271v1",
+      "title": "Inverse Grounding Under Attack: The Recurrent State of VLMs as a Security Surface",
+      "url": "https://arxiv.org/abs/2612.25271",
+      "author": "Mikhail Tregubov, Pavel Kuznetsov, Yaroslav Starikov",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "A vision-language model reading a document is routinely handed a localisation hint - a bounding box from an OCR or layout model upstream, or from an annotator - and treats it as evidence it did not verify. We call reading such a box inverse grounding and show that it is a security interface: an attacker who controls only those four integers breaks answers a VLM gives correctly without a box: on Qwen3.5-9B its ANLS falls from 0.83 with the correct box to 0.41. A box acts through its authority, which a correct and a random box share and an attack raises, and its content, which decides whether it helps or hurts; no signal we found inside the model tells per item which content to trust, so filtering boxes does little better than dropping them. We therefore defend inside the model. In hybrid backbones, whose linear-attention layers carry an explicit recurrent state, the hint is written at the keys of its own tokens and its influence reaches later reads only through their span, where authority is one direction and content a low-rank rest. A training-free, norm-preserving permutation of the content, drawn afresh per request, keeps the authority and makes the content less informative: the hint is moved rather than erased, and a correct box still helps. Against an adaptive attacker re-run on the defended model, on the same backbone it keeps 62% of the benefit while recovering 73% of the damage.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25272v1",
+      "title": "Talking in Code: A Systematic Review of Human-LLM Conversation in Writing and Reviewing Code",
+      "url": "https://arxiv.org/abs/2612.25272",
+      "author": "Mahyar T. Moghaddam, Torben Worm",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Natural language conversation has become a working interface to source code: developers now instruct, steer, and correct large language models in chat panels, editors, pull requests, and agent consoles. We systematically reviewed studies of how developers and large language models communicate when writing and reviewing code. From 3,526 unique records retrieved across four digital libraries, complemented by backward and forward snowballing, we select and analyze 181 peer-reviewed primary studies published between 2022 and mid-2026. Each is coded against sixty extraction fields. The synthesis contributes four reusable structures. T1 is an anatomy of developer-model dialogue that reconciles the units, structures, and move vocabularies used across the field. T2 is a taxonomy of fifteen conversational breakdowns in four macro-failures: intent formation, interpretation, common ground, and control and trust. T3 catalogues thirteen mechanism classes by their moment of intervention in the conversational loop. T4 is an evidence profile that grades every claim by how realistic the interaction was and which turn regime was evaluated. The coverage map shows which mechanism classes and breakdowns appear in the same studies. Few studies combine a proposed mechanism with an account of sycophancy, verification burden, or fluent responses that conceal misunderstanding. Standalone chat interfaces account for 62% of studies. We integrate the four structures into the Common Ground Framework, a reference model with defined procedures for diagnosing conversational tooling, positioning new studies, and auditing evaluations. We derive from the empty regions of the coverage map a ten-item research roadmap for conversation-aware software engineering.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25273v1",
+      "title": "Soft Skills in the AI-Driven Software development and design",
+      "url": "https://arxiv.org/abs/2612.25273",
+      "author": "Peter Kokol, Bojan \\v{Z}lahti\\v{c}, Marko Kokol",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "As generative artificial intelligence (GenAI) and autonomous coding agents make syntax production abundant, software organizations must reconsider what separates effective engineers from interchangeable tool operators. We advance an evidence-backed position that soft skills are substantially more critical in the AI age than before, and we analyze which of ten core competencies are appreciating fastest and why. Following the Synthetic Knowledge Synthesis (SKS) methodology, we examine 1,425 Scopus records (1983-2027; relative recall RI = 0.95 against 100 seed papers), combining VOSviewer mapping with trajectory profiling across ten soft skills (comparing 2015-2022 vs. 2023-2026 annual rates and GenAI vs. classical AI prevalence). Although 64.0% of records appeared in 2023-2027, research attention is sharply uneven. Four verification and co-creation capabilities lead GenAI acceleration: critical thinking (14.6x annual velocity; 3.22x GenAI enrichment), problem-solving (9.6x; 1.64x), teamwork and collaboration (6.5x; 1.31x), and creativity (4.4x; 1.46x). In contrast, emotional intelligence, leadership, communication, and time management remain scarce in GenAI studies despite intensifying workplace need, while adaptability (12.0x) and conflict resolution (1.9x) exhibit heavy technical polysemy. Far from peripheral, soft skills now form the binding human bottleneck of AI-augmented software engineering and require urgent rebalancing across practice, education, and research.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25276v1",
+      "title": "Red-Teaming the Grader: Mutation-Validated Constraint Checking for Tool-Agent Benchmarks",
+      "url": "https://arxiv.org/abs/2612.25276",
+      "author": "Junha Jang",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "A benchmark grader is a verifier: every reported success is a claim the grader certified. For tool-using agents scored by deterministic checks on a final state, a checker that examines too little of that state turns some wrong outcomes into reported successes, and those hide among the passes. We report an audit of one such grader on an 800-scenario benchmark for non-linear video editing, conducted during benchmark development after the evaluation runs had been collected. The audit modifies stored reference trajectories in five ways and asks whether the grader still passes them; a modification that still passes is a candidate, which a coding-agent workflow then judged against the instruction. The audit recorded 527 candidate sites; some led to added checks, some to a corrected stored reference trajectory, and some were left unchanged, most because the instruction leaves the value open. Re-executing comparisons on stored final states, without rerunning evaluated agents, shows changes in both directions: replacing only the scorer file turned 482 failures into passes and 412 passes into failures. The next comparison, changing the surrounding code while holding the scorer file and corpus constant, changed 673 verdicts. We suggest three checks for other final-state graders: inspect accepted outcomes as well as failures; record which scorer file and which code around it produced each verdict; and report fail-to-pass and pass-to-fail changes separately. The evidence comes from one domain and agent-generated semantic judgments without human validation.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25355v1",
+      "title": "Defining Software Development Pipeline Code Attacks",
+      "url": "https://arxiv.org/abs/2612.25355",
+      "author": "Paul Gazzillo",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "In this paper, we define software development pipeline code attacks; outline a threat model; and analyze several high-profile attacks.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25364v1",
+      "title": "Testing Agent Updates Against Saved Checkpoints: Detecting and Repairing Misassigned Results",
+      "url": "https://arxiv.org/abs/2612.25364",
+      "author": "Jeffrey Zhou, K. Mani Chandy",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "An agent update can pass fresh-start tests yet attach saved research to the wrong request when an interrupted workflow resumes. We investigate this failure using native LangGraph checkpoints, two research applications, and fixed model and service responses. In Open Deep Research, changing dispatch order preserves fresh behavior but misassigns research during partial recovery. The parent attaches valid tool-call identifiers after recovering the wrong child results, so checking those identifiers misses the error. Across five dispatch reorderings and six partial-completion patterns in one three-topic workflow, all 30 continuations produce incorrect associations. A small repair exposes the research topic already stored in each child checkpoint, validates the returned topics, and assembles results by topic before assigning caller identifiers. For unique, unchanged topics, it restores the correct associations and downstream inputs in all 30 cases without repeating completed work or rewriting old checkpoints. Tests of three published workflow patterns further distinguish misassociation from reordered model inputs and repeated execution. The results show how update tests can detect errors hidden by successful completion, and when existing checkpoint provenance is sufficient to repair them.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25377v1",
+      "title": "Complementary Internal Responses for Input-Level Backdoor Detection in Text-to-Image Diffusion Models",
+      "url": "https://arxiv.org/abs/2612.25377",
+      "author": "Tianxin Chen, Wenbo Jiang, Junru Wu, Zhirun Zheng, Cheng Huang",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Text-to-image (T2I) diffusion models are widely used to generate high-quality images but remain vulnerable to backdoor attacks. Attackers can inject backdoors into the text encoder, the denoising network, or both to control generated content. Existing input-level defenses use generated images or internal signals from the denoising network. However, these defenses use signals obtained after text encoding, leaving internal encoder responses unused. We observe that full-prompt embedding interpolation reveals MLP response trends across encoder layers and regional self-attention changes in the denoising network that help distinguish backdoor prompts from clean prompts. In this work, we propose Complementary Internal Responses for Input-Level Backdoor Detection (CoReDet), which interpolates full-prompt embeddings toward those of an empty prompt. CoReDet analyzes the trend of MLP activation responses across text encoder layers and measures changes in cross-attention and self-attention outputs in the denoising network at the first denoising step. We compare CoReDet with six state-of-the-art input-level defenses across nine representative backdoor attacks in T2I diffusion models. Extensive experiments show that CoReDet achieves the highest average AUROC, backdoor detection rate, and accuracy of 96.54%, 97.74%, and 88.11%, respectively. The text encoder detector also strengthens denoising-based defenses against text encoder attacks.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25381v1",
+      "title": "Tailor: Compiling Triton and PyTorch for a Configurable Open GPU",
+      "url": "https://arxiv.org/abs/2612.25381",
+      "author": "Chihyo Ahn, Shinnung Jeong, Hyesoon Kim",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Supporting machine learning (ML) frameworks on configurable open GPUs entails substantial compiler development and maintenance costs because hardware-specific implementation decisions span multiple levels of abstraction. Reusing existing ML compiler pipelines can reduce these costs, but their decisions for commercial GPUs may be invalid or suboptimal for a given open GPU configuration. We present Tailor, a compilation framework that extends VOLT to support unmodified Triton and PyTorch on Vortex. The key question is where and how to revise existing lowering decisions for a given hardware configuration. Our insight is that many hardware-specific decisions can be revised by rewriting the generated code while preserving the existing lowering stages and their optimizations. Guided by this insight, Tailor selectively adapts the lowering at four layers and determines when to apply configuration-dependent optimizations. Tailor runs KernelBench and five LLMs without CPU fallback and, on a cycle-level simulator, achieves a geometric-mean speedup of 3.7x over legalization alone on Triton kernels and speeds up LLM decoding by 1.19-1.34x. Where Tailor computes whether to apply an optimization, its choice is within 4.2% of the best measured option.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25397v1",
+      "title": "The Name Is Not the Tool: Measuring Stale Authority in the Model Context Protocol",
+      "url": "https://arxiv.org/abs/2612.25397",
+      "author": "Xuechun Luo, Ray Zhang, Haoyu Zhou, William Yolland, Shashank Kedia, Ximing Chen, Hengji Wang, Sunil Kumar Garg, Yi Meng, Hao Yan, Wenlin Chen, Shuo Chang, Xiaorui Gan, Yijia Liu, Santanu Kolay, Gursharan Singh, Chenchen Ma, Weicheng Wang",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Agents call tools through the Model Context Protocol, and many hosts remember a user's approval under the tool's name. A server can later change what the tool accepts but keep the name, so the approval covers an interface the user never saw. No one has measured how often real servers widen what a stored approval covers, or how defenses fare on such changes. We replay a public log of tool-list changes against the approval a name-keyed host would store, and search each change for an argument the stored definition rejects and the new one accepts. We find one in more than a quarter of the changes, and real hosts we tested, with remembered approval enabled, send such arguments without asking again. Among the shipped defenses we replayed, those that hold a changed tool for the user flag most changes; those that flag fewer let widened calls through, miss description changes, or refuse tools without asking. We contribute this measurement, host and label evidence that the gap can matter, and a replay of existing defenses.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25435v1",
+      "title": "Agent Identity Fabric (AIF): A Distributed Trust Architecture for Agentic AI",
+      "url": "https://arxiv.org/abs/2612.25435",
+      "author": "Vipin Rathi, Rudraksh Rawal, Jishan, Madhav Agarwal",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "AI agents increasingly interact with critical systems through tool calls, yet existing authorization mechanisms often rely on transferable bearer tokens, operation-level permissions, and centralized identity management. These mechanisms provide limited protection against token replay, unauthorized arguments, and delayed revocation of delegated authority. We present the Agent Identity Fabric (AIF), a distributed trust architecture for enforcing verifiable identity, delegation, revocation, and fine-grained authorization in agentic AI systems. AIF introduces a fail-closed gateway that mediates every tool call through five sequential security checks: mutual TLS (mTLS) authentication, Demonstrating Proof of Possession (DPoP), live token introspection, ledger-backed verification of agent registration, delegation chains and revocation status, and argument-level policy enforcement. A permissioned Hyperledger Fabric ledger maintained across three organizations distributes control over identity and authorization state through majority endorsement policies. AIF employs bounded caching to balance authorization latency and revocation responsiveness. We evaluate AIF using UNMS, a 5G network management system where seven AI agents interact with an O-RAN stack through 75 tools. On a single-server testbed, mediated tool calls achieved median latencies of 7.2 to 8.0 ms across seven benchmark runs, with cached ledger lookups below 0.1 ms. Direct ledger reads increased median latency to 20.8 ms. Following revocation, the median time to the first rejected call was 25.05 s with a 25 s cache lifetime and 4.10 s without caching. These results demonstrate the feasibility of distributed, ledger-backed authorization for AI agents and quantify the trade-off between enforcement latency and revocation responsiveness.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25447v1",
+      "title": "Who Holds the Guardrails? Measuring Safety-Control Provenance in Publicly Exposed Generative AI",
+      "url": "https://arxiv.org/abs/2612.25447",
+      "author": "Constantinos Patsakis, Genny Dimitrakopoulou",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Most child-safety evaluations focus on provider-managed AI services. We instead study publicly reachable, unauthenticated self-hosted deployments, where model weights, system instructions, moderation, and administrative control may have different provenance. From search-index data, we identify 1,305 endpoints across 5,868 service fingerprints without submitting prompts or invoking models. For 11,506 endpoints with visible inventories, we attribute system instructions to the publisher, operator, or a third party. 55.9\\% have none, 25.9\\% retain the publisher default, only 6.8\\% are operator-authored, and 11.5\\% contain instructions from two injection campaigns that exploit unauthenticated model-creation interfaces. We further identify 1,590 deployments of refusal-removed weights and show that the model image-generation stack ships no active safety component by default. Our results show that child-safety-relevant controls belong to deployments and may have different provenance from the upstream model.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25451v1",
+      "title": "ATTRACK: Attribution-based Taint Tracking with Provable Bounds for Agent Security",
+      "url": "https://arxiv.org/abs/2612.25451",
+      "author": "Nathan Libman, Mahmood Sharif",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Language-model agents act on web pages, emails, and files that may contain indirect prompt injections: instructions planted to redirect agents toward an attacker's goals. We propose ATTRACK, a defence measuring how strongly untrusted content influences each proposed tool call. Its influence test deletes untrusted content and scores the same call again, blocking calls whose log-probability drops beyond a threshold. Citation checks, which detect instructions attributed to untrusted sources, stop most attacks early. In our experiments, the citation checks alone stop as many attacks as the full method and keep more utility. We add the influence test for the case where they are deceived: it provably bounds the probability that the agent takes a malicious action and the defence misses it, relative to its probability under trusted context alone. On 194 task pairs from AgentDojo's four suites and three open-weight models, the benchmark's attack never succeeded against ATTRACK. Adaptive attacks broke it in 3 of 194 cases on Mistral and in none on Qwen and Gemma; on the 104 cases where we also attacked CausalArmor and AttriGuard they broke those in 23 and 19, and ATTRACK in 2. At the default threshold these attacks do not separate ATTRACK from its citation checks alone; with a stricter threshold on tools that act on the world, costing 6 to 26 more utility points, the attacker's call ran in none of 193 Mistral cases, against 13 with the citation checks alone, and in none of 96 held-out cases, against 9. Without attacks, ATTRACK keeps 75-89% of the undefended agent's task utility, against 43-52% for CaMeL and taint isolation, the only other defences the benchmark's attack never beat. When the citation checks are fooled, the bound alone keeps the chance that the exact call an injection asks for gets past ATTRACK below one in ten thousand in about half of cases on Qwen and Mistral and most on Gemma.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25460v1",
+      "title": "Wait-Free Solvability of General Tasks and a New Proof of the Renaming Dichotomy",
+      "url": "https://arxiv.org/abs/2612.25460",
+      "author": "Hagit Attiya, Ami Paz",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "We present a new characterization for the wait-free solvability of general chromatic tasks. A distributed task $(\\mathcal I,\\mathcal O,\\Delta)$ is wait-free solvable if and only if there exists a piecewise-linear map $f:|\\mathcal I|\\to|\\mathcal O|$ that respects the task specification~$\\Delta$ and is \\emph{finite-to-one}: for every point $y \\in |\\mathcal O|$ the set $f^{-1}(y)$ is finite. This gives a topological solvability criterion stated entirely in terms of the input and output complexes, without quantification over chromatic subdivisions. Complementing the extensively-studied class of colorless tasks, our characterization applies to arbitrary tasks and to any number of processes. As a substantial application, we obtain a new, unified proof of the renaming dichotomy: for $n$ processes, $(2n-2)$-renaming is solvable if and only if $n$ is not a prime power. The two directions arise from the same algebraic conditions on a candidate map, and more concretely, on the chain map associated with it. When $n$ is a power of a prime, these conditions lead to a contradiction, while for non-prime-powers a classical number-theoretic property of binomial coefficients permits a chain map, which is then realized by a PL finite-to-one map. This illustrates how the characterization makes techniques from algebraic and geometric topology directly available for distributed computing reasoning.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25465v1",
+      "title": "From Code to Weights: LLM-Assisted Synthesis of Programmable Neural Circuits for Cloud Resource Management",
+      "url": "https://arxiv.org/abs/2612.25465",
+      "author": "Moysis Symeonides",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Recent advances in large language models (LLMs) and LLM agents raise the possibility of representing conventional algorithms as neural computations without training. In this paper, we investigate whether LLM agents can design neural architectures and program their numerical coefficients to reproduce deterministic cloud resource-management algorithms. Using three workload-placement algorithms of increasing complexity, we evaluate five LLM-assisted construction methods across two paradigms: Explicit Algorithmic Construction, which jointly constructs architectures and coefficients, and Weight-Space Synthesis, which separates architectural design from feedback-guided coefficient construction. Across 75 independent trials, Weight-Space Synthesis achieves higher success (45/45 versus 26/30) with lower agent execution time and output-token consumption. Another 45 numerical synthesis trials validate coefficient construction, while modifying only six coefficients adapts an existing circuit to additional placement constraints without architectural changes. The circuits reproduce reference algorithm execution across 900 scenarios and 88,500 state-transition checks. Profiling-guided architectural optimizations achieve median GPU-resident speedups of $1.71\\times$ and $1.54\\times$ for conflict- and capacity-constrained placement, respectively, and a $56.60\\times$ median reduction in peak incremental GPU memory under structured interference, compared with the original circuits. Although optimized conventional implementations remain competitive, neural circuits achieve end-to-end performance advantages in selected configurations. These findings demonstrate the potential of LLMs to encode, adapt, and optimize deterministic algorithms through fixed-weight neural architectures, opening opportunities to integrate conventional algorithms with learned capabilities within shared computational architectures.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.25469v1",
+      "title": "Ban, Restrict, or Permit? How AI Contribution Policies Shape Open-Source Workflows and Contributor Engagement",
+      "url": "https://arxiv.org/abs/2612.25469",
+      "author": "Mike Liu, Thomas G. Ruchti, Chris Brown",
+      "publishedAt": "2026-12-17T05:00:00.000Z",
+      "content": "Open-source projects increasingly receive contributions written with generative artificial intelligence (AI) tools, prompting the adoption of AI contribution policies that range from outright bans to disclosure requirements to open acceptance. Maintainers adopt these policies to control whether and how AI-generated content enters projects, yet evidence on whether these policies change how projects work or who participates in them is limited. Using data mined from 102 open-source GitHub repositories that adopted an AI contribution policy and 102 comparison repositories with no detected policy matched on project characteristics, we compare development workflow (i.e., pull requests, merges, review and merge latency, etc.) and contributor engagement (i.e., active contributors, newcomers, discussions, etc.) before and after adoption with a difference-in-differences design. Our results show no substantial changes in incoming work after adoption, and no detectable differences across banned, restrictive, or permissive policies. We observed adoption is followed by a short-lived surge of newcomers, with first-time contributors rising 44% in the first four weeks before falling back to pre-adoption levels. These findings suggest that written AI policies, regardless of strictness, do not substantially alter project workflows or communities in the short term.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.11568",
+      "title": "What Matters Right Now? Unpacking Attention Misalignment in Multi-Turn Human-AI Interaction",
+      "url": "https://huggingface.co/papers/2612.11568",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "What Matters Right Now? Unpacking Attention Misalignment in Multi-Turn Human-AI Interaction",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.21936",
+      "title": "Embodied-SafeWorld: A Comprehensive Benchmark for Human-Centric Safety in Embodied AI",
+      "url": "https://huggingface.co/papers/2612.21936",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Embodied-SafeWorld: A Comprehensive Benchmark for Human-Centric Safety in Embodied AI",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.26190",
+      "title": "VideoFoundry: A Self-Evolving Agentic Data Engine for Scalable Video Collection and Annotation",
+      "url": "https://huggingface.co/papers/2612.26190",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "VideoFoundry: A Self-Evolving Agentic Data Engine for Scalable Video Collection and Annotation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.26079",
+      "title": "Toy Challenge: How Well Have Visual Agents Mastered Basic Action Abilities?",
+      "url": "https://huggingface.co/papers/2612.26079",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Toy Challenge: How Well Have Visual Agents Mastered Basic Action Abilities?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.24998",
+      "title": "Grounding Dexterous World Action Models in Physical Representations",
+      "url": "https://huggingface.co/papers/2612.24998",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Grounding Dexterous World Action Models in Physical Representations",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.22300",
+      "title": "PoseSpecGS: Pose-Aligned Multimodal Gaussian Splatting with Spectrum-Response Rendering",
+      "url": "https://huggingface.co/papers/2612.22300",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "PoseSpecGS: Pose-Aligned Multimodal Gaussian Splatting with Spectrum-Response Rendering",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25599",
+      "title": "Do Loops Count as Reasoning Steps? On the Nature of Recurrence in Pretrained Looped Language Models",
+      "url": "https://huggingface.co/papers/2612.25599",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Do Loops Count as Reasoning Steps? On the Nature of Recurrence in Pretrained Looped Language Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.19947",
+      "title": "Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies",
+      "url": "https://huggingface.co/papers/2612.19947",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.26709",
+      "title": "AuraWorld: An Agent Harness for Self-Evolving Code to World",
+      "url": "https://huggingface.co/papers/2612.26709",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "AuraWorld: An Agent Harness for Self-Evolving Code to World",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25663",
+      "title": "NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses",
+      "url": "https://huggingface.co/papers/2612.25663",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.23913",
+      "title": "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space",
+      "url": "https://huggingface.co/papers/2612.23913",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.27215",
+      "title": "Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation",
+      "url": "https://huggingface.co/papers/2612.27215",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25838",
+      "title": "Joint Hiddenness in Risk-Weighted Compute Permit Enforcement",
+      "url": "https://huggingface.co/papers/2612.25838",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Joint Hiddenness in Risk-Weighted Compute Permit Enforcement",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.00919",
+      "title": "Residual Ordered Action Tokenization",
+      "url": "https://huggingface.co/papers/2612.00919",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Residual Ordered Action Tokenization",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.25095",
+      "title": "Concession Aversion: Why Skeptical Language Model Personas Reject True Claims",
+      "url": "https://huggingface.co/papers/2612.25095",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "Concession Aversion: Why Skeptical Language Model Personas Reject True Claims",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.26255",
+      "title": "JevAgent: Bringing Decision Models into Agent Systems",
+      "url": "https://huggingface.co/papers/2612.26255",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:24.337Z",
+      "content": "JevAgent: Bringing Decision Models into Agent Systems",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.thehindubusinessline.com/info-tech/spacex-developing-in-house-ai-chip-with-broadcom-sources-say/article71825492.ece",
+      "title": "SpaceX developing in-house AI chip with Broadcom, sources say",
+      "url": "https://www.thehindubusinessline.com/info-tech/spacex-developing-in-house-ai-chip-with-broadcom-sources-say/article71825492.ece",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.270Z",
+      "content": "SpaceX developing in-house AI chip with Broadcom, sources say thehindubusinessline.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://siliconangle.com/2026/12/16/physical-intelligence-a-startup-building-ai-brains-for-real-world-robots-raises-1-5b-in-funding",
+      "title": "Physical Intelligence, a startup building AI brains for real-world robots, raises $1.5B in funding",
+      "url": "https://siliconangle.com/2026/12/16/physical-intelligence-a-startup-building-ai-brains-for-real-world-robots-raises-1-5b-in-funding",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.272Z",
+      "content": "Physical Intelligence, a startup building AI brains for real-world robots, raises $1.5B in funding siliconangle.com4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://labs.scale.com/leaderboard/humanitys_last_exam_preview",
+      "title": "Scale and CAIS launch Humanity’s Last Exam AI benchmark",
+      "url": "https://labs.scale.com/leaderboard/humanitys_last_exam_preview",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.273Z",
+      "content": "Scale and CAIS launch Humanity’s Last Exam AI benchmark labs.scale.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.dealstreetasia.com/stories/openai-faces-resistance-from-banks-in-bid-for-additional-credit-504251",
+      "title": "OpenAI faces resistance from banks in bid for additional credit: report",
+      "url": "https://www.dealstreetasia.com/stories/openai-faces-resistance-from-banks-in-bid-for-additional-credit-504251",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.275Z",
+      "content": "OpenAI faces resistance from banks in bid for additional credit: report dealstreetasia.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai",
+      "title": "State AGs say they don’t need new laws to rein in frontier AI",
+      "url": "https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.275Z",
+      "content": "State AGs say they don’t need new laws to rein in frontier AI techcrunch.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.cnbc.com/2026/12/17/trump-amazon-microsoft-ai-pact.html",
+      "title": "Microsoft and Amazon join Trump's voluntary AI safety pact",
+      "url": "https://www.cnbc.com/2026/12/17/trump-amazon-microsoft-ai-pact.html",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.275Z",
+      "content": "Microsoft and Amazon join Trump's voluntary AI safety pact cnbc.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://hamel.dev/blog/posts/benchmarks/index.html",
+      "title": "index",
+      "url": "https://hamel.dev/blog/posts/benchmarks/index.html",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.276Z",
+      "content": "index hamel.dev23 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://seclists.org/oss-sec/2026/q4/1214",
+      "title": "CVE-2026-145930 \"Dirty Wrap\": Linux privilege escalation on every kernel from v4.20 (2018) to v7.4-rc6",
+      "url": "https://seclists.org/oss-sec/2026/q4/1214",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.276Z",
+      "content": "CVE-2026-145930 \"Dirty Wrap\": Linux privilege escalation on every kernel from v4.20 (2018) to v7.4-rc6 seclists.org2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://research.meta.ai/blog/muse-video2-and-image2",
+      "title": "Introducing Muse Video 2 and Muse Image 2",
+      "url": "https://research.meta.ai/blog/muse-video2-and-image2",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.276Z",
+      "content": "Introducing Muse Video 2 and Muse Image 2 research.meta.ai3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://arxiv.org/abs/2612.26854",
+      "title": "Malicious Thoughts: Compiling Malware into Language Models without Training",
+      "url": "https://arxiv.org/abs/2612.26854",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.276Z",
+      "content": "Malicious Thoughts: Compiling Malware into Language Models without Training arxiv.org1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.wsj.com/pro/bankruptcy/character-ai-chatbot-platform-cleared-for-bankruptcy-sale-34193bd6",
+      "title": "Character.ai Chatbot Platform Cleared for Bankruptcy Sale",
+      "url": "https://www.wsj.com/pro/bankruptcy/character-ai-chatbot-platform-cleared-for-bankruptcy-sale-34193bd6",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.277Z",
+      "content": "Character.ai Chatbot Platform Cleared for Bankruptcy Sale wsj.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://jduncan.io/blog/2026-12-16-human-vs-agent-documentation",
+      "title": "In-Repo docs/ Directories Rot at Factory Speed",
+      "url": "https://jduncan.io/blog/2026-12-16-human-vs-agent-documentation",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.277Z",
+      "content": "In-Repo docs/ Directories Rot at Factory Speed jduncan.io11 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/16/apples-vision-pro-feels-like-a-dead-product-to-its-own-retail-staff",
+      "title": "Apple’s Vision Pro “feels like a dead product” to its own retail staff",
+      "url": "https://techcrunch.com/2026/12/16/apples-vision-pro-feels-like-a-dead-product-to-its-own-retail-staff",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.279Z",
+      "content": "Apple’s Vision Pro “feels like a dead product” to its own retail staff techcrunch.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video",
+      "title": "How Higgsfield built a fast-growing business around AI video",
+      "url": "https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.280Z",
+      "content": "How Higgsfield built a fast-growing business around AI video techcrunch.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories",
+      "title": "raven-1: a model for evaluating agent trajectories",
+      "url": "https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.281Z",
+      "content": "raven-1: a model for evaluating agent trajectories langchain.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/iTroy0/Keyhole",
+      "title": "Keyhole: Fast inference for models larger than your GPU's memory",
+      "url": "https://github.com/iTroy0/Keyhole",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.282Z",
+      "content": "Keyhole: Fast inference for models larger than your GPU's memory github.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://expand.ai/blog/fast-accurate-structured-data-from-documents",
+      "title": "Introducing Extruct: Fast, accurate document extraction",
+      "url": "https://expand.ai/blog/fast-accurate-structured-data-from-documents",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.286Z",
+      "content": "Introducing Extruct: Fast, accurate document extraction expand.ai6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://vale.rocks/posts/dire-developer-education-state",
+      "title": "The Dire State of Developer Education",
+      "url": "https://vale.rocks/posts/dire-developer-education-state",
+      "author": null,
+      "publishedAt": "2026-12-17T05:32:25.288Z",
+      "content": "The Dire State of Developer Education vale.rocks13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    }
+  ]
+}
