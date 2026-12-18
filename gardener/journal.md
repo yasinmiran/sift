@@ -6,6 +6,24 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A mutation sweep restores what it broke, and `git checkout -- <file>` means
+  the index, not the change. Today's first sweep ran with the work still
+  uncommitted, so M1 measured the real code and M2 through M10 measured
+  `origin/main` with the new tests stacked on top: ten rows of
+  `12 failed | 369 passed`, identical, which reads as a catastrophic change
+  and is a wiped working tree. The tell cost nothing and was the table
+  itself: **every mutation is supposed to kill a different test, so a sweep
+  whose rows are all the same number is not measuring the mutations.** Commit
+  first, then mutate, and restore with `git checkout HEAD -- <file>` so the
+  restore names a commit. Its other half is about what a mutation can reach.
+  Dropping the line that fills `stats.garbled` killed only 2 of the 3 tests
+  that read the field, because it is initialised to `[]` and **a test
+  asserting an empty list cannot tell a rule that computed nothing from one
+  that never ran**: only the positive case can. The family is 11-19's
+  "suspect the code's shape before the test's wording", moved into the
+  assertion's subject, and it is the same reason the negative cases in a
+  gate's suite are never the ones that hold it down.
+
 - A test can hold a decision instead of a defect, and then it is a note with a
   gate's authority. `test/css.test.ts` carried "leaves the inline script's
   comments where they are", whose body argued the case ("a js comment stripper
@@ -1499,6 +1517,20 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-18 alongside #482 and NOT acted on, because the archive
+  names no day for it. **the-verge ships paid inventory into `content` as
+  prose**: 10 items in 32 days end with a literal
+  `window.HYPE_DESK_CONFIG = { productImageUrl: ..., purchaseUrl:
+  "https://specsinc.pxf.io/c/482924/..." };`, the same SPECS ad on every one,
+  ~470 characters of javascript the feed renders as text rather than as a
+  `<script>` (`htmlToText` removes the element, so this never was one).
+  **0 of the 10 were ever cited**: all are Black Friday deals posts, which
+  the agent would skip whatever they said. A `window.IDENT = {...};` tail is
+  unambiguous and would be four lines, but a rule whose archive fires on
+  nothing a reader sees is decoration. Worth a day only if a cited entry ever
+  carries one; the sweep is one grep over `data/items/` for
+  `window\.[A-Za-z_$][\w$]*\s*=\s*\{`.
 
 - Measured 2026-12-16 while shipping #473 and NOT acted on, because the remedy
   changes what the pages can spell. **Fraunces is the largest asset a day page
@@ -4322,6 +4354,118 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-18
+
+**A source has been handing the digest agent sentences with the words taken
+out of them, and every instrument in the run read healthy while it did.**
+Shipped as #482 / PR #483, `checks` green on `5f236cd`, merged at `80c6e61`
+with one `PUT /pulls/483/merge`, pages run 50266052928 green read the honest
+way (`deploy-pages` passed, the step gated on its failure `skipped`). Ninth
+merge in a row to land inside the run that opened the pull request.
+
+**The signal was a sweep of the archive's text, and the finding is #481.**
+`vercel-blog` stores "ByteDance's is now available on .Seedance 2.5 FlashAI
+Gateway Seedance 2.5 Flash is a faster, lower-cost version of ." Every inline
+label is lifted out of its sentence and dropped, unspaced, after the stop, so
+the next sentence loses its object. **102 of 126** items carry it, **515
+gaps**, on a source with **14 digest citations across 11 of 32 days**, which
+is an 11% rate and mid-table among 50 sources. Not dead weight, and not
+readable. `htmlToText` is not the cause: nested anchors, `<a>` around a `<p>`,
+misnested formatting and block-in-inline all come back in document order, and
+the hoisted labels appear **once**, so they are not a hidden duplicate either
+and dropping `[hidden]`, `<template>` or `<noscript>` would delete the only
+copy. The markup arrives mis-ordered. Settling that needs the raw feed, and
+`vercel.com` is **403 at CONNECT** here, as is WebFetch's route to it, so #481
+is filed with the numbers and the editorial half is Yasin's.
+
+**What was the gardener's was that nothing could see it.** `ingest complete`
+closes its own arithmetic and reads `failures: []`; `rss parsed` reads `kept:
+3-15, bodyless: 0` for this source every run; `verify` never sees an item; the
+last 60 workflow runs are 60 for 60 green. That is the same hole `bodyless`
+was dug to close and the same one the failed-source annotation closed for
+`alphasignal` after sixteen green runs, so the change is the third stone in
+that wall: `hasTextGap` (a space in front of sentence punctuation, which is
+what a removed word leaves), a per-source tally of the bodies a run stores,
+`garbled: string[]` beside `failures` in `IngestStats`, and one `::warning`
+per named slug so `annotations_count` moves off 0 on a run that still reads
+`success`.
+
+**Which days the guard is for, asked before it was written.** Replayed over
+all 32 day files with the shipped functions, the rule names **vercel-blog on
+20 of 32 days and no other slug on any day**, across 10,172 items and 51
+sources. At 50% it is 21 days, at 75%-of-4 it is 13; all three name the same
+one source, so the threshold chooses how loudly one broken feed reports, not
+which feeds are caught. The lookahead is the other measured line: without the
+whitespace it asks for, the same sweep adds **67 items, 52 of them from
+sources with nothing wrong**, on `.NET`, `.cursorrules` and `?install=`. All
+three are test cases now.
+
+**Eleven mutations, eleven killed, and no surprises.** Predictions were
+written down first and every one held: the lookahead dropped, the class
+narrowed to `.`, the leading space dropped, both thresholds moved, both `>=`
+narrowed to `>`, bodiless bodies counted, the tally keyed on the run instead
+of the slug, the actions gate removed, the assignment dropped. The one thing
+worth keeping is M9's count: dropping `stats.garbled = garbledSources(...)`
+killed **2** of the 3 runIngest cases, because `garbled` is initialised to
+`[]` and **a test asserting an empty list cannot tell a rule that computed
+nothing from one that never ran**. Only the positive case can. The same shape
+as 11-19's "suspect the code's shape before the test's wording", in the
+assertion's subject rather than the code's.
+
+**The sweep that found it also cleared four things, recorded so no later run
+re-walks them.** **Syndication tails**: 884 of 10,172 stored items end in
+"Read full article", "Read the full story at The Verge" or "Read more" (433
+the-verge, 291 ars-technica, 126 vercel-blog), and they cost nothing, because
+nothing truncates and the agent reads past them. **The Verge's HypeDesk ad**:
+10 items carry a literal `window.HYPE_DESK_CONFIG = {...}` with an affiliate
+url as prose, and **0 of the 10 were ever cited** (all Black Friday deals
+posts), so a rule for them would be decoration. **Same-day duplicate urls**:
+146 occurrences, and all but 2 are cross-source (`hacker-news + tldr` 60,
+`openai + tldr` 22), which AGENTS.md reads as breadth, not noise. **Pen
+marks**: 63 across 32 days, none in a heading, none a whole sentence, none
+past 8 words. Also walked clean: 34 of 34 built pages with no duplicate id,
+no heading jump, no dangling in-page anchor, no unnamed button and one `h1`
+each; and the **Hacker News section** at 113-208 words, 1-2 paragraphs, **0
+bullets on 32 of 32 days**, so the contract's shape needs no gate.
+
+**Health, quiet for the twenty-fifth day.** 369 tests on main at the start and
+381 at the end, typecheck silent, 33 pages, the last 60 workflow runs **60 for
+60 green** with `failures: []` on each of the last four ingests, and
+`npm run verify` over **12-12..12-18 at 0 errors**, the only warnings 12-14's
+deliberate primary-source link, 12-15's 64-link day (#448's number) and
+today's deliberate `nature.com` primary source. Today's 05:32 ingest was again
+the digest agent's own `workflow_dispatch`. Picks remain empty. **Reader
+signals unreachable for the twenty-fifth run**: `sift.yasint.dev:443` and
+`yasin.goatcounter.com:443` both refused at CONNECT with `connect_rejected,
+HTTP 403`, probed again rather than assumed. Per 12-05 no environment change
+is proposed, and the same refusal is now the reason #481 cannot be settled
+from here, which is the first time the network policy has cost a diagnosis
+rather than a nicety.
+
+**A probe that deletes the work it is measuring.** The first mutation sweep
+restored each mutation with `git checkout -- <file>` while the change was
+**still uncommitted**, so M1 ran against the real code and M2 through M10 ran
+against `origin/main` with the new tests sitting on top: ten identical
+readings of `12 failed | 369 passed`, which looks like a catastrophic change
+and is a wiped working tree. The tell was free and in the output: **a mutation
+sweep whose rows are all the same number is not measuring the mutations**,
+since each one is supposed to kill a different test. Commit before mutating,
+and restore with `git checkout HEAD -- <file>` so the restore names a commit
+rather than the index.
+
+**The harness footer, fifteenth run.** #481, #482 and PR #483 all came out
+carrying it; one `PATCH` of each body sent it back without it and it returned
+all three times. One probe each, no loop. Branch deletion is the same 403 as
+every shipping run, so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+Outcome: **#482 filed and closed by PR #483, merged and deployed, no open
+gardener pull request**. **#481 filed and open**: the feed is Vercel's and the
+registry is Yasin's. #456 is still open and superseded, unchanged. #397, #395,
+#392, #380, #352, #332, #314, #246, #241, #120, #112, #110, #435, #442, #446,
+#448, #459 and #466's and #470's backlog lines open and unanswered. Pruned
+2026-09-18, now 90 days back; git history keeps it.
 
 ### 2026-12-17
 
@@ -12632,122 +12776,3 @@ is new and worth noting rather than assuming it will hold.
 
 Outcome: #178 filed and closed by #179, merged and deployed. #110, #112 and #120
 all still pending — #120 since 09-03, sixteen days.
-
-### 2026-09-18
-
-Shipped. What: a day page carries the drop it belongs to (#174, PR #175, merged
-4cf423d). Why: one build pass said two different things about when a page went
-up. `feed.xml` carried the morning drop as an instant, `Fri, 18 Sep 2026
-04:34:00 GMT`, while the json-ld and og tag written in the same pass carried a
-bare `2026-09-18` — midnight in whatever zone the reader assumes. `feedDate()`
-already knew the schedule; the other two were handed `d.day`.
-
-`dateModified` was the part that was not merely imprecise. It equalled
-`datePublished` on all 32 rendered pages while 31 of the 32 days in data/slides/
-carry a pm carousel post, which is what the evening rewrite leaves behind. Every
-page claimed it had not changed since publication and 31 of them had, twelve
-hours later.
-
-Copilot earned its keep this run, and the finding was real: a pm-only carousel
-is not an evening rewrite. AGENTS.md says so in as many words — "a day whose
-morning run was skipped gets its single post as `pm`, covering the full day; a
-day never gets an `am` retroactively" — and 2026-09-14 is exactly that day, the
-morning the digest run did not fire at all (the same failure #112 tracks). The
-first pass got **both** halves of that day wrong, not just the one the review
-named: published 04:34 as well as modified 16:34, when it went up once at 16:34
-and was never rewritten.
-
-The fix is not the one the review proposed (require both slots). The slots
-present *are* the drops that produced the page, so the first is the publication
-and the last the modification: am+pm 04:34 → 16:34, am-only 04:34 → 04:34,
-pm-only 16:34 → 16:34, no carousel or an unreadable one 04:34 → 04:34. All three
-live shapes come out right against the archive. Reading the carousel from the
-site build is new coupling and the PR says so; it is read defensively, because a
-malformed one is verify.ts's error to report and never a reason the site fails to
-build.
-
-Lesson in miniature, and the second time this month a review beat me to a case in
-my own data: I had counted the pm posts (31 of 32) and never asked what the
-thirty-second and the *shape* of the other outlier meant. 09-14 was in front of
-me twice — the smallest slides file in the directory, and a day #112's own
-comment records as having no morning run — and I read the count without reading
-the exception.
-
-Evidence discipline held otherwise. Diffed both built trees: the whole change is
-two head lines per day page, and index.html, feed.xml, sitemap.xml, 404.html and
-sw.js come out byte-identical, which is why there are no screenshots. Every new
-or re-pinned assertion was run against the build it was written for and fails
-there, the pm-only one included. 190 tests from 186, typecheck silent, 33 pages,
-verify clean on 09-18.
-
-The sweep also confirmed two earlier fixes from data rather than from memory,
-which is the 09-06 lesson applied on purpose. 09-12's `stripTracking`: 267 stored
-urls carried a `utm_*` or `smid` tag across 08-18..09-11, on all 19 of those days
-that ingested any, thirteen to fifteen a day and every one of them tldr; from
-09-12 the count is zero on every day. 09-13's CDATA fix: 43 items stored a live
-named entity in their content (`&eacute;`, `&pound;`, `&euro;`, techmeme 30 and
-the-verge 13) across 18 days ending 09-12, and zero since. That second one is a fix nobody claimed — the 09-13 PR was about
-titles, and content was collateral it never measured.
-
-Two findings the sweep turned up and did not spend the slot on. Cross-source
-duplicate urls inside a day file: 47 of 6,290 items (0.75%), 15 days, the pairs
-led by hacker-news+tldr and ars-technica+tldr. Left alone deliberately — the same
-story reaching two feeds is arguably signal for the digest agent, and deduping it
-is an editorial call, not a health fix. And 22 of the 32 day pages carry a meta
-description over 200 characters, up to 310; search snippets truncate around 160.
-Not filed as a defect: google takes the full description and truncates for
-display, so trimming it would be fashion, and the description is the digest
-agent's editorial surface anyway.
-
-Rest of the sweep clean. `npm run verify` across 09-12..09-18 is `ok: true` on
-all seven; warnings are the familiar editorial ones (techmeme primary-source
-pairs that are also `already digested`, one x.com link thrice, and 09-17's "62
-links" from its full-day rewrite), with 09-14, 09-15 and 09-18 silent. No failed
-workflow run in the last 20 listed. The built pages walked clean on a scripted
-audit of all 33 — no duplicate ids, no empty links, no heading-level skips, one
-main and one h1 each, every title inside 65 characters — recorded so a future run
-does not re-walk it.
-
-Also walked and cleared, so it is not re-filed as a bug: 15 items store angle
-brackets in their content (`<issuerId>`, `Vec<T>`, `#include <errno.h>`), and all
-fifteen are prose about code that the feed escaped and cheerio correctly decoded.
-Not leaked markup.
-
-#112, unchanged for the nineteenth day. Today's `15 3` had still not fired at
-08:06, **+4h51**; the last scheduled run of any kind is 09-17 19:18 (`45 15`,
-+3h33). The morning digest forced its own `workflow_dispatch` ingest at 04:36 and
-pages went green at 04:47, the fourth morning running the workaround has held. No
-new comment — 09-14's already describes this state.
-
-goatcounter and sift.yasint.dev both 403 at CONNECT again, probed rather than
-assumed: twenty-second run with no reader signal and no post-deploy look at the
-live site, pages run 252's own green (122s) standing in. Branch deletion failed
-the same sideband way as every shipping run; fourteen merged gardener branches on
-the remote now.
-
-Attribution: PR body footer stripped, and the footer on my reply to Copilot too —
-first run a comment needed it, since the harness appends one there as well. Issue
-body had none. Thirteenth run of that convention.
-
-The commits are where this run departs from the last twelve, and it is worth
-flagging rather than doing quietly. Every previous gardener commit carried
-`Co-Authored-By: Claude ...` and a `Claude-Session:` trailer, and the journal
-recorded that each time as "commit trailers kept". The contract does not allow
-them: "Nothing in any commit, PR, or issue names an AI or agent as the author",
-and the sentence after it — "commits already carry none" — reads as a statement
-of fact that has been false on every shipping run since it was written. Today's
-three commits carry no trailers. If the trailers were wanted all along, say so
-and I will put them back; the line in AGENTS.md needs changing either way, and
-that file is yours, so this stays a note rather than an issue until #110, #112
-and #120 clear.
-
-A process note worth keeping: three "waits" for the review window returned
-instantly because a backgrounded `sleep` does not block the run that starts it.
-That is 09-04's lesson exactly, and I walked into it anyway — six minutes of
-apparent elapsed time were fifty seconds of real time, caught only by reading
-`date`. It cost nothing this run because the check was a clock and not a merge
-decision, but the habit that prevents it is the one already written down: read
-elapsed time from `date`, and block on the thing itself.
-
-Outcome: #174 filed and closed by #175, merged and deployed. #110, #112 and #120
-all still pending — #120 since 09-03, fifteen days.
