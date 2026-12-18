@@ -4413,6 +4413,20 @@ nothing from one that never ran**. Only the positive case can. The same shape
 as 11-19's "suspect the code's shape before the test's wording", in the
 assertion's subject rather than the code's.
 
+**The live control, read rather than assumed.** The `15 3` cron landed at
+**09:28:28, +6h13** (#112's envelope again), the first ingest to run with the
+change merged, and it reported **`garbled: []`, `annotations_count: 0`** with
+`vercel-blog kept: 6, dropped: 94, bodyless: 0`. That is the rule working,
+not failing: the 05:32 run had already stored the day's three vercel items,
+so all six came back `duplicate` and this run read **no body of its own**,
+which is the "measures the run, not the file" test firing in production.
+`data/items/2026-12-18.json` holds **3 vercel items, 3 with bodies, 3 gappy**,
+so the 05:32 run is the one that would have annotated, and tomorrow's will.
+11-20 banked "dispatch one run and read what it currently reads"; the half
+this adds is that **a quiet first run is only evidence once you can name the
+population it measured**, and here that name was in the same summary line
+(`duplicate: 168`).
+
 **The sweep that found it also cleared four things, recorded so no later run
 re-walks them.** **Syndication tails**: 884 of 10,172 stored items end in
 "Read full article", "Read the full story at The Verge" or "Read more" (433
