@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { failureAnnotations, runIngest, type IngestStats } from "../src/pipeline/ingest";
+import {
+  failureAnnotations,
+  garbledAnnotations,
+  garbledSources,
+  runIngest,
+  type IngestStats,
+} from "../src/pipeline/ingest";
 import { today } from "../src/day";
 import { loadDay } from "../src/pipeline/day-file";
 import { loadState, saveState } from "../src/pipeline/state";
@@ -14,6 +20,20 @@ const rssFixture = `<?xml version="1.0"?><rss version="2.0"><channel><title>t</t
   <item><title>First post</title><guid>a1</guid><link>https://example.com/1</link><pubDate>${new Date().toUTCString()}</pubDate><description>alpha body</description></item>
   <item><title>Second post</title><guid>a2</guid><link>https://example.com/2</link><pubDate>${new Date().toUTCString()}</pubDate><description>beta body</description></item>
   <item><title>Third post</title><guid>a3</guid><link>https://example.com/3</link><pubDate>${new Date().toUTCString()}</pubDate><description>gamma body</description></item>
+</channel></rss>`;
+
+// The shape #481 found, three bodies quoted from the archive and one clean
+// one: every inline label is lifted out of its sentence and dropped after
+// the stop, and what is left where the word was is a space in front of the
+// punctuation. Three of four is the rule's own edge, not a comfortable
+// margin.
+const gappyFixture = `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>
+  <item><title>One</title><guid>g1</guid><link>https://example.com/g1</link><pubDate>${new Date().toUTCString()}</pubDate><description>ByteDance’s is now available on .Seedance 2.5 FlashAI Gateway Seedance 2.5 Flash is a faster, lower-cost version of . The output is close to the standard model.</description></item>
+  <item><title>Two</title><guid>g2</guid><link>https://example.com/g2</link><pubDate>${new Date().toUTCString()}</pubDate><description>connects your own model endpoints to .Private InferenceAI Gateway Those models now run through the same authentication, , and observability as , so every model is managed in one place.</description></item>
+  <item><title>Three</title><guid>g3</guid><link>https://example.com/g3</link><pubDate>${new Date().toUTCString()}</pubDate><description>Today we’re announcing , the open-source framework for building production-ready agents.</description></item>
+  <item><title>Four</title><guid>g4</guid><link>https://example.com/g4</link><pubDate>${new Date().toUTCString()}</pubDate><description>Instant deployments now support CSS, images, fonts and other assets alongside HTML and Markdown.</description></item>
+  <item><title>Five, a headline and no body</title><guid>g5</guid><link>https://example.com/g5</link><pubDate>${new Date().toUTCString()}</pubDate></item>
+  <item><title>Six, a headline and no body</title><guid>g6</guid><link>https://example.com/g6</link><pubDate>${new Date().toUTCString()}</pubDate></item>
 </channel></rss>`;
 
 const actions = { GITHUB_ACTIONS: "true" };
@@ -241,6 +261,49 @@ describe("runIngest", () => {
     expect(failureAnnotations(stats, actions)).toEqual(["::warning title=source failed::bad stored nothing this run"]);
   });
 
+  it("names a source whose stored bodies read as text with words missing", async () => {
+    const stats = await runIngest(dataDir, {
+      fetchImpl: stubFetch(gappyFixture) as never,
+      sources: [src("vercel-blog")],
+    });
+    expect(stats.created).toBe(6);
+    expect(stats.failures).toEqual([]);
+    // Three of the four bodies, not three of the six items: a headline with
+    // no body says nothing about the text, and a feed that ships enough of
+    // them would otherwise dilute a source out of the count. hacker-news
+    // stores 1,011 of 1,116 that way.
+    expect(stats.garbled).toEqual(["vercel-blog"]);
+  });
+
+  it("counts each source on its own text, not the run's", async () => {
+    const stats = await runIngest(dataDir, {
+      fetchImpl: (async (url: string) =>
+        url.includes("gappy")
+          ? { statusCode: 200, body: gappyFixture, headers: {} }
+          : { statusCode: 200, body: rssFixture, headers: {} }) as never,
+      sources: [src("techmeme"), src("vercel-blog", { url: "https://gappy.example" })],
+    });
+    expect(stats.created).toBe(9);
+    expect(stats.garbled).toEqual(["vercel-blog"]);
+  });
+
+  it("leaves a healthy source out of garbled, however many items it stores", async () => {
+    const stats = await runIngest(dataDir, { fetchImpl: stubFetch(rssFixture) as never, sources: [src()] });
+    expect(stats.created).toBe(3);
+    expect(stats.garbled).toEqual([]);
+  });
+
+  it("measures the items the run stores, so a re-run that stores nothing accuses nobody", async () => {
+    const sources = [src("vercel-blog")];
+    await runIngest(dataDir, { fetchImpl: stubFetch(gappyFixture) as never, sources });
+    // Same guids, different bytes: the feed re-parses and the seen index
+    // turns every item away, so this run read no body of its own.
+    const touched = gappyFixture.replace("Instant deployments", "Instant deploys");
+    const stats = await runIngest(dataDir, { fetchImpl: stubFetch(touched) as never, sources });
+    expect(stats.duplicate).toBe(6);
+    expect(stats.garbled).toEqual([]);
+  });
+
   it("drops validators for a slug the registry dropped, keeping a disabled one", async () => {
     const validators = { etag: 'W/"stale"', lastModified: null, feedHash: "h" };
     saveState(dataDir, { sources: { gone: { ...validators }, off: { ...validators } }, seen: {} });
@@ -267,6 +330,7 @@ describe("failureAnnotations", () => {
     stale: 21,
     duplicate: 58,
     failures,
+    garbled: [],
   });
 
   it("writes one warning command per failed source, in the order they failed", () => {
@@ -283,5 +347,69 @@ describe("failureAnnotations", () => {
   it("stays quiet outside actions, where the line would be stdout noise", () => {
     expect(failureAnnotations(stats(["alphasignal"]), {})).toEqual([]);
     expect(failureAnnotations(stats(["alphasignal"]), { GITHUB_ACTIONS: "false" })).toEqual([]);
+  });
+});
+
+// The threshold is the archive's, not taste's: over 32 day files it names
+// vercel-blog on 20 days and nobody else on any day. Held down at both
+// edges, because a rule nothing fails is a rule nobody wrote down.
+describe("garbledSources", () => {
+  const tally = (bodies: number, gappy: number) => ({ bodies, gappy });
+
+  it("names a source at three bodies and 60% of them gappy, both edges included", () => {
+    expect(garbledSources(new Map([["vercel-blog", tally(3, 2)]]))).toEqual(["vercel-blog"]);
+    // Exactly the rule, on both numbers at once: three bodies, 0.6 of five.
+    expect(garbledSources(new Map([["vercel-blog", tally(5, 3)]]))).toEqual(["vercel-blog"]);
+    expect(garbledSources(new Map([["vercel-blog", tally(15, 12)]]))).toEqual(["vercel-blog"]);
+  });
+
+  it("stays quiet under either half of the rule", () => {
+    expect(garbledSources(new Map([["two-of-two", tally(2, 2)]]))).toEqual([]);
+    expect(garbledSources(new Map([["half", tally(10, 5)]]))).toEqual([]);
+    expect(garbledSources(new Map([["clean", tally(40, 0)]]))).toEqual([]);
+  });
+
+  it("keeps every named source, in the order the run met them", () => {
+    expect(
+      garbledSources(
+        new Map([
+          ["second", tally(4, 4)],
+          ["healthy", tally(9, 1)],
+          ["first", tally(3, 3)],
+        ]),
+      ),
+    ).toEqual(["second", "first"]);
+  });
+});
+
+// A garbled source fails nothing: it fetches, parses and stores its day, so
+// `failures` is empty and the exit code is 0. This line is the whole of what
+// says the text is unusable without a sweep somebody thought to run.
+describe("garbledAnnotations", () => {
+  const stats = (garbled: string[]): IngestStats => ({
+    sources: 54,
+    created: 109,
+    skipped: 28,
+    dropped: 2,
+    stale: 21,
+    duplicate: 58,
+    failures: [],
+    garbled,
+  });
+
+  it("writes one warning command per garbled source", () => {
+    expect(garbledAnnotations(stats(["vercel-blog", "other"]), actions)).toEqual([
+      "::warning title=source text garbled::vercel-blog stored text with words dropped out of it this run",
+      "::warning title=source text garbled::other stored text with words dropped out of it this run",
+    ]);
+  });
+
+  it("says nothing when every source stored readable text", () => {
+    expect(garbledAnnotations(stats([]), actions)).toEqual([]);
+  });
+
+  it("stays quiet outside actions, where the line would be stdout noise", () => {
+    expect(garbledAnnotations(stats(["vercel-blog"]), {})).toEqual([]);
+    expect(garbledAnnotations(stats(["vercel-blog"]), { GITHUB_ACTIONS: "false" })).toEqual([]);
   });
 });

@@ -74,6 +74,25 @@ export function htmlToText(html: string): string {
   return stripInvisibles($.root().text()).replace(/\s+/g, " ").trim();
 }
 
+// A space in front of sentence punctuation is what is left when a word is
+// taken out from in front of it. Nothing here can write one: htmlToText pads
+// block boundaries only, and the collapse that follows leaves a single space
+// between real words. Nobody types one either, so it reads as loss rather
+// than style. The shape it catches is a feed that ships its inline labels out
+// of place: vercel.com/atom renders "ByteDance's <label> is now available on
+// <label>." as "ByteDance's is now available on .Seedance 2.5 FlashAI
+// Gateway", and the sentence after it loses its object the same way.
+// Measured over the 32-day archive: 102 of 126 vercel-blog items carry one
+// (515 gaps), against 2 of 564 the-verge, 1 of 1,150 techmeme, 2 of 2,697
+// tldr and 3 of 1,107 hacker-news, which on reading are ellipses and spaced
+// punctuation rather than loss. The whitespace the lookahead asks for is
+// load-bearing: without it the same sweep adds 67 items, 52 of them from
+// sources with nothing wrong, on .NET, .cursorrules and query strings.
+const TEXT_GAP = / [.,;:!?](?=\s|$)/;
+
+/** True when extracted text carries a word-shaped hole before punctuation. */
+export const hasTextGap = (text: string): boolean => TEXT_GAP.test(text);
+
 export function truncate(s: string, max: number): string {
   return s.length > max ? s.slice(0, max) + "…" : s;
 }

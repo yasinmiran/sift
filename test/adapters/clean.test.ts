@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   authorName,
   decodeNumericRefs,
+  hasTextGap,
   htmlToText,
   stripTracking,
   truncate,
@@ -155,4 +156,40 @@ test("stripTracking leaves an untagged url byte-identical", () => {
 test("stripTracking keeps the fragment when it drops the query", () => {
   expect(stripTracking("https://ex.com/a?utm_source=x#s2")).toBe("https://ex.com/a#s2");
   expect(stripTracking("https://ex.com/a?utm_source=x&b=1#s2")).toBe("https://ex.com/a?b=1#s2");
+});
+
+test("hasTextGap reads the hole a dropped word leaves, on the archive's own lines", () => {
+  // Three vercel-blog bodies as stored. The labels the sentences need were
+  // lifted out and dropped after the stop, unspaced; the space in front of
+  // the punctuation is all that marks where each one was.
+  for (const body of [
+    "ByteDance’s is now available on .Seedance 2.5 FlashAI Gateway Seedance 2.5 Flash is a faster, lower-cost version of . The output is close to the standard model",
+    "a product: , , , and .DiscoverySelectionAccessSuccess You can build evals for any stage of this funnel",
+    "Today we’re announcing , the open-source framework for building production-ready agents",
+  ]) {
+    expect(hasTextGap(body), body).toBe(true);
+  }
+});
+
+test("hasTextGap leaves prose alone, including what htmlToText itself writes", () => {
+  for (const body of [
+    "…in the event of a collision. Read full article",
+    "The EU fined TikTok €1.91 billion; the order stands. Why it matters: it is the mechanics, not the content.",
+    // htmlToText pads block boundaries and then collapses, so the one space
+    // it can leave in front of a stop is the one a <p> ends with -- and it
+    // ends after the stop, never before it.
+    htmlToText("<p>Hello <b>world</b>.</p><p>Next.</p>"),
+    // Punctuation that opens rather than closes, and a decimal, are both a
+    // space away from a digit or a word, which is prose. Without the
+    // whitespace the lookahead asks for, these are what the archive adds:
+    // 67 more items, 52 of them from sources with nothing wrong, on
+    // extensions, dotfiles and query strings.
+    "the fine is $1.91 billion, up from 0.5",
+    "available in Rust, TypeScript, Kotlin, Swift, .NET, and Go",
+    "files such as AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md act as",
+    "see what it is doing: https://lite.datasette.io/ ?install=datasette-maplibre",
+    "",
+  ]) {
+    expect(hasTextGap(body), JSON.stringify(body)).toBe(false);
+  }
 });

@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 import { today } from "../day";
 import { warn } from "../log";
 import { adapterFor, type Fetchers } from "./adapters/registry";
-import { safeHttpUrl, stripTracking } from "./adapters/clean";
+import { hasTextGap, safeHttpUrl, stripTracking } from "./adapters/clean";
 import type { RawItem } from "./adapters/types";
 import { loadDay, saveDay, type StoredItem } from "./day-file";
 import { fetchIfChanged, type FetchImpl } from "./fetch";
@@ -52,13 +52,53 @@ export interface IngestStats {
   stale: number;
   duplicate: number;
   failures: string[];
+  // Sources whose stored bodies read as text with words missing, which is a
+  // success everywhere else in this line: they fetch, they parse, they store
+  // a full day and they are counted in `created`. See garbledSources.
+  garbled: string[];
+}
+
+// A source lands in `garbled` at three stored bodies and 60% of them gappy.
+// Both numbers come from the archive rather than from taste: simulated over
+// all 32 day files (10,172 items, 51 slugs), the rule names vercel-blog on
+// 20 of 32 days and no other source on any day. At 50% it is 21 days and at
+// 75%-of-4 it is 13, all of them the same single source, so the threshold
+// picks how loudly one broken feed reports, not which feeds it catches.
+const GARBLED_MIN_BODIES = 3;
+const GARBLED_SHARE = 0.6;
+
+export interface TextTally {
+  bodies: number;
+  gappy: number;
+}
+
+/** The slugs whose stored text this run read as lossy, in the order met. */
+export function garbledSources(tallies: Map<string, TextTally>): string[] {
+  const out: string[] = [];
+  for (const [slug, t] of tallies) {
+    if (t.bodies >= GARBLED_MIN_BODIES && t.gappy / t.bodies >= GARBLED_SHARE) out.push(slug);
+  }
+  return out;
 }
 
 export async function runIngest(
   dataDir: string,
   deps: { fetchImpl?: FetchImpl; fetchers?: Fetchers; sources?: SourceConfig[] } = {},
 ): Promise<IngestStats> {
-  const stats: IngestStats = { sources: 0, created: 0, skipped: 0, dropped: 0, stale: 0, duplicate: 0, failures: [] };
+  const stats: IngestStats = {
+    sources: 0,
+    created: 0,
+    skipped: 0,
+    dropped: 0,
+    stale: 0,
+    duplicate: 0,
+    failures: [],
+    garbled: [],
+  };
+  // Keyed by slug and counted on the items this run stores: an item the seen
+  // index already holds was measured by the run that stored it, and a
+  // headline with no body says nothing about the source's text.
+  const tallies = new Map<string, TextTally>();
   const since = new Date(Date.now() - WINDOW_MS);
   const day = today();
   const state = loadState(dataDir);
@@ -100,7 +140,14 @@ export async function runIngest(
           stats.duplicate++;
           continue;
         }
-        file.items.push(toStored(item, source.topics));
+        const stored = toStored(item, source.topics);
+        file.items.push(stored);
+        if (stored.content) {
+          const tally = tallies.get(source.slug) ?? { bodies: 0, gappy: 0 };
+          tally.bodies++;
+          if (hasTextGap(stored.content)) tally.gappy++;
+          tallies.set(source.slug, tally);
+        }
         markSeen(state, day, key);
         stats.created++;
       }
@@ -109,6 +156,8 @@ export async function runIngest(
       warn("source failed", { source: source.slug, error: String(e) });
     }
   }
+
+  stats.garbled = garbledSources(tallies);
 
   if (!fileExisted || file.items.length > itemsBefore) {
     file.generatedAt = new Date().toISOString();
@@ -164,9 +213,23 @@ export function failureAnnotations(stats: IngestStats, env: Record<string, strin
   return stats.failures.map((slug) => `::warning title=source failed::${slug} stored nothing this run`);
 }
 
+// The sibling of the above, for a source that stores its day and hands on
+// text with the words missing from it (#481, #482). It fails nothing: the
+// fetch worked, the parse worked, `failures` is empty and `created` counts
+// the items, so this line is the only thing in the run that says the text is
+// not usable. Same channel, same shape, same reason the env is read here.
+export function garbledAnnotations(stats: IngestStats, env: Record<string, string | undefined>): string[] {
+  if (env.GITHUB_ACTIONS !== "true") return [];
+  return stats.garbled.map(
+    (slug) => `::warning title=source text garbled::${slug} stored text with words dropped out of it this run`,
+  );
+}
+
 const invokedDirectly = process.argv[1]?.endsWith("ingest.ts");
 if (invokedDirectly) {
   const stats = await runIngest(resolve("data"));
   console.log(JSON.stringify(stats));
-  for (const line of failureAnnotations(stats, process.env)) console.log(line);
+  for (const line of [...failureAnnotations(stats, process.env), ...garbledAnnotations(stats, process.env)]) {
+    console.log(line);
+  }
 }
