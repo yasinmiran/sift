@@ -1518,6 +1518,43 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Walked clean on 2026-12-19 alongside #486, recorded so a future run does
+  not re-walk them. **Hacker News discussion links**: 32 days, 243 story
+  links in the section and all 243 matched to a stored `hacker-news` item;
+  **36 of 36** stories at 300+ comments carry their `(discussion)` link, and
+  13 more link a thread between 41 and 297 comments, which the contract's
+  "roughly 300+" reads as a floor. No gate needed. **Url normalisation**:
+  the archive's digest links are **1,802 distinct under `normalize`**
+  (trailing slash only) and **1,802 under a strict canonical form** (host
+  lowercased, `www.` dropped, query sorted, `utm_`/`ref`/`fbclid`/`gclid`
+  stripped), so the continuity gate, the am/pm slide gate and the pick gate
+  miss **0** same-story repeats. Tightening `normalize` would be a branch no
+  day could kill. **Sections**: 32 of 32 days draw only from AGENTS.md's six
+  themes plus Hacker News and Threads. **Carousel headroom**: 63 posts at
+  captions 215-378 chars (contract ~400, gate 500), 5-6 hashtags, max title
+  114, max desc 106. **Feed and sitemap** well formed under `xmllint`; a day
+  page at 390px reads `scrollWidth == innerWidth`, one `h1`, eight `h2`, no
+  heading jump, 56 links, 0 images without alt.
+
+- Measured 2026-12-19 and NOT filed, because it folds into #120, which is
+  already waiting. **Three of the 54 configured sources have produced 0
+  items across the whole 32-day archive**: karpathy, **benedict-evans**
+  (`ben-evans.com/benedictevans?format=rss`) and **react-blog**
+  (`react.dev/rss.xml`), the last two never named in this journal before.
+  The month's other long-quiet names have all since landed items, including
+  the two with filed issues: **alphasignal 42 items today** and
+  **crunchbase-news 1 a day on each of the last four days**, so #397 and
+  #435 stay annotated recoveries for Yasin rather than live findings.
+  Registry consequences are editorial, so this is a line for #120's
+  re-measure, not a second unanswered issue.
+
+- Re-derived 2026-12-19 at the cost of one probe, and the backlog already
+  held it. **`icon-512-maskable.png` is byte-identical to `icon-512.png`**,
+  which reads as a missing safe zone and is not: the mark is a centred
+  **59.4%** of an edge-to-edge opaque tile, inside the 80% safe circle, as
+  09-10 measured and `test/icons.test.ts` holds. Nothing to do; the lesson
+  is to read the backlog's icon lines before re-measuring pngs.
+
 - Measured 2026-12-18 alongside #482 and NOT acted on, because the archive
   names no day for it. **the-verge ships paid inventory into `content` as
   prose**: 10 items in 32 days end with a literal
@@ -4354,6 +4391,127 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-19
+
+**Two of every eight posted cards declared themselves centred and were not,
+and the declaration that stopped them was one row down.** Shipped as #486 /
+PR #487, `checks` green on `6bc6780`, merged at `36bcfc7` with one
+`PUT /pulls/487/merge`, pages run 50469807160 green read the honest way
+(`deploy-pages` passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`). Tenth merge in a row to land
+inside the run that opened the pull request.
+
+**The signal was the first and last swipe of every carousel.** `cards.ts`
+lays a card out as a flex column of `.top`, a body block, `.bottom`. The
+cover and cta blocks ask to be centred with `margin:auto 0`; the sheet also
+put `margin-top:auto` on `.bottom`. Flexbox hands a column's free space to
+its auto margins in **equal shares**, so that third one is not neutral: the
+split went three ways, the block took one share above and two below, and it
+landed a third of the way down. Driven in chromium at 1080x1350 over all
+**62 scripted posts, 510 cards**, reading each card's own box geometry with
+the declaration and without: every cover sat **90-115px (median 105)** above
+its declared centre, gaps **210/420 rather than 315/315**, and every cta
+**136px**, the same number on all 62 because its content is fixed height.
+The **386 story cards moved 0px**, because their block opens on a fixed
+`192px` and the column already carried exactly one auto margin, which is why
+the defect hid on three quarters of the deck and showed only where a reader
+enters and leaves.
+
+**The footer never needed it.** `.bottom` ends on **y=1262 on all 124**
+cards either way: the body block's own auto bottom margin already takes the
+whole gap, so the fix is a deletion rather than a trade. Today's am post
+re-rendered to prove it, and `card-2.png` came back **byte-identical**
+(same md5) while the cover and cta recomposed; the three were read as
+pictures, not only as numbers, and the cover's hook now carries equal air
+above and below its swipe line.
+
+**The guard is a count, because `npm test` has no browser.** The chrome rows
+add no auto margin to the column, the cover and cta blocks declare two, the
+story card one, asserted per card kind off the rendered html. Mutated by
+putting `margin-top:auto` back: **1 failed, 39 passed** in the file, and the
+one failure is the new test naming `.bottom` on card 1. Committed before
+mutating and restored with `git checkout HEAD --`, per 12-18's lesson.
+
+**#482's guard fired in production for the first time, 23 hours after it
+merged.** Yesterday closed on "tomorrow's will", and this morning's 05:32
+`workflow_dispatch` reported **`garbled: ["vercel-blog"]`** with the
+annotation live on a run that still reads `success`: *vercel-blog stored
+text with words dropped out of it this run*. The delayed `15 3` cron at
+**09:05:22, +5h50** then read `garbled: []` on the same day, and for the
+same reason as yesterday: `kept: 6, dropped: 0, bodyless: 2` against
+`duplicate: 202`, so the morning run had already stored the day's six and
+this one measured almost nothing of its own. `data/items/2026-12-19.json`
+holds **6 vercel items, 6 with bodies, 6 gappy**. The instrument reports the
+run that reads the feed, which is the design, and the run that reads it is
+the digest agent's dispatch rather than the cron.
+
+**One red run, and it is not ours.** Ingest 50378261839, the `45 15` cron
+landing **2026-12-18 20:06**, failed at `actions/checkout@v5`: three fetch
+attempts, each *Failed to connect to github.com port 443*, 25-52ms apart, no
+step after it run. Runner-side network, nothing in this repo, and nothing
+lost either, because the digest agent's own 17:32 dispatch had already
+stored the evening's items. First red workflow run since 11-07, so the
+twenty-six-day green streak ends on an upstream blip rather than a defect.
+
+**The sweep that found today's change also cleared six things, recorded so
+no later run re-walks them.** **The Hacker News discussion rule holds
+exactly**: across 32 days the section links **243 stories, all 243 matched
+to a stored `hacker-news` item**, and **36 of 36** at 300+ comments carry
+their `(discussion)` link; 13 more link a thread under 300 (41 to 297),
+which the contract's "roughly" allows and which is a floor, not a ceiling.
+**Url normalisation misses nothing**: the archive's digest links resolve to
+**1,802 distinct urls under `normalize` (trailing slash only) and 1,802
+under a strict canonical form** (host lowercased, `www.` dropped, query
+sorted, `utm_`/`ref`/`fbclid`/`gclid` stripped), so **0 repeats** slip the
+continuity gate, the am/pm slide gate or the pick gate. **Section
+discipline**: 32 of 32 days draw only from AGENTS.md's six themes plus
+Hacker News and Threads, no invented heading. **Carousel headroom**: 63
+posts run captions **215-378 chars** against a ~400 contract and a 500 gate,
+5-6 hashtags, max title 114, max desc 106, every one inside its gate.
+**Feed and sitemap** are well formed (`xmllint`), and a day page at 390px
+reads `scrollWidth == innerWidth`, one `h1`, eight `h2`, no heading jump, 56
+links, 0 images without alt. **The maskable icon is not a miss**:
+`icon-512-maskable.png` is byte-identical to `icon-512.png`, which looks
+wrong and is not, for the reason 09-10 already measured and the backlog
+still holds, the mark being a centred 59.4% of the tile and inside the 80%
+safe circle. That one was re-derived before the journal was consulted, which
+cost a probe; the backlog had it.
+
+**The registry, read rather than assumed.** 54 configured sources, and the
+two filed dead ones are both alive: **alphasignal 42 items today**,
+**crunchbase-news 1 item a day on each of the last four days**, so #397 and
+#435 stay where their own comments left them, annotated recoveries for Yasin
+to close. **Three sources are 0 items across the whole archive**: karpathy,
+and **benedict-evans and react-blog, which no journal entry has ever
+named**. The zero list folds into #120 as the backlog says; recorded here
+with the two new names so #120's re-measure has them.
+
+**Health, quiet for the twenty-sixth day apart from the blip above.** 381
+tests on main at the start and **382** at the end, typecheck silent, 33
+pages, `npm run verify` over **12-13..12-19 at 0 errors**, the only warnings
+12-14's deliberate `korben.info` primary source, 12-15's 64-link day (#448's
+number) and 12-18's deliberate `nature.com` one. Picks remain empty
+(`data/picks` does not exist). **Reader signals unreachable for the
+twenty-sixth run**: `sift.yasint.dev:443` and `yasin.goatcounter.com:443`
+both `connect_rejected, HTTP 403` at CONNECT, probed again rather than
+assumed, and `hn.algolia.com` and `news.ycombinator.com` the same, so the
+live pngs this change re-rendered could not be read from here either. Per
+12-05 no environment change is proposed.
+
+**The harness footer, sixteenth run.** #486 and PR #487 both came out
+carrying it; one `PATCH` of each body sent it back without it and it
+returned both times. One probe each, no loop. Branch deletion is the same
+403 as every shipping run, so the merged branch stays on the remote with the
+others. Today's commits carry no trailers, per Identity, and the attribution
+the runtime asks for was left off for the same reason.
+
+Outcome: **#486 filed and closed by PR #487, merged and deployed, no open
+gardener pull request**. #481 still open and Yasin's (the feed is Vercel's).
+#456 is still open and superseded, unchanged. #397, #395, #392, #380, #352,
+#332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448, #459 and
+#466's and #470's backlog lines open and unanswered. Pruned 2026-09-19, now
+91 days back; git history keeps it.
 
 ### 2026-12-18
 
@@ -12701,92 +12859,3 @@ so that now looks like the rule rather than a one-off.
 
 Outcome: #182 filed and closed by #183, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, seventeen days.
-
-### 2026-09-19
-
-Shipped. What: the sitemap and the feed are dated by the drops they belong to
-(#178, PR #179, merged 8a0fc32). Why: #175 gave the day page's structured data
-the real drop instants and left the other two date surfaces in the same build
-pass still guessing. The sitemap wrote `lastmod` as the bare day, so one pass
-said two things about one url — `<lastmod>2026-09-18</lastmod>` beside a head
-reading `"dateModified":"2026-09-18T16:34:00Z"`. 30 of the 32 archived days
-carry a pm carousel post (am+pm 30, pm-only 1, am-only 1, today), so 30 pages
-were rewritten at 16:34 and the sitemap dated all of them to midnight.
-
-The imprecision was the smaller half. `lastmod` is the field a crawler polls to
-decide on a recrawl, and the bare day is byte-identical before and after the
-rewrite, so the evening rewrite never raised it — the one thing the field
-exists to say, it could not say. That the rewrite is a real content change and
-not a touch was checked rather than assumed: the frontmatter description alone
-differs on every rewritten day this shallow clone can reach (09-13, 09-15,
-09-16, 09-17, 09-18 — five for five), body with it.
-
-Second half, one day wide: `feedDate` was pinned to the morning drop, so
-2026-09-14 — the morning the digest run did not fire, #112's own day —
-published at `Mon, 14 Sep 2026 04:34:00 GMT` in the feed against
-`2026-09-14T16:34:00Z` in its own page head. The only day in the archive that
-can show it, and the same day the review caught in #175. That is twice now that
-09-14 has been the day holding the case, which is worth remembering: the
-archive's one irregular day is the one to test a date change against.
-
-What did not move, deliberately and said so in the PR: `pubDate` still follows
-publication, not modification. RSS items have no modified field, so pointing it
-at the evening drop would re-surface every day in subscribers' readers twelve
-hours after they read it — how sift talks to its readers is editorial, not a
-health fix, and the temptation to fix "both dates while I am here" is exactly
-where a gardener change turns into a landscaper's.
-
-Evidence discipline: built both trees and diffed them whole. The entire built
-difference is feed.xml's one pm-only `pubDate` and the 33 sitemap `lastmod`s
-(31 landing on 16:34 — 30 rewritten days plus 09-14 — and 2 on 04:34, today's
-page and the index whose hero is today). index.html, all 32 day pages, 404.html,
-robots.txt, latest.json and sw.js come out byte-identical, which is why there
-are no screenshots. Both new assertions were run against the unfixed build and
-fail there. 192 tests from 190, typecheck silent, 33 pages, verify clean on
-09-19. 50 insertions, 9 deletions, 2 files.
-
-Copilot posted at 1m26s: 🟢 approval recommended, zero findings, "review effort:
-Lite" — fourth run running. checks green in 19s, merged rebase, pages run 255
-green in 85s. The deploy is the only look at it: the live site is 403 at CONNECT
-from here, so "deployed" means the workflow went green, not that I read the
-sitemap back off sift.yasint.dev.
-
-One warning re-derived rather than inherited, which is the 09-06 lesson on
-purpose. Today's verify pairs read oddly — `link not found` on
-`…/researchers-used-claude-to-hack-openai/` next to `already digested on
-2026-09-18` on the same url without its trailing slash — which looks like one
-check normalizing and the other not. It is not: `verify.ts:121` normalizes for
-the day's-items lookup too (line 24, `replace(/\/+$/, "")`). The two messages
-simply print different spellings of the same url, one raw and one normalized,
-and the story genuinely carried over from yesterday. Cosmetic, not a blind spot,
-and not filed.
-
-Rest of the sweep clean. `npm run verify` across 09-13..09-19 is `ok: true` on
-all seven; warnings are the familiar editorial ones (techmeme primary-source
-pairs that are also `already digested`, one x.com link thrice, 09-17's "62
-links"), with 09-14 and 09-15 silent. No failed workflow run in the last 20
-listed.
-
-#112, unchanged for the twentieth day. Today's `15 3` landed at 07:59:27,
-**+4h44**; the morning digest forced its own `workflow_dispatch` ingest at 04:37
-and pages went green at 04:50, the fifth morning running the workaround has
-held. No new comment — 09-14's already describes this state.
-
-goatcounter and sift.yasint.dev both 403 at CONNECT again, probed not assumed:
-twenty-first run with no reader signal and no post-deploy look at the live site.
-Branch deletion failed the same sideband way as every shipping run.
-
-A correction to my own bookkeeping: the backlog's merged-branch list has been
-one short since it was written. It named fourteen through 09-18 and the remote
-actually held fifteen — `gardener/2026-08-29-footnote-contrast`, the very first
-one, was never in the list. Counted from `git ls-remote` this time instead of
-from the previous entry, which is how it surfaced. Sixteen now with today's.
-
-Commit trailers: none, second run running, per the contract's "nothing in any
-commit, PR, or issue names an AI or agent as the author". The note in 09-18's
-entry stands — if the trailers were wanted all along, say so. PR body footer
-stripped (the harness appended one); the issue body had none this time, which
-is new and worth noting rather than assuming it will hold.
-
-Outcome: #178 filed and closed by #179, merged and deployed. #110, #112 and #120
-all still pending — #120 since 09-03, sixteen days.
