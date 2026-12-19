@@ -419,6 +419,49 @@ describe("renderSlideHtml", () => {
     expect(size("OpenAI sat on an Australian government hack for ==five whole weeks==")).toBe("68");
   });
 
+  // A column's free space goes to its auto margins in equal shares, so a
+  // third one is not neutral. `.bottom{margin-top:auto}` was that third: the
+  // cover and cta blocks declare `margin:auto 0` and landed a third of the
+  // way down rather than halfway, driven in chromium across the archive's 62
+  // posts at 90-115px above the declared centre on every cover (gaps 210/420,
+  // not 315/315) and 136px on every cta. The 386 story cards never showed it,
+  // because their block opens on a fixed 192px and the column already carried
+  // the one auto margin. Counted here rather than measured, since `npm test`
+  // runs without a browser: what has to stay true is that the chrome rows add
+  // none, so the only auto margins in the column are the ones the body block
+  // asks for.
+  it("leaves the body block the column's only auto margins", () => {
+    /** How many of a style's block-direction margins resolve to `auto`. */
+    const autoEdges = (style: string): number => {
+      let top = "";
+      let bottom = "";
+      for (const decl of style.split(";")) {
+        const [prop, value] = decl.split(":").map((s) => s.trim());
+        if (prop === "margin-top") top = value ?? "";
+        else if (prop === "margin-bottom") bottom = value ?? "";
+        else if (prop === "margin") {
+          const parts = (value ?? "").split(/\s+/);
+          top = parts[0] ?? "";
+          bottom = parts.length >= 3 ? parts[2]! : (parts[0] ?? "");
+        }
+      }
+      return (top === "auto" ? 1 : 0) + (bottom === "auto" ? 1 : 0);
+    };
+    for (const [i, card] of cards.entries()) {
+      const html = renderSlideHtml(card, i, cards.length);
+      const rows = [...html.matchAll(/\.(top|bottom)\{([^}]*)\}/g)];
+      expect(rows.map((r) => r[1])).toEqual(["top", "bottom"]);
+      for (const row of rows) {
+        expect(autoEdges(row[2]!), `card ${i + 1}: .${row[1]} adds an auto margin to the column`).toBe(0);
+      }
+    }
+    // And the body block still places itself: the cover and the cta centre on
+    // two, the story card hangs from its fixed top margin on one.
+    const bodyMargin = (html: string): string => /<div style="margin:([^";]+)/.exec(html)![1]!;
+    const edges = cards.map((c, i) => autoEdges(`margin:${bodyMargin(renderSlideHtml(c, i, cards.length))}`));
+    expect(edges).toEqual([2, 1, 1, 2]);
+  });
+
   // Cormorant's default figures are oldstyle: the 1 has no flag and sits at
   // x-height, so an unqualified display face ships "1password" as
   // "ipassword". The number is the whole point of most of these cards.

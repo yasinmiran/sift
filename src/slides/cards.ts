@@ -190,7 +190,18 @@ display:flex;flex-direction:column;padding:88px}
 .dot{color:#d4976a}
 .mono{font-family:"Space Mono",monospace}
 .top{display:flex;justify-content:space-between;align-items:baseline}
-.bottom{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto}
+/* No auto margin on this row. Flexbox hands a column's free space to its auto
+   margins in equal shares, so a third one is not neutral: the body block above
+   asks to be centred with margin:auto 0, and a margin-top:auto here split
+   the space three ways instead of two, giving the block one share above and
+   two below. Driven in chromium over the archive's 62 posts, that sat every
+   cover 90-115px (median 105) above its declared centre, gaps 210/420 rather
+   than 315/315, and every cta 136px; the 386 story cards never showed it,
+   because their block opens on a fixed 192px and the column already had the
+   one auto margin. The footer does not need it either: the body block's own
+   auto bottom margin takes the whole gap, and the row stayed on y=1262 on
+   all 124 cards either way. */
+.bottom{display:flex;justify-content:space-between;align-items:baseline}
 .count{font-family:"Space Mono",monospace;font-size:28px;color:#5c564e}
 .terms{margin-top:48px;max-width:820px}
 .terms p{font-size:28px;line-height:1.5;color:#7a7268;padding-left:1.2em;text-indent:-1.2em}
