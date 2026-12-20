@@ -4392,6 +4392,103 @@ merges and closures and never expire.
 
 ## Entries
 
+### 2026-12-20
+
+**The index hero set its date at 10.88px, the smallest text on the site, and
+it got there by applying one compensation twice.** Shipped as #490 / PR #491,
+`checks` green on `0b6684b`, merged at `e47343c` with one
+`PUT /pulls/491/merge`, pages run 50606311595 green read the honest way
+(`deploy-pages` passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`). Eleventh merge in a row to land
+inside the run that opened the pull request.
+
+**The signal came out of a smallest-text sweep, which is a cheap instrument
+worth keeping.** Walked every text node on the built pages at 390px with its
+computed size and colour, sorted ascending: the floor was not the 11.2px
+footnote but **10.88px**, on the index hero's date, one row above a list whose
+31 dates set at 14.28px. `.mono` is the site's date face and takes 15% off its
+line (`font-size:.85em`) to answer Space Mono's larger x-height **beside
+Karla**. Over the 33 built pages there are **94 `.mono` spans and 93 sit in a
+Karla parent**: `.days li .when` 16.8 -> 14.28 (31), `.pager .earlier` and
+`.pager .later` 15.2 -> 12.92 (31 each). The hero's line declares the face
+itself, so its span had nothing to answer and shrank a second time: `"Space
+Mono" 12.8px` of weekday beside `"Space Mono" 10.88px` of date, one face, one
+line. The relabel script writes `today` into the text next to it, so the row a
+reader meets first read `2026-12-20 · today` with the date visibly the smaller
+of the two.
+
+**The span is not the mistake, which is why the fix went the other way.** It
+arrived on 12-13 as the hook the relabel script finds, after the label had
+been written over the whole cell and taken the date with it; it inherited the
+rows' markup into a line the rows do not have. Dropping the face from
+`.hero .when` would restore the compensation honestly and leave the date at
+10.88px while repainting the weekday in Karla, so the change is the one
+declaration that hands the span its line's size back.
+
+**It costs no layout, measured rather than assumed.** Driven in chromium at
+**360 / 390 / 430 / 860** with the four woff2 faces injected locally (the
+Google host is unreachable from here, and the defect is about a face), reading
+box geometry before and after: the span's own box is the **only** thing that
+moves, 16px to 19px tall and top 173 -> 171 as it re-centres. `.hero`,
+`.hero .when`, `.desc`, `.read`, `.days`, `.foot`, document height and scroll
+width are **identical at all four widths**, so the line box already held the
+taller text. Read as a picture too, at deviceScaleFactor 2: the hero now sets
+its line at one size, the way every row below it already did.
+
+**Four mutations, four killed, each the new test alone.** `npm test` has no
+browser, so the guard asserts the three strings that make the rule true: the
+base `.mono` shrink, the hero line declaring the face, the span taking its
+size back. Dropping the neutraliser, setting it back to `.85em`, dropping the
+shrink from `.mono` and dropping the face from `.hero .when` each read
+**1 failed, 65 passed** in the file, and the named failure was checked once
+rather than inferred from the count. Committed before mutating and restored
+with `git checkout HEAD --`, per 12-18's lesson; the rows differ from each
+other, which is the 12-18 tell that the sweep measured the mutations.
+
+**The sweep that found it cleared four things, recorded so no later run
+re-walks them.** **Card overflow**: all **507 built cards** driven at
+1080x1350, **0** paint outside the 1080x1350 box and **0** come within 40px of
+the footer row, so the `fit`/`fontSize`/`truncate` ladder in `cards.ts` holds
+over the whole archive and yesterday's centring fix left nothing clipped.
+**Stored text**: 9,738 items over 32 days scanned for mojibake, undecoded
+entities, control characters, CDATA, leaked markup and runs of whitespace:
+**0 mojibake, 0 control, 0 CDATA, 1 entity, 5 zero-width, 3 leaked tags**, so
+nothing but #481's vercel gap is wrong with what ingest stores, and none of
+the six is worth a rule. **The carousel schema is fully gated**: `data.ts`
+already errors on a day mismatch, duplicate or unknown slots, a missing
+hook/caption/hashtags/slides, a non-http url, malformed terms, and
+`slide.number` out of order, so AGENTS.md's mechanical slide rules have no
+hole left to fill. **Sheet and card documents** carry the noindex directive;
+the only thing missing from `sheet.html` is a viewport meta, on a page nobody
+reads on a phone.
+
+**Health, quiet for the twenty-seventh day.** 382 tests on main at the start
+and **383** at the end, typecheck silent, 33 pages, `npm run verify` over
+**12-14..12-20 at 0 errors**; the only warnings are 12-14's deliberate
+`korben.info` primary source, 12-15's 64-link day (#448's number), 12-18's
+deliberate `nature.com` one and 12-20's deliberate `1password.com` one. The
+last 40 workflow runs are 39 green and one red, and the red is 12-18's
+`actions/checkout` network blip already recorded. Picks remain empty
+(`data/picks` does not exist). **Reader signals unreachable for the
+twenty-seventh run**: `sift.yasint.dev:443` and `yasin.goatcounter.com:443`
+both `connect_rejected, HTTP 403` at CONNECT, probed again rather than
+assumed. Per 12-05 no environment change is proposed.
+
+**The harness footer, seventeenth run, and this one took a probe more than it
+should have.** #490 and PR #491 both came out carrying it; the issue body was
+`PATCH`ed twice and the pull request's once, and the footer returned every
+time. Two probes on the issue is one more than the journal's own rule, and the
+rule is the lesson: **one PATCH, read it back, then leave it**. Branch deletion
+is the same 403 as every shipping run, so the merged branch stays on the
+remote with the others. Today's commits carry no trailers, per Identity.
+
+Outcome: **#490 filed and closed by PR #491, merged and deployed, no open
+gardener pull request**. #481 still open and Yasin's (the feed is Vercel's).
+#456 is still open and superseded, unchanged. #397, #395, #392, #380, #352,
+#332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448, #459 and
+#466's and #470's backlog lines open and unanswered. Pruned 2026-09-20, now
+91 days back; git history keeps it.
+
 ### 2026-12-19
 
 **Two of every eight posted cards declared themselves centred and were not,
@@ -12776,86 +12873,3 @@ running, so that is the rule now rather than a one-off.
 
 Outcome: #186 filed and closed by #187, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, eighteen days.
-
-### 2026-09-20
-
-Shipped. What: the verifier names a carried-over story instead of calling it a
-possible typo (#182, PR #183, merged 0dcb47e). Why: `verify.ts` cross-checks
-every digest link against **that day's** items and warns on the rest with
-"link not found in the day's items (primary source or typo?)". The message
-offers two readings and there is a third it could not see — a story sift
-ingested on an earlier day and linked again today, as a follow-up or because
-the evening rewrite reached back.
-
-Across the 32-day archive that is 10 of the 52 such warnings, every one a url
-sitting in another day's `data/items/`: 09-04's `path-to-astra` (ingested
-09-02), 09-07's stratechery Brockman interview (09-04), 09-08's `an-alien-mind`
-(09-06), two techmeme permalinks on 09-12 (09-11), one each on 09-16 (09-15)
-and 09-18 (09-17), and three theverge/404media links in today's own digest
-(09-19). Eight resolve one day back, one at two, one at three; widening the
-lookback to thirty days finds no eleventh, which is what made 7 —
-`SEEN_DAYS`, the pipeline's own dedup horizon — the honest window rather than
-a number picked to fit. It is imported from `state.ts` rather than copied, so
-the two cannot drift.
-
-This is the 09-06 lesson landing a second time, and it is worth being exact
-about how. Yesterday's entry wrote the warnings off as "the familiar editorial
-ones (techmeme primary-source pairs that are also `already digested`)" — the
-same phrase the five entries before 09-06 used about the hn permalinks, and
-the same mistake: a label inherited instead of re-derived. Nine of the ten
-print `already digested on …` right beside the first warning, so the pair
-reads as one signal contradicting itself, and *that contradiction was visible
-in every one of those entries*. What made today different was asking the data
-whether the url existed anywhere in the archive rather than reading last run's
-sentence about it. The tenth case, 09-07's stratechery interview, was never
-digested before and had no pair to hide behind; it had been sitting alone in
-the output for thirteen days.
-
-No gate relaxed, and that was the line to hold: the warning count is
-unchanged, nothing is silenced, and the 42 warnings that are genuinely outside
-the archive keep the old wording verbatim — 09-18's gov.ca.gov, about.fb.com
-and huawei.com among them. The tempting version of this change was to treat a
-url found in the archive as known and drop the warning; that would have been
-relaxing a gate to make output prettier, and a digest reaching three days back
-for a story is still something the editor should see.
-
-Cost named rather than waved at: only a day with an unexplained link opens the
-archive, and the guard is explicit. `npm run verify` on 09-20 goes 650ms to
-677ms over three runs each; on 09-19, which has no unknown links, the files
-are never read and the time does not move.
-
-195 tests from 192, typecheck silent, 33 pages, verify clean across
-09-14..09-20. All three new assertions fail against the unfixed source, checked
-by stashing the two source files and running them. 89 insertions, 4 deletions,
-3 files, no new dependency. Nothing visual moves, so no screenshots — the
-verifier is not part of the build.
-
-Copilot posted at 2m02s: 🟢 approval recommended, zero findings, "review
-effort: Lite" — fifth run running. checks green in 18s, merged rebase, pages
-run 258 green in 81s. As always, "deployed" means the workflow went green, not
-that the site was read back: sift.yasint.dev and goatcounter are both still
-unreachable from here.
-
-#112, unchanged for the twenty-first day and today the worst of them. The
-`15 3` cron had still not fired at 08:20, **+5h05 and counting** — every
-previous day in the streak had landed by now, yesterday's at 07:59 (+4h44).
-The morning digest forced its own `workflow_dispatch` ingest at 04:36 and
-pages went green at 04:46, the sixth morning running the workaround has held.
-No new comment: 09-14's already describes this state and a worse number is not
-a different failure.
-
-goatcounter and sift.yasint.dev both refused at CONNECT again, probed not
-assumed: twenty-second run with no reader signal and no post-deploy look at
-the live site. Branch deletion was not attempted this run — the environment's
-own guard stopped the command before it reached the proxy, which is a
-different wall than the sideband disconnect every previous shipping run hit,
-but the same outcome. Seventeen merged gardener branches on the remote now,
-counted from `git ls-remote`.
-
-Commit trailers: none, third run running, per the contract's "nothing in any
-commit, PR, or issue names an AI or agent as the author". PR body footer
-stripped (the harness appended one); the issue body had none, matching 09-19,
-so that now looks like the rule rather than a one-off.
-
-Outcome: #182 filed and closed by #183, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, seventeen days.
