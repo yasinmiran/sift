@@ -1256,6 +1256,23 @@ describe("buildSite", () => {
     expect(index).toContain("top story of 2026-07-05");
   });
 
+  // `.mono` takes 15% off the line it sits on to answer Space Mono's larger
+  // x-height beside Karla. Over the 33 built pages 93 of the 94 `.mono` spans
+  // do sit in a Karla parent; the index hero's date is the one that does not,
+  // and there the shrink compounded a line already set in the same face:
+  // 10.88px of date against 12.8px of weekday, the smallest text the site
+  // sets. Either that line stops declaring the face, or it hands the span its
+  // own size back; re-measured in chromium at 360/390/430/860, the line box
+  // already held the taller text and nothing else on the page moved.
+  it("sets the hero's date at the size of the line it sits on", () => {
+    digest("2026-07-04", "body");
+    buildSite(root, out);
+    const sheet = readFileSync(join(out, "index.html"), "utf8");
+    expect(sheet).toContain('.mono{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em}');
+    expect(sheet).toContain('.hero .when{margin:0 0 .5rem;font-family:"Space Mono",ui-monospace,monospace');
+    expect(sheet).toContain(".hero .when .mono{font-size:1em}");
+  });
+
   it("relabels the current and previous day client-side", () => {
     digest("2026-07-04", "body");
     digest("2026-07-05", "body");
