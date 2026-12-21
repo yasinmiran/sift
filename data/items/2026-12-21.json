@@ -1,6 +1,6 @@
 {
   "day": "2026-12-21",
-  "generatedAt": "2026-12-21T05:32:38.857Z",
+  "generatedAt": "2026-12-21T10:26:40.807Z",
   "items": [
     {
       "sourceSlug": "hacker-news",
@@ -77,6 +77,25 @@
       "mediaType": "text",
       "points": 133,
       "comments": 20
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50979732",
+      "title": "What models do when humanity disappears",
+      "url": "https://octopus-os.si/experiments/silent-earth/",
+      "author": "AureliusMA",
+      "publishedAt": "2026-12-20T18:09:31.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 102,
+      "comments": 67
     },
     {
       "sourceSlug": "hacker-news",
@@ -248,6 +267,25 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "hacker-news",
+      "externalId": "50982646",
+      "title": "Mixture-of-Loops Transformer",
+      "url": "https://arxiv.org/abs/2611.34923",
+      "author": "frozenseven",
+      "publishedAt": "2026-12-20T22:37:03.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 116,
+      "comments": 6
+    },
+    {
       "sourceSlug": "simon-willison",
       "externalId": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
       "title": "The <datasette-lite> Web Component (Datasette Advent Day 20)",
@@ -406,6 +444,25 @@
       "mediaType": "text",
       "points": 112,
       "comments": 43
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50983558",
+      "title": "Undocumented credits Easter egg in Windows NT 4.0's AVI driver (mciavi32.dll)",
+      "url": "https://news.ycombinator.com/item?id=50983558",
+      "author": "bienestre",
+      "publishedAt": "2026-12-21T00:30:04.000Z",
+      "content": "Windows NT 4.0's AVI playback driver, mciavi32.dll (the Video for Windows MCI driver that powers mplay32.exe and basically anything else that plays AVI through MCI), has a hidden credits screen. I couldn't find this documented on standard Easter egg indexes. See it in action (GIF): https://i.imgur.com/lMyhlc7.gif To trigger it, play an AVI file in MCI's default playback window (e.g., mplay32.exe, File>Open>[Whatever file, WINNT\\clock.avi will suffice]). Then, left-click the viewport 8 times, grouped 2-4-2: click click ... click click click click ... click click Clicks within a group must be under 300ms apart, and the two pauses must be between 500ms and 1500ms. This spells out \"AVI\" (.- ...- ..) in morse code. Only the gaps are timed, so the dots and dashes don't matter. The video stops, then the credits scroll up over a black background with rainbow-coloured text. Tested on Windows NT 4.0 Build 1381, service pack 6. mciavi32.dll 4.00, linked 1999-02-23, 90,896 bytes SHA-256 92f7c51a42b9c5b2dd478de6737c3d6093e96f4cec33653df50a629732c2c1c1 Resource MMSCR/MMS is 1,100 bytes in the build I have Arrays are at file offsets 0x108C0 / 0x108E0 Click check is at file offset 0xCB1E (VA 0x7641CB1E) To test this on your own copy: 1. Locate the DLL. On an installed system, it's %SystemRoot%\\system32\\MCIAVI32.DLL. On the install CD, it's compressed as \\I386\\MCIAVI32.DL_ (use command \"expand MCIAVI32.DL_ mciavi32.dll\" to decompress). 2. Check the resource (no disassembler needed). The credits sit in a custom resource of type \"MMSCR\", name \"MMS\", XOR-encrypted with a running key, 0x80 | (i & 0x7f). With Python and pefile (pip install pefile): python -c \"import pefile,sys;p=pefile.PE(sys.argv[1]);t=[e for e in p.DIRECTORY_ENTRY_RESOURCE.entries if str(e.name)=='MMSCR'][0];l=t.directory.entries[0].directory.entries[0].data.struct;d=p.get_data(l.OffsetToData,l.Size);print(bytes(b^(128|i&127) for i,b in enumerate(d)).split(b'@')[0].decode('latin1'))\" MCIAVI32.DLL If you don't have the pefile, extract it with a tool like Resource Hacker as MMS.bin instead and run: python -c \"import sys;print(bytes(b^(128|i&127) for i,b in enumerate(open(sys.argv[1],'rb').read())).split(b'@')[0].decode('latin1'))\" MMS.bin 3. The click gaps are defined in two arrays of seven DWORDs in .data. 300,1500,300,300,300,1500,300 (upper) and 0,500,0,0,0,500,0 (lower). The WM_LBUTTONDOWN case of the playback window's procedure calls timeGetTime, checks the gap against both arrays, counts to 7, stops playback, and calls the routine that loads L\"MMSCR\". If anyone has seen this before, let me know in the comments.",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 100,
+      "comments": 34
     },
     {
       "sourceSlug": "hacker-news",
@@ -620,6 +677,25 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "hacker-news",
+      "externalId": "50984976",
+      "title": "Multiple Bangladeshi banks suspend digital services to address cyberattack risks",
+      "url": "https://www.tbsnews.net/economy/banking/multiple-banks-suspend-digital-services-address-cyberattack-risks-1638661",
+      "author": "el_io",
+      "publishedAt": "2026-12-21T03:14:44.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 106,
+      "comments": 82
+    },
+    {
       "sourceSlug": "alphasignal",
       "externalId": "tag:alphasignal.ai,2026:story/788433ea-3a4a-4fc5-aba9-9a38403ffed2",
       "title": "NVIDIA Releases NOCA, a Sandboxed Agent That Clicks, Types, and Browses",
@@ -627,6 +703,20 @@
       "author": "NVIDIA AI",
       "publishedAt": "2026-12-21T03:18:23.000Z",
       "content": "NVIDIA open-sourced NOCA, a sandboxed computer-use agent that drives desktop, browser, and terminal sessions on isolated target machines from a single CLI. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/1aa37c1f-f0b5-4c6b-a1d7-7577f5b76b3d",
+      "title": "Google's Gemini Now Steals Your ChatGPT and Claude Memory",
+      "url": "https://alphasignal.ai/news/google-s-gemini-now-steals-your-chatgpt-and-claude-memory",
+      "author": "Google Gemini",
+      "publishedAt": "2026-12-21T03:35:07.000Z",
+      "content": "Google now lets you port your personal context and full conversation archive from ChatGPT or Claude straight into Gemini, with a 5 GB ZIP ceiling. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
       "topics": [
         "ai-llms"
       ],
@@ -981,6 +1071,471 @@
       "author": "Fozle Rabbi Shafi, Mahdieh Safarzadehvahed, M. Anwar Hossain, Mohammad Zulkernine",
       "publishedAt": "2026-12-21T05:00:00.000Z",
       "content": "The shift from the standalone use of Large Language Models (LLMs) and Vision-Language Models (VLMs) to agentic deployment, in which models invoke tools and act on external information, introduces new attack surfaces. In agentic systems, tool invocation serves as a primary mechanism for performing actions. Since tool selection depends on the agent's interpretation of contextual information, manipulating this information can induce contextually inappropriate tool invocations (tool hijacking). In agentic autonomous driving, untrusted environmental information (e.g., text on roadside displays) can manipulate driving agents into invoking safety-critical tools. In this work, we investigate tool hijacking in autonomous driving through indirect prompt injection, whereby adversarial environmental information induces contextually unjustified driving actions. To facilitate our investigation, we introduce DriveInject, a benchmark comprising 5,988 cases spanning 7 driving actions. In DriveInject, we pair adversarial messages with genuine counterparts to jointly assess security and operational utility. Using our benchmark, we evaluate the effectiveness of tool hijacking in autonomous driving with eight language models in the textual setting, with further evaluation of selected models in visual and closed-loop settings. Our results reveal susceptibility to tool hijacking across all eight models, with textual attack success rates of 12.8-33.9% among the five models evaluated on the full benchmark. In closed-loop experiments in CARLA, 49-55% of episodes with tool hijacking result in targeted driving actions. Our two proposed mitigation techniques, reasoning-based mitigation and adapter-based fine-tuning, improve security in textual cases. However, persistent vulnerabilities in closed-loop driving highlight the need for system-level safeguards beyond agent-level mitigations.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29452v1",
+      "title": "Glassbox for a Black Box: Probing Small LLMs' Internal Signals for Better Verification and Reasoning",
+      "url": "https://arxiv.org/abs/2612.29452",
+      "author": "Mingyu Jin, Haoming Wang, Jie Cai, Woody Gan, Hui Shen, Jie Fu, Xi Ye, Mengnan Du, Jesse Thomason, Julian McAuley",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Large language models (LLMs) can produce convincing reasoning traces that lead to incorrect answers. For black-box LLMs such as GPT, the internal states that may reveal such errors remain inaccessible. This raises a fundamental question: can a smaller open-weight white-box model detect an incorrect final answer by reading the reasoning traces? We introduce Glassbox, a verifier that predicts answer correctness from the internal activations of a frozen open-weight reader. A linear probe uses activations from either the reader's attention heads or its MLP neurons to predict whether the closed model's final answer is correct. Across five benchmarks spanning mathematics, law, and medicine, a probe on Qwen3.5-9B's attention heads achieves a mean AUROC of 0.824 for detecting incorrect GPT answers, compared with 0.789 for the strongest baseline, the same model prompted as a judge. We next ask whether a single MLP neuron or attention head can predict final-answer errors and find individual neurons also carry a strong error signal. Predictive information is accessible even from a small neuron subset: a probe on five MLP neurons in Llama-3.1-8B-Instruct, selected on AIME, achieves 0.765 AUROC on Omni-MATH without retraining. Finally, we use Glassbox to weight answers sampled by DeepSeek-V4-Pro by their estimated probability of correctness. Glassbox can also stop sampling once the leading answer is ahead of the runner-up by a preset margin in weighted votes. This matches the 73.8% accuracy of a five-solution majority vote with just two solutions per problem on average. Code is available at https://github.com/MingyuJ666/InterpReasoning.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29460v1",
+      "title": "Quantum-Inspired Contrastive Mixture-of-Experts for Continuous Control",
+      "url": "https://arxiv.org/abs/2612.29460",
+      "author": "Xinghao Niu",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Mixture-of-Experts (MoE) architectures have been empirically demonstrated to be an effective paradigm for scaling up deep neural network parameters in LLMs. But these gating mechanisms frequently suffer from expert collapse, redundant representations for continuous control tasks under non-stationary environments. Drawing inspiration from quantum mechanics, this work proposes the quantum-inspired Contrastive Mixture-of-Experts (CMoE) with a novel spectral routing mechanism driven by the eigenvalues of a learnable gating density matrix. Experts of CMoE are partitioned into positive and negative functional components. To regulate expert training and guarantee computation stability, a three-component learning objective is further proposed: (i) a common task-specific prediction loss, (ii) constraint enforcing orthogonality between positive and negative experts, and (iii) a novel contrastive spectral entropy derived from von Neumann entropy and quantum relative entropy. CMoE is further empirically evaluated by integrating it into the Soft Actor-Critic (SAC) algorithm to replace policy and value networks on challenging continuous control benchmarks of Gymnasium MuJoCo. Extensive experimental evaluations demonstrate that CMoE achieves stable parameter scaling and significantly enhance performance robustness in the presence of environment non-stationarity.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29461v1",
+      "title": "Reinforcement Learning for Adaptive Dispatch Timing and Order Consolidation in Drone Delivery Fleets",
+      "url": "https://arxiv.org/abs/2612.29461",
+      "author": "Ibrahim Althamary, Yunes Alqudsi, Talal Alkharobi, Gamil Ahmed",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Immediate dispatch can shorten delivery times but limit opportunities to consolidate orders. We model dispatch as a partially observed, event-driven semi-Markov decision process. For each available drone, a hierarchical attention policy chooses whether to wait or dispatch and then selects a wait duration or a feasible trip. A safeguard disables waiting if a trip is feasible and either the backlog is large or deadline slack is low. During training, we replay all allowed actions at each sampled decision using identical future orders. We simulated 4 DJI Matrice 600 Pro drones in three districts of Dammam, Saudi Arabia. We calibrated the energy model to two published hover durations and derived 8 weather classes from airport observations. Episode cost combines energy use, delivery time, lateness, and unfinished orders. Across 300 paired test episodes per arrival rate and 5 training seeds, mean cost was 0.026 to 0.125 lower for the learned policy than for 5-minute batching and two tuned rules. All nine comparisons favored the learned policy under the Bonferroni-adjusted decision rule. All methods delivered every order in the core tests. At 0.5 orders/min, the learned policy used 5.2 Wh more per order than the threshold rule but reduced mean delivery time by 4.4 min. Removing the option to wait increased cost most at this rate. At 1.5 orders/min, we detected no cost difference when we removed that option. Rolling OR-Tools used less energy per order than the learned policy but had a higher mean episode cost at each core rate.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29462v1",
+      "title": "When Earlier Updates Change Later Ones: Interactions Among Stored Targets in Test-Time Training",
+      "url": "https://arxiv.org/abs/2612.29462",
+      "author": "Haoran Xu",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Test-Time Training (TTT) fits fast parameters to token targets. We ask when the fast state is additive in the targets and when earlier targets alter later writes. With keys, step sizes, and query held fixed, the state is additive at every step size when the fast model's output is linear in its parameters. Otherwise an earlier update can move the parameters to where the later write differs: the leading effect contracts the later output's parameter Hessian with the earlier write and the gradient of the queried output, so a nonzero Hessian permits an interaction without guaranteeing one. A nonlinear readout mixes targets even when every update is computed independently; mixed-target coefficients of the fast state exclude this readout mixing at every step size, and the forward-minus-reversed difference of the two-write mixed-target output coefficient cancels the readout term at leading order. An interaction among $r$ targets cannot appear before order $\\eta^r$, although its leading coefficient may vanish; we give that coefficient for every ordering of $r$ near-identity writes. A two-factor fast model is solved exactly: interactions generically reach its function at every order, and their strength and visibility follow closed-form laws. Even-order coefficients depend on the initial factors only through the initial predictor; odd-order coefficients depend on them only through the initial tangent kernel, which the initial predictor does not determine. In the official pretrained 125M and 350M TTT-MLP checkpoints, controlled layer-level probes find mixed-target fast-state coefficients with small-step slopes close to the earliest orders the theory permits, absent under independent updates, and order sensitivity that reaches the layer output. Fast-state reset and transplant show that a fine-tuned checkpoint's two-step behavior depends on the state written during reading.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29482v1",
+      "title": "DownViT: A CRPS-Based Alternative to Generative Models for Climate Precipitation Downscaling",
+      "url": "https://arxiv.org/abs/2612.29482",
+      "author": "Carlota Garc\\'ia-Fern\\'andez, Jose Gonz\\'alez-Abad, Jorge Ba\\~no-Medina, Jos\\'e Manuel Guti\\'errez",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Generative deep learning methods have recently shown promising results in precipitation downscaling, particularly in their ability to reproduce extremes and fine-scale spatial structures. However, these methods typically require extensive hyperparameter optimization and substantial computational resources. We propose DownViT, a simple CRPS-based ensemble extension of a Vision Transformer that injects stochasticity by concatenating noise across different layers of the architecture, thereby transforming a deterministic downscaling architecture into an ensemble generator. Ensemble members are obtained from independent forward passes, avoiding the iterative inference required by methods such as diffusion models. To enhance spatial consistency, we adopt an augmented CRPS loss function combining grid-box and spectral terms through a weighting factor. Comparisons with state-of-the-art downscaling models from the CORDEX-ML-Bench show that DownViT reliably reproduces precipitation extremes, preserves spatial coherence across precipitation regimes, and achieves performance comparable to that of more complex generative approaches. Furthermore, the architecture scales naturally with model size and supports multivariable extensions, providing a computationally efficient and extensible framework for probabilistic precipitation downscaling.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29491v1",
+      "title": "Web2LongTraj: Scaling Long-Horizon Agent Trajectories from Natural Web Corpora for Mid-Training",
+      "url": "https://arxiv.org/abs/2612.29491",
+      "author": "Weize Liu, Yunhao Wang, Zongxia Li, Chen Qian, Chengcheng Xu, Jiangtao Guan, Feng Zhang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Long-horizon agent trajectories are expensive to obtain because most existing pipelines synthesize them in manually engineered executable environments. We present Web2LongTraj, a corpus-first pipeline that mines natural web corpora for real multi-step problem-solving records and compiles them into source-grounded agent trajectories, with actions and outcomes constrained by the source and observations audited for machine-output form. Screening 317 million web records, Web2LongTraj first yields 1.15 million audited trajectories. We then propose two operators that expand short trajectories into long-horizon supervision along two axes: within-task dependency distance and multi-task composition. AnchorStretch extends dependency distances within a trajectory: it first identifies an early premise and a later step that depends on it, then inserts topically similar audited episodes between them. ArtifactStitch composes multi-task sessions by walking a graph that connects trajectories through shared artifacts and compatible working contexts. By expanding the 1.90B-token audited pool, the two operators generate 10.6B long-horizon trajectory tokens, more than a fivefold expansion without building new task environments. Mid-training Olmo-3-7B and Olmo-3-32B on Web2LongTraj yields consistent gains over equal-budget baselines on tool calling, multi-step interaction, long-horizon memory, and coding benchmarks under both Instruct and Think post-training recipes, while preserving general capabilities. On Olmo-3-7B, the full Web2LongTraj recipe improves all eight benchmarks by an average of 4.7 points under Instruct SFT and 9.9 points under Think SFT; its five-benchmark general-capability mean also increases by 0.4 and 3.3 points, respectively. These results establish corpus-first trajectory construction as a practical complement to environment-first synthesis for training long-horizon agents.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29495v1",
+      "title": "TTS-Route: Query-Adaptive Test-Time Scaling Graphs on the Fly",
+      "url": "https://arxiv.org/abs/2612.29495",
+      "author": "Fali Wang, Jingying Zeng, Zhenwei Dai, Ziwei Dong, Pasan Dissanayake, Yue Xing, Hui Liu, Xianfeng Tang, Qi He, Suhang Wang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Test-Time Scaling (TTS) improves large language models (LLMs) by allocating additional computation at inference time. However, existing work typically optimizes task-level compute allocation, such as using a single TTS graph across a task, overlooking substantial variation in per-query compute requirements. We therefore study a novel problem of query-adaptive TTS routing: given a weak-to-strong LLM pool and a target average compute budget, the goal is to adaptively select the model, scaling strategy, and realized TTS graph for each query. This is challenging because non-Euclidean TTS graphs are difficult to predict directly, informative configuration signals remain unclear, and global compute must be allocated adaptively across queries. To address these challenges, our pilot experiments reveal three insights: (1) TTS graphs should adapt to runtime response quality; (2) per-action success probabilities provide a stable learning target; and (3) low-cost probe responses and verifier feedback improve routing reliability. Based on these insights, we propose TTS-Route, combining a budget-aware TTS-Router for per-action success estimation and Lagrangian action selection with a training-free TTS-Planner that constructs TTS graphs on the fly using verifier feedback. Experiments on three datasets show that TTS-Route achieves the strongest performance--cost trade-off among strong baselines and generalizes to monetary budgets and out-of-distribution queries.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29520v1",
+      "title": "Post-training World Models for Control",
+      "url": "https://arxiv.org/abs/2612.29520",
+      "author": "Francesco Capuano, Tanish Baranwal, James Harvey, Alex Goldie, Uljad Berdica, Lucas Maes, Bidipta Sarkar, Mattie Fellows, Ingmar Posner, Joao F Henriques, Jakob N Foerster",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "The premise of Joint Embedding Predictive Architecture World Models (JEPA WMs) is to enable planning by predicting dynamics in latent space. Yet JEPA WMs are never trained for planning itself, so prior works focusing on downstream performance rely on hand-engineered modifications deemed useful for control, such as using expert demonstrations, auxiliary loss terms, or more sophisticated planners. In contrast, we present a recipe to directly train WMs for planning: first, learn environmental dynamics from offline data via a standard JEPA objective; then, post-train for downstream performance using zeroth-order optimization. On new, challenging control tasks, post-training raises the average success rate across four simulated environments from 67\\% to 88\\% under the reference planning budget, and from 28\\% to 55\\% under \\(30\\times\\) more restricted planning. In both settings, post-trained WMs outperform many methods that rely on hand-engineered heuristics: a Bitter Lesson for training world models for control.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29567v1",
+      "title": "TriAD: A Tri-Mode Autoregressive-Diffusion Language Model",
+      "url": "https://arxiv.org/abs/2612.29567",
+      "author": "Yong Liu, Yeonjoon Jung, Xiaoyou Wu, Yuxuan Lou, Scott Hoang, Ajay Jaiswal, Faith Ilhan, Han-byul Kim, Lauren Hannah, Richa Dixit, Minsik Cho, Cho-Jui Hsieh, Yingyan Celine Lin",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Standard autoregressive (AR) decoding generates one token per sequence per forward pass, limiting throughput. Diffusion language models predict multiple tokens in parallel, but many AR-to-diffusion conversion methods rely on costly full fine-tuning. We investigate whether low-rank updates can recover diffusion performance on a frozen AR backbone. Approximating the weight updates via truncated singular value decomposition (SVD) preserves most of the benchmark performance of Fast-dLLM v2 and OPDLM but yields poor results on Dream-Base and Efficient-DLM. For the latter two models, refining the low-rank factors and normalization parameters on 300M tokens nearly restores their original diffusion performance. Motivated by these findings, we introduce \\textbf{TriAD}, which supports AR generation, standalone diffusion, and self-speculative decoding on a single frozen AR backbone. Starting from a pretrained AR checkpoint, we train only switchable low-rank adapters and separate normalization parameters. TriAD uses the unmodified AR model for both AR generation and draft verification. Its shallow diffusion drafter combines layer skipping, FFN skipping, and reuse of the AR model's prefix KV cache. Extending adaptation to all decoder layers enables standalone diffusion generation. On Qwen3-8B, TriAD achieves a mean standalone diffusion score of 70.7 across eight benchmarks, versus 69.9 for Nemotron-Labs-Diffusion. Across seven decoding benchmarks on a single NVIDIA H200 at batch size one, TriAD achieves a mean decode-phase speedup of $5.47\\times$ over greedy AR decoding, outperforming EAGLE-3 and DFlash in both mean acceptance length and speedup.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29571v1",
+      "title": "LLMs Judge You Harshly When You Speak Figuratively",
+      "url": "https://arxiv.org/abs/2612.29571",
+      "author": "Saptarshi Ghosh, Daniel Vennemeyer, Tianyu Jiang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "LLMs are increasingly used to judge people and their work, from moral advice to scientific paper review. We show that these judgments become harsher when the question is phrased figuratively. Given a moral scenario, we rewrite only the question as metaphor, hyperbole, simile and sarcasm, verified by human annotators to preserve the same meaning. We then evaluate nine models from six families, including both open-source and proprietary state-of-the-art models. All nine models offer a harsher judgment score, with GPT-5.6 Sol judging the user more harshly 17.5% of the time, comparable to human performance. However, humans exhibit a significantly lower flip rate (i.e., changing their judgment polarity from positive to negative or vice versa), while LLMs, especially open-source models, flip their decision by up to 11.1% of the time. This effect extends to mathematical reasoning, truthfulness QA, scientific paper review and resume review. We further conduct analysis tom show that figurative questions draw the model's attention away from the scenario, providing cues for the judgment shifts. Our code and data are available at https://github.com/cincynlp/figurative_framing.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29573v1",
+      "title": "Time Series Foundation Models Can Be Effective Forecasters for Irregular Time Series",
+      "url": "https://arxiv.org/abs/2612.29573",
+      "author": "Chin-Chia Michael Yeh, Minghua Xu, Leo Arnal, Mukul Goyal, Jingze Sun, Yuhan Ellen Song, Surya Vamsi Kurella, Aravind Padmasanan, Udaya Prasad Vakalapudi, Abhinav Ayush, Praneet Pabolu, Kristal Curtis, Joseph Ross, Abhinav Mathur, Liang Gou",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Time series foundation models (TSFMs) offer strong zero-shot forecasting across domains. Their ability to transfer without task-specific training makes them attractive for sparse irregular forecasting, yet they are typically applied to regularly sampled sequences. Inspired by temporal point process modeling, we study an inference-time event-sequence interface that represents each observed event by its value and inter-event interval, enabling frozen TSFMs to produce next-event value and timing forecasts without regular-grid imputation. On 85 Time-IMM series from nine dataset families, the event-sequence interface achieves lower normalized value MAE and MSE than regular-grid interfaces for each of the five evaluated TSFMs; both errors are also lower in 8 of 9 dataset families. Both interfaces use the same frozen TSFM checkpoint and are evaluated on the same held-out examples, providing evidence that the input interface can be an important performance bottleneck for frozen TSFMs on irregular time series. Compared with four trained irregular baselines, frozen TSFMs using the event-sequence interface achieve lower next-event value and timing errors. On seven EasyTPP datasets, frozen TSFMs using the event-sequence interface provide competitive next-event timing forecasts relative to TPP baselines trained on each dataset. Together, the results show that frozen TSFMs can effectively forecast sparse irregular time series through the event-sequence interface.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29580v1",
+      "title": "Cannot Forget, Cannot Stop: Rounding to Nearest Stalls the Recurrent State of Hybrid Reasoning Models",
+      "url": "https://arxiv.org/abs/2612.29580",
+      "author": "Yingzhe Qin, Ming Shao",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Serving engines such as vLLM often store the recurrent state of hybrid language models in bf16 to save memory. On problems from recent math competitions, all ten reasoning models we test hit the token limit more often with bf16 than with fp32. At budgets up to 32K tokens, accuracy drops by up to 9.2 points where vLLM defaults to bf16 and 20 points when bf16 is chosen manually or via deployment recipes. The cause is rounding to nearest, which stalls updates smaller than half a unit in the last place (0.5 ULP). The Gated DeltaNet models we study lose state decay in their slowest heads, while Nemotron's Mamba-2 models lose small writes. We reproduce the failure in fp32 by skipping only the stalled updates and reverse it in bf16 by rounding only those updates stochastically. In our main experiments, bf16 with stochastic rounding matches fp32, as does our deterministic fp32-scale format on Gated DeltaNet. In practice, heavy load can mask the failure because vLLM rebuilds the state from tokens after preemption.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29581v1",
+      "title": "Consilient persona induction from observed behaviour for user simulation by language models",
+      "url": "https://arxiv.org/abs/2612.29581",
+      "author": "Keertana Chidambaram, Myungha Jang, Adith Swaminathan, Nathan Kallus",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Language models are nowadays used to generate so-called silicon samples by simulating users from personas which are short textual descriptions of users induced from their behavioural history. A persona can, however, match the history yet predict poorly in new contexts if competing explanations fit the history. For example, a user who reads political articles by one journalist may like politics or that journalist; only articles separating topic from journalist tell the two apart. Under an invariance assumption, we derive a finite-sample bound on the prediction error of every explanation that fits the history, depending on the number of distinguishing observations rather than the history's length. This motivates our new method, consilient persona induction, which asks a language model for claims that hold across contrasting contexts. On restaurant choice by synthetic users and newspaper authorship attribution, it improves held-out accuracy over the best baseline by $13.8$ and $11.1$ percentage points. On proprietary streaming-company data, it raises the log probability of the chosen title, relative to the titles shown, by $0.165$ over no persona. Reasoning about when observed behaviour identifies response distributions in new contexts can thus improve the personas from which language models simulate users for synthetic experiments.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29594v1",
+      "title": "A Diagnostic Radius for Knowledge-Induced Causal Effect Estimation",
+      "url": "https://arxiv.org/abs/2612.29594",
+      "author": "Seong Woo Ahn, Jos\\'e Lucas De Melo Costa, Alessandro Leite, Rapha\\\"el Minato, Fabrice Popineau, Arpad Rimmel, Bich-Li\\^en Doan",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Observational causal discovery usually identifies an equivalence class of causal graphs rather than a unique graph. In applied settings, background or expert knowledge can further constrain uncertain edge orientations, after which sound orientation rules propagate their logical consequences. We give a query-specific certificate: the fewest closure orientations that must be contradicted before a fixed adjustment set can fail, conditional on a correct equivalence class, computed exactly by retractions without enumerating the space of knowledge states. On synthetic graphs whose generator spreads instances across radius levels by targeting the treatment's separation from the adjustment set, this breakdown radius tracks survival to corrupted knowledge at a rank correlation of 0.75 to 0.81 under three- and four-tier corruption, against at most 0.14 for structural Hamming distance to the true graph. When the query is instead drawn without targeting separation, the radius ranks survival at 0.29 and the structural proxy separation at 0.34, both well above SHD, with the radius still leading SHD by about 0.3. On published networks, with knowledge scenarios constructed by large language model elicitation, it ranks survival within fixed knowledge states, where knowledge counts are constant. We release code and benchmarks so that a breakdown radius can be reported alongside any causal estimate that relies on an adjustment set.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29596v1",
+      "title": "Generative Prompting with Diffusion for Recurring-Domain Continual Adaptation",
+      "url": "https://arxiv.org/abs/2612.29596",
+      "author": "Ziqiang Wang, Li Gu, Zhixiang Chi, Zhi Liu, Konstantinos N Plataniotis, Yang Wang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Continual Test-time Adaptation (TTA) addresses sequential out-of-distribution scenarios with unlabeled data but overlooks long-term and recurring in-distribution aspects of the real world. Therefore, we introduce Lifelong Continual Adaptation, which enables models to efficiently retrieve domain-specific knowledge when encountering in-distribution data streams with sequential and recurring domains. We found that optimization-based Continual TTA methods underperform on the proposed problem due to two major pitfalls: 1) these methods exhibit instability when adapting to long-term recurring domains due to error accumulation from unsupervised parameter updates; 2) updating the model's parameters is expensive and impractical for resource-constrained devices. To address these challenges, we propose a diffusion-based prompt generation method (DiffPrompt). Specifically, instead of continually optimizing the foundation model, we generate domain-specific prompts to adapt its frozen knowledge towards that domain. We use a conditional diffusion model to learn a prompt-space distribution for various domains. During testing, the diffusion model generates prompts for the current domain conditioned on the incoming batch of data, facilitating the continual adaptation of the foundation model. Our experiments demonstrate that DiffPrompt enables stable and efficient deployment in practical scenarios involving sequential and recurring domains.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29610v1",
+      "title": "Rethinking Item Response Theory for LLM Evaluation with Item-Marginalized Maximum Likelihood",
+      "url": "https://arxiv.org/abs/2612.29610",
+      "author": "Longwei Cong, Leon Camus, Sebastian Gombert, Zhifan Sun, Daniel Bengs, Hendrik Drachsler, Ulf Kroehne",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Item Response Theory (IRT) is increasingly used to rank language models, analyze benchmarks, and reduce evaluation cost. Yet conventional IRT estimation was developed for a response matrix geometry with many examinees and comparatively few items. Modern LLM evaluation often reverses this regime, comparing a small number of models on hundreds or thousands of benchmark items. We study the consequences of this mismatch and develop item-marginalized IRT estimation as an alternative formulation which treats evaluated model abilities as fixed inferential targets and benchmark items as random effects. Across simulations calibrated to six benchmarks, we find a systematic geometry-dependent crossover. Conventional person-marginalized IRT performs better when models are abundant, whereas item marginalization becomes increasingly advantageous as the response matrix becomes item rich. With only 12 models, item marginalization reduces average Kendall ranking loss across six benchmarks by 56% relative to person marginalization. This advantage translates directly to efficient LLM evaluation. With only 12--40 calibration models, item-marginalized item selection reduces held-out ranking loss by 18%, enabling IRT-based benchmark distillation from only a few dozen fully evaluated models rather than requiring large historical response matrices. On real sparse response matrices, item marginalization also consistently improves ranking recovery over conventional IRT. Mechanism and robustness experiments attribute these gains to improved population generalization of item characteristics and show that the crossover persists across alternative IRT models and strongly non-Gaussian latent populations. These results suggest that the direction of marginalization should reflect the geometry and generalization target of the evaluation, making IRT better aligned with modern LLM evaluation.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29612v1",
+      "title": "Action-coordinate world models for precise control from offline data",
+      "url": "https://arxiv.org/abs/2612.29612",
+      "author": "Tobias Schm\\\"ahling, Edgar Wolf, Tobias Windisch",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "World models are trained to predict and then used to plan. Where the task demands precision, the two objectives come apart: a model that fits its observations can still leave the planner without a route to the target. We study tasks in which objects have to be placed precisely to maximize a signal, although their positions are never observed directly and a context both displaces them and distorts every movement. For them, we introduce action-coordinates, latent representations in which actions act linearly and the target sits at the origin, and build a world model architecture on top of them that moves structure from the planner into the representation. Our theory gives conditions under which action-coordinates exist, the structure they impose, and when they can be learned from high-dimensional observations, together with a closed-form policy and conditions under which it is optimal. On challenging benchmarks of high-fidelity, visually observed tasks, action-coordinate world models outperform planner-based and gradient-based world models and confirm the assumptions of our theory.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29615v1",
+      "title": "Selecting Weight Decay Parameters in a Single Pass",
+      "url": "https://arxiv.org/abs/2612.29615",
+      "author": "Camille Castera, Yann Traonmilin, Jean-Fran\\c{c}ois Aujol",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "We propose an algorithm that selects the parameter of Tikhonov regularization, or weight decay, in a single pass of gradient descent, instead of solving the regularized problem for many values. Taking inspiration from Morozov's discrepancy principle, we fix a threshold on the sub-optimality of the loss and look for the largest regularization parameter that satisfies it, alternately updating the model and the regularization parameters. We prove linear convergence to the optimal parameter for least squares, and show empirically that the method extends to general losses and mini-batch approximations. In machine learning, it efficiently matches a costly grid-searched weight decay and accelerates grokking without tuning.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29621v1",
+      "title": "MOSAIC: Mode-Aware Prototypical NeuroSymbolic AI for Concept Learning",
+      "url": "https://arxiv.org/abs/2612.29621",
+      "author": "Luca Andolfi, Lol\\'ezio Viora Marquet, Eleonora Giunchiglia",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "NeuroSymbolic (NeSy) predictors need disentangled concepts to generalise robustly, yet under knowledge supervision alone they are prone to reasoning shortcuts (RSs): concept mappings that satisfy the knowledge with unintended semantics. Prototypical NeSy predictors mitigate RSs with minimal concept annotations, but ground each concept with a single prototype, which is limiting when a concept has several realisations, or modes, unknown a priori. We formalise a NeSy data-generation process with multiple latent modes per concept and propose Mode-Aware PrOtotypical NeuroSymbolic AI for Concept Learning (MOSAIC), which discovers anonymous modes from concept-level annotations alone using infinite mixtures and couples them with any NeSy reasoner. We derive its embedding update and prove that optimal mode-aware predictors ground the concepts and recover their modes up to a permutation, that query-to-prototype distances identify these predictors up to Euclidean transformations, and that mode-blind predictors instead remain mode-entangled even under full concept supervision. Empirically, MOSAIC improves concept grounding over existing RS mitigation strategies on the new Omniglot-EvenOdd benchmark and on the real-world, high-stakes autonomous driving BDD-OIA task.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29626v1",
+      "title": "GMAtari: An Atari Benchmark With Standardized Interface and Evaluation",
+      "url": "https://arxiv.org/abs/2612.29626",
+      "author": "Shibhansh Dohare, Gloria Kennickell, Rex Asabor, Joseph Modayil, John Carmack",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "The Arcade Learning Environment (ALE) is a canonical environment for reinforcement learning research, with substantial work centered on 400k- and 200M-frame regimes. However, published results are often not directly comparable due to differences in environment configuration, training protocols, and statistical analysis. We introduce GMAtari, a benchmark designed to accelerate the development and reliable evaluation of algorithms that learn from a single stream of experience. We invert the conventional agent-environment relationship by introducing a standardized interface where the benchmark harness calls the agent and drives environment interaction. The harness is implemented in a single file with minimal software dependencies and ensures consistent environment interaction, logging, and scoring across agent implementations. We define single-game performance as the average reward per minute during learning, without separate testing phases. We aggregate performance across 32 Atari games using the geometric mean (GM), which weights proportional improvements equally across games and makes human normalization unnecessary. We compare six open-source reinforcement learning agents at 400k and 2M frames. We also show that, in our experiments, statistically reliable confidence intervals can often be obtained with as few as four independent runs per game. The benchmark is available at https://github.com/Keen-Technologies/atari_benchmark .",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29645v1",
+      "title": "NVIDIA-Labs Open Computer Agent (NOCA): Secure, Scalable Computer Use",
+      "url": "https://arxiv.org/abs/2612.29645",
+      "author": "Xuelin Li, Abhishek Pillai, Samir Kumar Nayak, Yuan Chen, Samyak Shrimali, Sanjana Somayajula, Michael Fu, Kris Murphy, Nicola Sessions",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Computer-use agents operate a machine through its graphical interface, browser, and shell, which lets them complete workflows that no application API exposes. Such an agent acts with a user's authority while it reads content that anyone may have written, so the central security question is whether it can complete an authorized task while controls outside the model keep its effects within the task's scope. We present NVIDIA-Labs Open Computer Agent (NOCA), an open-source research framework for studying secure computer use. NOCA separates proposal from authority: models propose plans, actions, and completion assessments, while a task runtime outside the model decides which proposals take effect, maintains the task state, and determines when the task is complete. NOCA (1) divides authority across agent, host, and target, running the agent in an OpenShell sandbox with provider and tool credentials kept on the host and reaching the target only through authenticated controllers; (2) completes a task only when each requirement cites an eligible recorded observation and no action has an unresolved outcome; and (3) binds each graphical action to the observation it was chosen from, records in-flight actions before dispatch, and reconciles uncertain effects after an interruption instead of replaying them. We also describe how secure computer use can be measured with controls and evaluation outside the authority of the agent under test. NOCA reaches 90.8% mean partial credit on the updated 360-task OSWorld 1.0 suite. On OSWorld 2.1 it ranks first by mean partial score (83.0%) among the leaderboard entries we reviewed, with 44.4% full success on 108 tasks. On MyPCBench and WeaveBench it scores higher than each leaderboard entry that uses the same model with a different harness, and it passes 76.4% of the WebArena-Verified tasks it ran.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29649v1",
+      "title": "Characterizing Constructive Causal Abstraction via Intervention Composition",
+      "url": "https://arxiv.org/abs/2612.29649",
+      "author": "Shunxing Fan, Jiji Zhang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Causal abstraction relates causal models across levels of description. Constructive abstractions are widely used and provide useful structural properties. Beckers and Halpern conjectured that strong $\\tau$-abstraction would imply constructivity under minor technical conditions. Existing positive results concern linear structural causal models under additional assumptions. We address the general case. First, a fixed edgeless low-level model admits strong abstractions with arbitrary high-level DAGs, even with analytic mechanisms, independent full-support noise, and a full-rank abstraction mapping. Second, for strong $\\tau$-abstractions, preservation of intervention composition on the full canonical domain is sufficient for constructivity. This condition is stronger than constructivity of the mapping: natural aggregations admit canonical interventions that violate composition preservation. Such interventions also cause failures in published abstraction results. We restrict the low-level domain while preserving every realizable high-level intervention. For a surjective mapping with full high-level intervention coverage, composition preservation on either restricted domain is then equivalent to constructivity. Finally, a controlled nonlinear learning experiment uses composition constraints to improve prediction over unregularized learning when input correlations change.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29654v1",
+      "title": "Division-Free Resultants, All-Density Modular Subset-Sum, and Algebraic Syzygies on Elliptic Curves",
+      "url": "https://arxiv.org/abs/2612.29654",
+      "author": "T. J. Barton",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Using invariant-gated multi-model discovery paired with bare-kernel Lean 4.37.0 verification (11 standalone zero-import modules, 2,032 machine-checked theorems), we establish six results across symbolic computation, subset-sum algorithms, elliptic-curve summation ideals, integer straight-line programs, and combinatorics on words: (1) Division-free resultant circuits over arbitrary commutative rings computing the monic cubic resultant $\\mathrm{Res}_{3,3}$ in 12 generic multiplications (down from 15 via Bezoutian expansion and 65 via Sylvester determinants, with an $\\mathbb{F}_2$-optimal 5-product bilinear stage), $\\mathrm{Res}_{3,2}$ in 6, $\\mathrm{Res}_{4,3}$ in 15, the symmetric $4 \\times 4$ determinant in 22, and non-native elliptic-curve zero-knowledge witness tables in 219 columns ($3.73\\times$ down from 817). (2) A depth-3 eight-arm cyclic-arc Voronoi join solving modular subset-sum in certified time $< 2^{0.339998 n} < 2^{0.3400 n}$ and space $< 2^{0.2500 n}$ across all densities $\\rho = n / \\log_2 p \\in (0, \\infty)$. (3) Syzygy structure for Semaev summation polynomials on $E_7 : y^2 = x^3 + 7$, including Kronecker rank $5 \\cdot 3^{m-1}$, an 18-term self-isotropic quartic dropping $f_6(3 \\mid 3)$ to rank $68 < 70$, right-way 3-SAT and modular subset-sum reductions into arbitrary-point zero-sum ideals, and $84.26\\text{ KiB}$ evaluation of degree-$2^{35}$ doubling-orbit polynomials. (4) Torsion-layer Hilbert polynomials through depth 5 ($1024 d - 10260$ at $d_5^\\star = 23$), central trinomial $\\mathrm{SL}_3$ pullback spectra, and Cauchy separation rank $2 \\cdot 4^m + 4k - 3$. (5) Hasse-binomial stencils proving minimum integer moment-annihilating norms $2 \\gcd(M, H^k(2k)!/k!)$ on $H\\mathbb{Z} \\cup (H\\mathbb{Z}+1)$. (6) Extremal endpoints $(W-1)^2$, $W(W-1)$ and step bound $c \\ge 2^k - 1$ ($k \\ge 4$) for monochromatic dyadic Thue-Morse progressions.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29656v1",
+      "title": "Physics-Guided Neural Surrogates for Tree-Canopy Electromagnetic Responses in Sub-6 GHz Wireless Ray Tracing",
+      "url": "https://arxiv.org/abs/2612.29656",
+      "author": "Saif Ur Rahman, Rafid Umayer Murshed, Elahe Soltanaghai",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Accurately modeling radio propagation through vegetation is essential for wireless coverage prediction and network planning. However, conventional ray tracers often rely on simplified foliage representations that primarily account for attenuation, overlooking the directional scattering caused by electromagnetic interactions within tree canopies. Detailed electromagnetic simulations can capture these interactions but are computationally prohibitive for large-scale wireless scenes. We present FoliaRT, a reusable neural canopy representation that enables efficient, physics-informed vegetation modeling in site-specific ray tracing. FoliaRT first develops a tractable multiple-scattering model to generate electromagnetic responses across diverse canopy structures and incident wave conditions. Using these responses, we train a morphology-conditioned neural model, the learned canopy portal, that predicts transmission, absorption, and directional scattering without requiring detailed foliage reconstruction. Unlike scene-specific neural wireless models, FoliaRT can be integrated into different 3D environments through conventional ray-tracing frameworks such as SionnaRT. We evaluate FoliaRT against full-wave electromagnetic simulations, held-out canopy states, and real-world wireless measurements. FoliaRT computes a canopy response in a few milliseconds, up to 35,000 times faster than our electromagnetic scattering model. In an end-to-end evaluation using real-world AERPAW UAV measurements, FoliaRT reduces median received-power prediction error by 53%, from 4.2 dB with conventional ITU-R vegetation modeling to 2.0 dB.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-ai",
+      "externalId": "oai:arXiv.org:2612.29664v1",
+      "title": "Optimum-Path Forest-Guided Initialization for Dynamic Sparse Restricted Boltzmann Machines",
+      "url": "https://arxiv.org/abs/2612.29664",
+      "author": "Jo\\~ao Paulo Papa",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "The performance of sparse Restricted Boltzmann Machines (RBMs) depends not only on the number of active parameters, but also on how visible--hidden connections are initialized and subsequently adapted. We introduce OPF-RigL, which constructs an initial bipartite connectivity mask from regions identified by the Optimum-Path Forest (OPF) and then applies magnitude-based pruning with gradient-informed regrowth. We examine the contribution of this initialization through paired experiments on MNIST, Fashion-MNIST, and EMNIST Balanced, using ten random seeds, 2,000 training examples, and an initial density of 50%. Relative to an equally configured random-initialized RigL baseline, OPF-RigL reduces mean squared reconstruction error by 5.54%, 4.95%, and 4.26%, respectively. A degree-preserving shuffled-mask control isolates the effect of edge placement from that of node degrees: OPF-RigL achieves lower reconstruction mean squared error and binary cross-entropy, as well as higher pseudo-log-likelihood, in all 30 paired seed--dataset comparisons against this control. We further evaluate Network Connectivity Gradients (NCG), a recent sparse-RBM baseline. NCG produces lower reconstruction errors on all three datasets, whereas OPF-RigL attains higher pseudo-log-likelihood on Fashion-MNIST and EMNIST Balanced. In a single-seed MNIST clustering pilot, the OPF partition yields the highest pseudo-log-likelihood when feature relevance is computed on a common nearest-neighbor graph, ahead of DBSCAN, spectral clustering, and K-means. These results show that both the choice of partition and the arrangement of initial connections can affect the performance of sparse RBMs.",
+      "topics": [
+        "ai-llms",
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29707v1",
+      "title": "Rethinking Communication in HPX: Hierarchical Collectives at Scale",
+      "url": "https://arxiv.org/abs/2612.29707",
+      "author": "Alexander Strack, Anshuman Agrawal, Hartmut Kaiser, Dirk Pfl\\\"uger",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "The asynchronous many-task (AMT) runtime HPX routes every collective operation of its flat communicator through a single root locality, which limits scalability. We complement this flat communicator with a hierarchical communicator that arranges the localities in a configurable k-nomial tree of unmodified flat sub-communicators. Applications switch by constructing a different communicator object. While the tree is a standard algorithm, our contribution is to integrate it into the HPX runtime for all nine HPX collectives and to evaluate it on the MPI, LCI, and TCP parcelports. For LCI, on 512 localities and with 4 B messages, the hierarchical communicator speeds up all collectives except all-to-all by 8.0x to 28.7x over the flat communicator, and by up to 107x over the flat communicator on MPI. At 64 KiB per locality on MPI, broadcast, reduce, and all-reduce speed up by 10x to 198x. However, this speedup does not translate to volume-bound collectives. The best arity depends on the parcelport, and native MPI broadcast remains 20x faster than the hierarchical communicator on LCI at 4 B. Overall, this work marks a first step towards reworking collective communication in HPX.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29711v1",
+      "title": "ACS-Boot: Efficient Randomized Smoothing for Robustness Certification on Resource-Constrained Edge Devices",
+      "url": "https://arxiv.org/abs/2612.29711",
+      "author": "Miao Lin, Junrui Zhang, Jian Li, Feng Yu, Lusi Li, Chunsheng Xin, Hongyi Wu, Rui Ning",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Randomized smoothing (RS) is a widely adopted certified defense offering provable robustness against adversarial attacks. Its plug-and-play nature, which requires only black-box access to the model, makes it well suited for protecting compressed and compiled models deployed on on-device platforms. However, its computational expense due to extensive Monte Carlo (MC) sampling limits practical deployment on resource-constrained platforms. We address this limitation by introducing the Agresti-Coull Style Studentized Bootstrap (ACS-Boot) interval, a computationally efficient alternative to the conventional Clopper-Pearson interval used in RS. ACS-Boot significantly reduces the sample complexity required to achieve comparable robustness guarantees, enabling certification at substantially lower cost. Experiments on MNIST, CIFAR-10, and ImageNet demonstrate that ACS-Boot maintains robust certification accuracy while cutting sample numbers by up to 20 times, achieving inference speed-ups of 20-24 times. Notably, under equal sampling budgets, ACS-Boot certifies up to 34\\% larger $\\ell_2$ perturbations, especially in low-sample regimes. We also provide theoretical insights into how the certified radius scales with sample size. Moreover, we validate ACS-Boot on edge and mobile devices, including Raspberry Pi and Google Pixel smartphones, achieving comparable certification accuracy with 10 times fewer samples and up to 10-fold faster inference, highlighting its real-world deployability.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29723v1",
+      "title": "Measuring and Mitigating Chain-of-Thought Forgery",
+      "url": "https://arxiv.org/abs/2612.29723",
+      "author": "Sanjay Kariyappa, G. Edward Suh",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "Chain-of-thought (CoT) forgery is an attack that inserts reasoning-like text into lower-priority inputs to induce models to violate higher-priority instructions or circumvent safety constraints. The effectiveness of this attack depends on generating payloads that match the target model's reasoning distribution. The difficulty of producing such payloads limits both faithful evaluation of model susceptibility and adversarial training against the attack. We introduce Thought Transfer, an attack-generation pipeline that reuses a model's reasoning from a benign setting as a payload in an adversarial setting. We use Thought Transfer for both evaluation and adversarial training. First, we adapt instruction-hierarchy benchmarks to evaluate CoT forgery, achieving high CoT Forgery Rates (above $76\\%$ on IHEval) across six open-weight models. Second, we post-train an instruction-tuned model with reinforcement learning (RL) to resist these attacks. Finally, we evaluate an architectural approach that augments intermediate representations with learned message-role embeddings. For Gemma 4 12B-IT, RL with our pipeline reduces CoT Forgery Rates at 1,000 payload tokens from $87$--$97\\%$ to below $12\\%$; adding role embeddings reduces them below $0.3\\%$, preserving utility.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29739v1",
+      "title": "Capability-Preserving Payload Injection in Open-Weight LLMs: Vulnerability Characterization, Limits, and Defense",
+      "url": "https://arxiv.org/abs/2612.29739",
+      "author": "Rodolphe Picot, Ahmad Shahnejat Bushehri, Felipe Gohring de Magalh\\~aes, Nina Sutre, Maroua Ben Atti, Alejandro Quintero, Gabriela Nicolescu",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "The growing adoption of open-weight large language models (LLMs) from public repositories introduces a supply-chain security risk. A checkpoint may preserve its expected capabilities while concealing dormant, trigger-dependent behaviors. We systematically characterize the vulnerability of open-weight LLMs to capability-preserving payload injection, in which multi-kilobyte source-code payloads are associated with rare triggers through LoRA fine-tuning. A full-factorial screening of seven training factors (128 configurations), followed by focused refinement, shows that payload exposure drives exact reproduction, benign replay suppresses unintended activation, and LoRA rank supports capability retention. On Qwen2.5-7B, the selected configuration reproduces every payload exactly, with no leakage observed on benign prompts, while retaining about 84% of the clean model's coding capability. A single checkpoint retains at least 12 payloads, although coding capability degrades as their number grows. The behavior survives in-distribution benign fine-tuning and transfers across Qwen2.5 family model sizes, whereas cross-family transfer and indirect activation are substantially less reliable. Finally, we show that a defender can efficiently audit the deterministic trigger-generation strategy by enumerating candidate triggers. These findings indicate that conventional capability evaluation alone cannot establish the trustworthiness of open-weight checkpoints and motivate audits that explicitly target dormant, trigger-dependent behaviors.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29798v1",
+      "title": "Can a Callee Still Detect an AI Caller's Watermark? Speech Watermarks Through Telephony Codecs",
+      "url": "https://arxiv.org/abs/2612.29798",
+      "author": "Xuechun Luo, Ray Zhang, Haoyu Zhou, Chenchen Ma, Weicheng Wang",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "AI voice agents now place ordinary phone calls, and regulators want AI callers to be identifiable. Vendors embed inaudible watermarks in agent speech, so a callee could check for the provider's mark. Phone calls, however, rebuild the voice from a compact codec model, sometimes more than once. In this paper, we ask whether a callee can still detect such a mark. We build an offline channel suite from reference codecs checked against official test vectors and measure released watermarks under negligent, stripping and forging operators. Much of what looks like codec damage is a verifier problem: codec delay desynchronizes detectors, and clean-audio thresholds reject surviving marks. The tandem path through the landline codec, by contrast, removes most marks of acceptable quality. A stripping codec chain leaves only the lowest-quality mark detectable on most utterances. We also evaluate verifier-side repairs and passive deepfake detectors against pre-registered criteria. No configuration passes our detection, false-accept and quality budget on every mobile path. The repairs recover only part of the tandem loss, and passive detectors flag more human speech after the codecs.",
+      "topics": [
+        "research",
+        "security-privacy"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "arxiv-systems",
+      "externalId": "oai:arXiv.org:2612.29803v1",
+      "title": "iMS Priority: A Resilient Scheduler for Chains of Intelligent Microservices",
+      "url": "https://arxiv.org/abs/2612.29803",
+      "author": "Sajad H. Al Hamada (University of Washington), Arvind Krishnamurthy (University of Washington), Dongfang Zhao (University of Washington)",
+      "publishedAt": "2026-12-21T05:00:00.000Z",
+      "content": "An LLM agent turns one user request into a chain of dependent model calls: a ReAct loop, a tree search, a multi-turn conversation. Serving engines still schedule each call as an independent request, and schedulers that look across calls rank an agent only by the service it has already received. We view the design patterns inside an agent as Intelligent Microservices: each is invoked by a prompt, keeps state in the KV cache, and follows a characteristic computation rhythm, the way its remaining work changes as it runs. iMS reads that rhythm from the structure of the running call graph with a meta-trained graph encoder and orders requests in a multi-level feedback queue whose levels come from the predicted remaining time of the agent's pattern. A bounded TD3 residual, trained with a slowdown reward that charges an agent for its own waiting and for the delay it inflicts on others, shifts each agent by at most one level. All learning runs in a control plane beside the engines, off the token-generation path, so inference cannot add latency to decoding. We implement iMS in vLLM and evaluate it on Qwen3-4B with four GPUs against stock vLLM scheduling and the Autellix multi-level queue on a mixed load of Chat, ReAct and LATS agents. We also test serving without declared agent types, a transfer to a larger model, and the headroom left to an oracle that knows every agent's remaining time. Beyond gains in latency, iMS opens a broader agenda: pattern-level service objectives, elastic placement and scaling of agent workloads, resilience to failures and load spikes, and a reusable abstraction layer between agent frameworks and inference infrastructure.",
       "topics": [
         "research",
         "security-privacy"
@@ -1424,6 +1979,795 @@
       "author": null,
       "publishedAt": "2026-12-21T05:32:31.867Z",
       "content": "Critical Keycloak flaw reportedly exploited to hijack accounts bleepingcomputer.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p3#a261221p3",
+      "title": "BVIO, which builds personal agent device Violoop X that plugs into and controls users' PCs, raised a $22M seed led by Lanchi after a $3.4M+ Kickstarter campaign (Abhinaya Prabhu/Tech Funding News)",
+      "url": "https://www.techmeme.com/261221/p3#a261221p3",
+      "author": null,
+      "publishedAt": "2026-12-21T05:55:01.000Z",
+      "content": "Abhinaya Prabhu / Tech Funding News: BVIO, which builds personal agent device Violoop X that plugs into and controls users' PCs, raised a $22M seed led by Lanchi after a $3.4M+ Kickstarter campaign — - BVIO Technology has raised $22 million in seed funding led by Lanchi Ventures, with four other investors participating.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "50986383",
+      "title": "7,500 GitHub repos adopted MITNC in 48 hours",
+      "url": "https://mitncpulse.dev/",
+      "author": "nagi_builds",
+      "publishedAt": "2026-12-21T05:59:45.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 121,
+      "comments": 66
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p4#a261221p4",
+      "title": "Meta removed 5.4M social posts in India in H1 2026 after a new takedown rule, up from ~53K posts in 2025; critics say Meta helped censor India's opposition (Zane Irwin/New York Times)",
+      "url": "https://www.techmeme.com/261221/p4#a261221p4",
+      "author": null,
+      "publishedAt": "2026-12-21T06:20:01.000Z",
+      "content": "Zane Irwin / New York Times: Meta removed 5.4M social posts in India in H1 2026 after a new takedown rule, up from ~53K posts in 2025; critics say Meta helped censor India's opposition — New rules in India spurred a spike in blocked posts on social media platforms this year, prompting protests, lawsuits and widespread complaints online.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p5#a261221p5",
+      "title": "London-based ORCA Computing, which develops full-stack photonic quantum computers, raised a £32M Series B, bringing its total funding to £56.3M (Rahul Raj/EU-Startups)",
+      "url": "https://www.techmeme.com/261221/p5#a261221p5",
+      "author": null,
+      "publishedAt": "2026-12-21T06:40:01.000Z",
+      "content": "Rahul Raj / EU-Startups: London-based ORCA Computing, which develops full-stack photonic quantum computers, raised a £32M Series B, bringing its total funding to £56.3M — ORCA Computing, a London-based photonic quantum computing company specialising in quantum-accelerated AI for science and industrial optimisation …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p6#a261221p6",
+      "title": "Kira, which builds agentic learning management and other systems for schools, raised a $35M Series B led by NEA and Solari, bringing its total funding to $57.5M (Nick Lichtenberg/Fortune)",
+      "url": "https://www.techmeme.com/261221/p6#a261221p6",
+      "author": null,
+      "publishedAt": "2026-12-21T06:55:01.000Z",
+      "content": "Nick Lichtenberg / Fortune: Kira, which builds agentic learning management and other systems for schools, raised a $35M Series B led by NEA and Solari, bringing its total funding to $57.5M — Andrea Pasinetti's business runs on a riddle. Make schoolwork too easy, and students hand the thinking to AI and learn nothing.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/8db37a90-54b9-44d3-aadd-10e1c87ed760",
+      "title": "CMU's AutoGGO Uses AI-Written Code to Boost Robot Fleet Throughput by 36%",
+      "url": "https://alphasignal.ai/paper/cmu-s-autoggo-uses-ai-written-code-to-boost-robot-fleet-throughput-by-36",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-21T07:18:28.000Z",
+      "content": "LLMs write and refine code that builds traffic-rules graphs for warehouse robots, beating evolutionary baselines by up to 36.5% throughput. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p7#a261221p7",
+      "title": "A profile of Tinder co-founder Justin Mateen, who docs show is worth $1B+ after mostly seed investments in 130+ startups, including Kalshi, Deel, and Whop (Alicia Park/Forbes)",
+      "url": "https://www.techmeme.com/261221/p7#a261221p7",
+      "author": null,
+      "publishedAt": "2026-12-21T07:30:51.000Z",
+      "content": "Alicia Park / Forbes: A profile of Tinder co-founder Justin Mateen, who docs show is worth $1B+ after mostly seed investments in 130+ startups, including Kalshi, Deel, and Whop — FROM LEFT TO RIGHT: Tinder cofounder Justin Mateen (center) has built a loyal group of billionaire confidants including AppLovin's Adam Foroughi …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p8#a261221p8",
+      "title": "Netherlands-based QphoX, which develops optical interconnect tech to connect quantum processors, raised a €25M Series A co-led by Wind Capital and Santander (Tamara Djurickovic/Tech.eu)",
+      "url": "https://www.techmeme.com/261221/p8#a261221p8",
+      "author": null,
+      "publishedAt": "2026-12-21T08:05:00.000Z",
+      "content": "Tamara Djurickovic / Tech.eu: Netherlands-based QphoX, which develops optical interconnect tech to connect quantum processors, raised a €25M Series A co-led by Wind Capital and Santander — With €25 million in fresh funding, QphoX aims to accelerate the development of commercially viable distributed quantum networks through …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p9#a261221p9",
+      "title": "Freight Company, whose AI-native platform lets shippers contract directly with trucking companies, emerges from stealth with a $20M seed led by Eclipse (Thomas Wasson/FreightWaves)",
+      "url": "https://www.techmeme.com/261221/p9#a261221p9",
+      "author": null,
+      "publishedAt": "2026-12-21T08:35:00.000Z",
+      "content": "Thomas Wasson / FreightWaves: Freight Company, whose AI-native platform lets shippers contract directly with trucking companies, emerges from stealth with a $20M seed led by Eclipse — Freight Company, a San Francisco startup that lets shippers contract directly with trucking companies, emerged from stealth Tuesday with $20 million in seed funding led by Eclipse.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p10#a261221p10",
+      "title": "AI is advancing rapidly, yet the world remains largely unchanged, as most problems are held back by laws, bureaucracy, and politics, not a lack of intelligence (Ezra Klein/New York Times)",
+      "url": "https://www.techmeme.com/261221/p10#a261221p10",
+      "author": null,
+      "publishedAt": "2026-12-21T08:50:01.000Z",
+      "content": "Ezra Klein / New York Times: AI is advancing rapidly, yet the world remains largely unchanged, as most problems are held back by laws, bureaucracy, and politics, not a lack of intelligence — There's a pair of chapters in “The Infinity Machine,” Sebastian Mallaby's excellent book on Demis Hassabis …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p11#a261221p11",
+      "title": "A recap of DC's past week of AI regulation advancements, including Hakeem Jeffries' roadmap, Sam Altman's visit, and Trump signaling the need for regulation (Tim Higgins/Wall Street Journal)",
+      "url": "https://www.techmeme.com/261221/p11#a261221p11",
+      "author": null,
+      "publishedAt": "2026-12-21T09:15:55.000Z",
+      "content": "Tim Higgins / Wall Street Journal: A recap of DC's past week of AI regulation advancements, including Hakeem Jeffries' roadmap, Sam Altman's visit, and Trump signaling the need for regulation — The week gave us a preview of what's to come under a Democratic-controlled Congress — WASHINGTON—For years …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p12#a261221p12",
+      "title": "Gloom grips China's AI industry as the model performance gap widens after US chip and distillation curbs; Z.ai and MiniMax shares fell ~80% from their peaks (Eleanor Olcott/Financial Times)",
+      "url": "https://www.techmeme.com/261221/p12#a261221p12",
+      "author": null,
+      "publishedAt": "2026-12-21T09:30:55.000Z",
+      "content": "Eleanor Olcott / Financial Times: Gloom grips China's AI industry as the model performance gap widens after US chip and distillation curbs; Z.ai and MiniMax shares fell ~80% from their peaks — Setbacks severely dented the ability to keep pace with increasingly powerful American models — The mood in China's AI sector is dark.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p13#a261221p13",
+      "title": "Sensor Tower: astrology app downloads rose 100%+ YoY to 190M+ in India in 2026 to November, above dating apps for the first time, as AI-powered apps fuel growth (Jagmeet Singh/TechCrunch)",
+      "url": "https://www.techmeme.com/261221/p13#a261221p13",
+      "author": null,
+      "publishedAt": "2026-12-21T09:40:06.000Z",
+      "content": "Jagmeet Singh / TechCrunch: Sensor Tower: astrology app downloads rose 100%+ YoY to 190M+ in India in 2026 to November, above dating apps for the first time, as AI-powered apps fuel growth — Astrology apps are having a breakout year in India, surpassing dating apps in downloads for the first time as digital fortune …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261221/p14#a261221p14",
+      "title": "Sources and drone footage: Nscale suffered a structural collapse at its West Virginia data center, days before it paused the site's construction over financing (Rafe Rosner-Uddin/Financial Times)",
+      "url": "https://www.techmeme.com/261221/p14#a261221p14",
+      "author": null,
+      "publishedAt": "2026-12-21T10:05:01.000Z",
+      "content": "Rafe Rosner-Uddin / Financial Times: Sources and drone footage: Nscale suffered a structural collapse at its West Virginia data center, days before it paused the site's construction over financing — Development for Anthropic in West Virginia has been held up amid financing and environmental troubles",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.31363",
+      "title": "Delta3R: Delta Memory for Streaming 3D Reconstruction",
+      "url": "https://huggingface.co/papers/2612.31363",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Delta3R: Delta Memory for Streaming 3D Reconstruction",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.12272",
+      "title": "Demystifying Thinking With Images",
+      "url": "https://huggingface.co/papers/2612.12272",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Demystifying Thinking With Images",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.31262",
+      "title": "PrimePCB: Can Autonomous Agents Achieve Physical Design Closure for Circuit Boards?",
+      "url": "https://huggingface.co/papers/2612.31262",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "PrimePCB: Can Autonomous Agents Achieve Physical Design Closure for Circuit Boards?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.28879",
+      "title": "Native-RUA: Learning to Use Robots Beyond Action Policies",
+      "url": "https://huggingface.co/papers/2612.28879",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Native-RUA: Learning to Use Robots Beyond Action Policies",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30758",
+      "title": "WorldMirror 3: Scalable Feed-Forward 3D Reconstruction with Geometry-Aware Sparse Attention",
+      "url": "https://huggingface.co/papers/2612.30758",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "WorldMirror 3: Scalable Feed-Forward 3D Reconstruction with Geometry-Aware Sparse Attention",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30448",
+      "title": "PITA: Unified Multimodal Flow Modeling in Raw Pixel Space",
+      "url": "https://huggingface.co/papers/2612.30448",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "PITA: Unified Multimodal Flow Modeling in Raw Pixel Space",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.19990",
+      "title": "Can Video Generation Models Really Learn to Reason?",
+      "url": "https://huggingface.co/papers/2612.19990",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Can Video Generation Models Really Learn to Reason?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.13841",
+      "title": "Cloning Atari Worlds: Learning Games in the Weights",
+      "url": "https://huggingface.co/papers/2612.13841",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Cloning Atari Worlds: Learning Games in the Weights",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.29558",
+      "title": "ActionMeshV2: Self-Supervised 3D Shape Factorization for Long 4D Generation",
+      "url": "https://huggingface.co/papers/2612.29558",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "ActionMeshV2: Self-Supervised 3D Shape Factorization for Long 4D Generation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30317",
+      "title": "Accounting for Seed Noise in Language Model Pretraining: From Checkpoint Spread to Proxy Recipe Rankings",
+      "url": "https://huggingface.co/papers/2612.30317",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Accounting for Seed Noise in Language Model Pretraining: From Checkpoint Spread to Proxy Recipe Rankings",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.31059",
+      "title": "ExecWorld: Sim-Ready World Modeling from Embodied Videos via Task-Execution Feedback",
+      "url": "https://huggingface.co/papers/2612.31059",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "ExecWorld: Sim-Ready World Modeling from Embodied Videos via Task-Execution Feedback",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.28220",
+      "title": "SelfLoop-RL: Separating Accuracy Gains from Token Savings in Looped Language Models",
+      "url": "https://huggingface.co/papers/2612.28220",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "SelfLoop-RL: Separating Accuracy Gains from Token Savings in Looped Language Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.29867",
+      "title": "Drift-WAM: Tailoring Video and Action Objectives for One-Step World-Action Models",
+      "url": "https://huggingface.co/papers/2612.29867",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Drift-WAM: Tailoring Video and Action Objectives for One-Step World-Action Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30467",
+      "title": "Weight Averaging Silently Drops Exclusive Knowledge: Retention and Allocation in Language Model Merging",
+      "url": "https://huggingface.co/papers/2612.30467",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Weight Averaging Silently Drops Exclusive Knowledge: Retention and Allocation in Language Model Merging",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30946",
+      "title": "CoTWatch: Activation Oracles as Chain-of-Thought Monitors",
+      "url": "https://huggingface.co/papers/2612.30946",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "CoTWatch: Activation Oracles as Chain-of-Thought Monitors",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30465",
+      "title": "Learning Spatial-Pyramid Visual Representations for Autoregressive Image Generation",
+      "url": "https://huggingface.co/papers/2612.30465",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Learning Spatial-Pyramid Visual Representations for Autoregressive Image Generation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.30884",
+      "title": "Remembering What Still Holds: Deploying Versioned Memory for Advertiser Support",
+      "url": "https://huggingface.co/papers/2612.30884",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "Remembering What Still Holds: Deploying Versioned Memory for Advertiser Support",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.27680",
+      "title": "TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection",
+      "url": "https://huggingface.co/papers/2612.27680",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:32.369Z",
+      "content": "TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://leaddev.com/leadership/ai-speed-is-burning-out-engineering-teams",
+      "title": "AI speed is burning out engineering teams",
+      "url": "https://leaddev.com/leadership/ai-speed-is-burning-out-engineering-teams",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.321Z",
+      "content": "AI speed is burning out engineering teams leaddev.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://corti.com/post-quantum-ssh-keys-a-practical-look-at-ssh-mldsa44-ed25519",
+      "title": "Post-quantum SSH keys: a practical look at ssh-mldsa44-ed25519",
+      "url": "https://corti.com/post-quantum-ssh-keys-a-practical-look-at-ssh-mldsa44-ed25519",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.321Z",
+      "content": "Post-quantum SSH keys: a practical look at ssh-mldsa44-ed25519 corti.com9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://huggingface.co/InternScience/Sage-A1.5-27B",
+      "title": "Sage-A1.5-27B: open 27B scores 93.2 on GAIA, above GPT-5.6-sol's 88.3",
+      "url": "https://huggingface.co/InternScience/Sage-A1.5-27B",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.322Z",
+      "content": "Sage-A1.5-27B: open 27B scores 93.2 on GAIA, above GPT-5.6-sol's 88.3 huggingface.co8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.networkworld.com/article/4263154/your-monitoring-measures-what-ai-infrastructure-consumes-never-what-it-produces.html",
+      "title": "Your monitoring measures what AI infrastructure consumes, never what it produces",
+      "url": "https://www.networkworld.com/article/4263154/your-monitoring-measures-what-ai-infrastructure-consumes-never-what-it-produces.html",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.324Z",
+      "content": "Your monitoring measures what AI infrastructure consumes, never what it produces networkworld.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.koreaherald.com/article/10976134",
+      "title": "Samsung, SK hynix eye 60% jump in chip spending amid memory crunch",
+      "url": "https://www.koreaherald.com/article/10976134",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.325Z",
+      "content": "Samsung, SK hynix eye 60% jump in chip spending amid memory crunch koreaherald.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.greaterwrong.com/posts/iBDgBTZXoGqCqmu42/how-much-capability-do-ai-safety-interventions-actually-cost-2",
+      "title": "How Much Capability Do AI Safety Interventions Actually Cost?",
+      "url": "https://www.greaterwrong.com/posts/iBDgBTZXoGqCqmu42/how-much-capability-do-ai-safety-interventions-actually-cost-2",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.326Z",
+      "content": "How Much Capability Do AI Safety Interventions Actually Cost? greaterwrong.com15 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.thestack.technology/clickhouse-ceo-aaron-katz-your-saas-moat-will-be-gone-in-a-year",
+      "title": "ClickHouse CEO Aaron Katz: Your SaaS moat will be gone in a year",
+      "url": "https://www.thestack.technology/clickhouse-ceo-aaron-katz-your-saas-moat-will-be-gone-in-a-year",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.326Z",
+      "content": "ClickHouse CEO Aaron Katz: Your SaaS moat will be gone in a year thestack.technology7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.ft.com/content/ac56e6f7-6a0a-4a51-a34d-f51168271509?syn-25a6b1a6=1",
+      "title": "Nscale’s $45bn data centre suffered partial collapse days before work halt",
+      "url": "https://www.ft.com/content/ac56e6f7-6a0a-4a51-a34d-f51168271509?syn-25a6b1a6=1",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.327Z",
+      "content": "Nscale’s $45bn data centre suffered partial collapse days before work halt ft.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/commentary/breakingviews/ai-auditors-will-become-new-power-brokers-2027-2026-12-21",
+      "title": "AI auditors will become new power brokers in 2027",
+      "url": "https://www.reuters.com/commentary/breakingviews/ai-auditors-will-become-new-power-brokers-2027-2026-12-21",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.327Z",
+      "content": "AI auditors will become new power brokers in 2027 reuters.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.helpnetsecurity.com/2026/12/21/redamon-open-source-ai-penetration-testing",
+      "title": "RedAmon: Open-source AI penetration testing",
+      "url": "https://www.helpnetsecurity.com/2026/12/21/redamon-open-source-ai-penetration-testing",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.327Z",
+      "content": "RedAmon: Open-source AI penetration testing helpnetsecurity.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.businessinsider.com/ai-software-factories-warp-zach-lloyd-2026-12",
+      "title": "AI is turning software engineering into factory work, and not everyone is happy about it",
+      "url": "https://www.businessinsider.com/ai-software-factories-warp-zach-lloyd-2026-12",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.328Z",
+      "content": "AI is turning software engineering into factory work, and not everyone is happy about it businessinsider.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.scmp.com/tech/tech-war/article/3378811/chinese-ai-developers-tailor-models-domestic-chips-us-curbs-tighten",
+      "title": "Chinese AI developers tailor models to domestic chips as US curbs tighten",
+      "url": "https://www.scmp.com/tech/tech-war/article/3378811/chinese-ai-developers-tailor-models-domestic-chips-us-curbs-tighten",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.328Z",
+      "content": "Chinese AI developers tailor models to domestic chips as US curbs tighten scmp.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.fastcompany.com/91657886/enterprise-ai-needs-to-learn-how-to-wait",
+      "title": "Enterprise AI needs to learn how to wait",
+      "url": "https://www.fastcompany.com/91657886/enterprise-ai-needs-to-learn-how-to-wait",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.329Z",
+      "content": "Enterprise AI needs to learn how to wait fastcompany.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://infino.ai/blog/hidden-index-part-2",
+      "title": "The hidden index, part 2: what a vector costs when every byte comes off S3",
+      "url": "https://infino.ai/blog/hidden-index-part-2",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.329Z",
+      "content": "The hidden index, part 2: what a vector costs when every byte comes off S3 infino.ai7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://xahidex.com/blog/compute-in-code-write-with-llms",
+      "title": "Compute in Code, Write With LLMs: How to Eliminate Hallucinated Numbers in AI Apps",
+      "url": "https://xahidex.com/blog/compute-in-code-write-with-llms",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.329Z",
+      "content": "Compute in Code, Write With LLMs: How to Eliminate Hallucinated Numbers in AI Apps xahidex.com16 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/NVIDIA/NOCA",
+      "title": "NOCA: An experimental toolkit for secure computer use",
+      "url": "https://github.com/NVIDIA/NOCA",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.330Z",
+      "content": "NOCA: An experimental toolkit for secure computer use github.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://bytesizedbets.com/p/the-end-of-rsa-is-coming-how-to-quantum",
+      "title": "The End of RSA Is Coming: How to Quantum-Proof Your Software",
+      "url": "https://bytesizedbets.com/p/the-end-of-rsa-is-coming-how-to-quantum",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.330Z",
+      "content": "The End of RSA Is Coming: How to Quantum-Proof Your Software bytesizedbets.com12 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.lesswrong.com/posts/3prsnfStpACavCiXP/the-monitorability-crisis",
+      "title": "The Monitorability Crisis",
+      "url": "https://www.lesswrong.com/posts/3prsnfStpACavCiXP/the-monitorability-crisis",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.330Z",
+      "content": "The Monitorability Crisis lesswrong.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://flaviocopes.com/open-weights-vs-open-source-ai",
+      "title": "Open-weights vs open-source AI models: what you actually get",
+      "url": "https://flaviocopes.com/open-weights-vs-open-source-ai",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.339Z",
+      "content": "Open-weights vs open-source AI models: what you actually get flaviocopes.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.calcalistech.com/ctechnews/article/ey9whhxf6",
+      "title": "AI agents are about to change the rules of the internet, and the fight has already begun",
+      "url": "https://www.calcalistech.com/ctechnews/article/ey9whhxf6",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.340Z",
+      "content": "AI agents are about to change the rules of the internet, and the fight has already begun calcalistech.com9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.ml4devs.com/newsletter/2026/12/redesigning-services-for-agent-callers",
+      "title": "Don't Give Your AI Agent a Service Account",
+      "url": "https://www.ml4devs.com/newsletter/2026/12/redesigning-services-for-agent-callers",
+      "author": null,
+      "publishedAt": "2026-12-21T10:26:33.340Z",
+      "content": "Don't Give Your AI Agent a Service Account ml4devs.com5 min read",
       "topics": [
         "ai-llms",
         "devtools-infra",
