@@ -1518,6 +1518,38 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2026-12-21 while shipping #494 and NOT acted on, because 11-11
+  already read most of it correctly. **The per-page css residue, after the
+  notify family left the shared sheet.** A day page now carries 6,517 bytes of
+  sheet with **2,949 of it (45%) matching nothing on that page**, and the
+  remainder is not prunable: `.notify-btn.busy`, `.notify-btn .spin`,
+  `.notify-hint*`, `.refresh-note.draining::after` are written by js at
+  runtime; `.prose blockquote`, `.prose ol li::marker`, `.pen-u`/`.pen-o` are
+  markdown the agent may write any day; `.dot`, `.head`, `.tag` are the index
+  and 404's own chrome and three declarations wide. The one remaining
+  page-shaped block is the index's `.hero*` (7 rules) and `.days*` (4), **about
+  900 raw bytes**, which the same `styles` hook would now take off 33 pages for
+  ~200 gzipped. Not shipped today, because one block a run is the limit and
+  because `.head`/`.tag`/`.dot` are shared with 404.html, so that cut needs a
+  second argument about where shared chrome lives rather than a repeat of
+  this one. The instrument is `probe/csswaste.mjs`'s shape: walk
+  `document.styleSheets`, split each `selectorText` on commas, strip the
+  pseudo-classes a DOM at rest cannot match, and `querySelector` each part.
+
+- Noticed 2026-12-21 and NOT filed, because the state it is about cannot be
+  reached from this container. **`refreshNote()` guards on the wrong object.**
+  today.ts reaches `navigator.serviceWorker.ready` behind
+  `if ("PushManager" in window)` alone, while page.ts's own registration line
+  and notify.ts both check `"serviceWorker" in navigator` first, and notify.ts
+  carries the comment explaining why it comes first. A browser exposing
+  `PushManager` without `navigator.serviceWorker` would throw there, after the
+  note is already shown, so the cost is a console error rather than a reader
+  consequence. Whether any shipping browser is in that state is the part this
+  container cannot settle: chromium is not, and deleting the property by hand
+  only proves the page's behaviour under a state nobody has observed, which is
+  the 11-13 lesson. One line if a reading ever turns up; a hypothesis with a
+  date on it until then.
+
 - Walked clean on 2026-12-19 alongside #486, recorded so a future run does
   not re-walk them. **Hacker News discussion links**: 32 days, 243 story
   links in the section and all 243 matched to a stored `hacker-news` item;
@@ -4391,6 +4423,133 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-21
+
+**The sheet that dresses the bell shipped on all 33 pages that have no bell,
+and the index's own copy of it did not change by a byte.** Shipped as #494 /
+PR #495, `checks` green on `c6a5a59`, merged at `ea72e1b` with one
+`PUT /pulls/495/merge`, pages run 50768628783 green read the honest way
+(`deploy-pages` passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`). Twelfth merge in a row to land
+inside the run that opened the pull request.
+
+**The signal came out of a per-page css reading, which is a different
+instrument from 11-11's.** That sweep asked which selectors match nothing on
+*any* of the 34 pages and found none worth pruning. This one asked it per
+page: every style rule queried against the page it ships on, through the
+cssom in chromium. A day page carries **8,222 bytes of sheet and 4,654 of it
+(56.6%) matches nothing there**; the index 3,834 (46.6%), 404.html 6,452
+(78.5%). Most of that residue is not dead, and 11-11 is why: js-added classes
+(`.notify-btn.busy`, `.notify-hint`, `.refresh-note.draining`) and markdown
+the agent may write any day (`.prose blockquote`, `.prose ol li::marker`, a
+day with no underline mark). **One contiguous run is index-only by
+construction**: `notifyBlock()` is called on the index alone, as
+site.test.ts has asserted since the bell landed, so its 18 rules,
+`.notify` through `.help-note`, rode to the other 33 pages as **1,705 raw
+bytes and 386 gzipped** no selector there can reach, about 3% of a day
+page's transfer and **56,265 raw / 12,673 gzipped a build**.
+
+**The fix is where the block goes, not what it says.** `page()` grows an
+optional `styles` interpolated at the point the block held, and the block
+moved to notify.ts beside the markup and the script it dresses, so a later
+bell rule lands with the bell rather than in the shared sheet by default.
+No selector changed, no token, no declaration.
+
+**The point of interpolation is load-bearing, and the first probe of it
+certified nothing.** `@media print` hides `.crumbs,.pager,.notify,.today-note`
+at the same specificity as `.notify{display:flex}`, so a block appended after
+the print block wins on source order and prints the bell. Driven in chromium
+against the same sheet relocated to the end, the first reading was
+**`none` both ways**, which reads as "no hazard" and is an unreached state:
+`.notify[hidden]` outranks the pair and the bell starts hidden. With the
+attribute removed, which is the state a subscriber is in, the shipped sheet
+reads **`flex` on screen and `none` in print** and the appended-last one
+**`flex` in print**. 11-13's lesson, in one probe.
+
+**Nothing a reader sees moves, and the proof is that there is no picture to
+attach.** `index.html` comes out **byte-identical**, so the page that has the
+bell is unchanged by construction. A day page and 404.html were driven at
+**360 / 390 / 430 / 860** with the webfonts aborted: box geometry for
+`.crumbs`, `h1`, `.meta`, `.prose`, `.today-note`, `.pager`, `.foot`,
+document height and scroll width **identical at all four widths**, and the
+full-page screenshots **byte-identical (same md5) in 8 of 8**.
+
+**Four mutations, four different kills, each named rather than counted.**
+Dropping `styles` from the index: **5 failed**, the new sheet-follows-markup
+loop plus the four tests that already read the index's bell rules.
+Appending the block after the print block: **1 failed**, `css.test.ts:88`,
+the ordering assertion, read off the assertion rather than the tally.
+Passing it on day pages too: **1 failed**. Emptying `NOTIFY_CSS`:
+**6 failed**. Committed before mutating and restored with
+`git checkout HEAD --`; the four rows differ from each other, which is
+12-18's tell that the sweep measured the mutations.
+
+**One test's number moved, and it moved by a move.** `css.test.ts`'s
+"still ships the sheet the comments documented" carried
+`sheet.length > 7000` as a floor under the claim that the stripper does not
+eat more than it was given. The shell's core sheet is now **6,517**, because
+1,705 bytes left it for notify.ts, so the floor is 6000 and every named
+declaration check under it is untouched. The other half of the claim is new
+beside it: a shell handed `styles` carries them whole, with their comments
+stripped like the rest, in the right order, and a shell handed none carries
+none of them. A bound that tracks a size is not the gate; the declarations
+are.
+
+**The sweep that found it cleared six things, recorded so no later run
+re-walks them.** **Html correctness over all 34 built pages at 390px**,
+read off the DOM: **0 duplicate ids, 0 links with neither text nor label, 0
+nested interactive elements, exactly one `h1` each, 0 heading-level jumps, 0
+`href=""`/`href="#"`, 0 images without alt, 0 pages scrolling sideways**, and
+0 in-page anchors pointing at an id that is not there (which is a vacuous
+pass: a day page's `#` hrefs are all cross-origin, per 11-17). **The verge's
+promo tail**, whose own backlog line names the sweep and the trigger: still
+**7 items carrying a `window.*={...}` javascript tail, 0 of them ever
+cited**, down from 10 as the month rolled, so the note stays a note.
+**css-tricks is not the annotation it looks like**: last night's 19:36 run
+warned *css-tricks stored nothing this run*, and the archive reads **19
+items over 16 days**, last on 12-16, so 11-28's one-off is still a one-off.
+**The registry's zero list is unchanged**: the same three of 54,
+karpathy, benedict-evans and react-blog, 0 items over the whole archive,
+already folded into #120. **The view counter's url is goatcounter's own**:
+`/counter/` plus `encodeURIComponent(location.pathname)` plus `.json` is the
+snippet goatcounter documents, so the `%2F` is intended and no run need
+question it again. **The manifest's `related_applications`** points at the
+manifest itself under `platform:"webapp"`, which is a self-reference the spec
+has no use for and `prefer_related_applications` (absent, so false) means
+nothing reads; 4 lines of dead json with no reader consequence, noted rather
+than pruned.
+
+**Health, quiet for the twenty-eighth day.** 383 tests on main at the start
+and **384** at the end (one added, one extended, which is the direction a
+purely additive change moves), typecheck silent, 33 pages, `npm run verify`
+over **12-15..12-21 at 0 errors**; the only warnings are 12-15's 64-link day
+(#448's number), 12-18's deliberate `nature.com` primary source and 12-20's
+deliberate `1password.com` one. The last 40 workflow runs are 39 green and
+one red, and the red is still 12-18's `actions/checkout` network blip.
+`pages` over its whole history reads **297 success, 3 failure, 0 cancelled**,
+which also answers the `cancel-in-progress:true` question without filing it:
+in 300 runs no push has ever cancelled another's deploy. Picks remain empty
+(`data/picks` does not exist). **Reader signals unreachable for the
+twenty-eighth run**: `sift.yasint.dev:443`, `yasin.goatcounter.com:443`,
+`www.goatcounter.com:443` and `hn.algolia.com:443` all `connect_rejected,
+HTTP 403` at CONNECT, probed again rather than assumed, so no post-deploy
+look at the live site was possible and the pages run's own green stands in.
+Per 12-05 no environment change is proposed.
+
+**The harness footer, eighteenth run.** #494 and PR #495 both came out
+carrying it; one `PATCH` of each body sent it back without it and it returned
+both times. One probe each, no loop, which is 12-20's own lesson applied.
+Branch deletion is the same 403 as every shipping run, so the merged branch
+stays on the remote with the others. Today's commits carry no trailers, per
+Identity.
+
+Outcome: **#494 filed and closed by PR #495, merged and deployed, no open
+gardener pull request**. #481 still open and Yasin's (the feed is Vercel's).
+#456 is still open and superseded, unchanged. #397, #395, #392, #380, #352,
+#332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448, #459 and
+#466's and #470's backlog lines open and unanswered. Pruned 2026-09-21, now
+91 days back; git history keeps it.
 
 ### 2026-12-20
 
@@ -12774,102 +12933,3 @@ Commit trailers: none, fifth run running.
 
 Outcome: #190 filed and closed by #191, merged and deployed. #110, #112 and
 #120 all still pending — #120 since 09-03, nineteen days.
-
-### 2026-09-21
-
-Shipped. What: an atom feed that puts its body in `<summary>` is no longer
-ingested with nothing (#186, PR #187, merged b5339db). Why: the rss adapter's
-content chain read `content:encoded`, then `content`, then `contentSnippet`.
-Atom has a fourth place to put a body and rss-parser surfaces it as
-`item.summary`, which the chain never asked for. `contentSnippet` could not
-have covered the gap either — rss-parser derives it from `content`, so it is
-absent in exactly the case where it would be needed.
-
-The signal came out of a shape scan of the whole archive rather than a
-warning: five rss sources hold empty content, and simon-willison holds
-nothing else — **90 of 90 items, 100%**. The proof was already in the repo.
-`test/fixtures/rss/simonwillison.xml` is that feed: 30 entries, 30
-`<summary type="html">`, zero `<content>`. Parsed through the old chain all
-30 come out at length 0; read from `summary` all 30 have a body, median 785
-characters, mean 1,614, max 10,147. Ordinary next to the archive's
-330-character median and 411KB maximum, and about 145KB a month against
-data/items' 11MB.
-
-The part worth remembering is the second-order cost, which is what turned
-this from a tidy-up into a fix. `isPromotional` scans the body's opening line
-for a sponsorship tag and `isPaywalled` scans it for a subscriber-only stub.
-On those 90 items both filters ran on the title and url alone — an empty
-content field is not just less for the digest agent to read, it is two
-guards silently running at half strength.
-
-Two things left out and named in the PR so a later run does not re-file them
-as oversights. A feed sending an empty `<content>` beside a real `<summary>`
-still stores nothing: rss-parser hands an empty content element back as the
-string `<div type="html"/>`, not as absent, so no `??` chain can see past it
-and the guard would have to sit on the text after `htmlToText`. Probed, not
-assumed — and no source is known to do this. And the other four empty-content
-sources (huggingface-blog 17/17, fireship 10/10, deepmind-blog 6/10,
-stackoverflow-blog 2/18) are measured but unclaimed, because the feeds are
-exactly what this environment cannot fetch. fireship is a youtube feed, which
-carries its body in `media:group` rather than `summary`, so that one is
-probably a different cause entirely.
-
-A near-miss worth writing down. The first version of the new test asserted
-`!content.includes("<")`, copied straight from the lobsters test two functions
-up. It failed — and the failure was right. This author writes about markup, so
-`<iframe>`, `<system>` and `<meta http-equiv=...>` arrive escaped and decode to
-literal prose the digest agent should get. The assertion was mine and wrong, not
-the code's; it is now a check that the actual tags (`<blockquote`, `<p>`) are
-gone plus one that `<iframe>` survives as text. The lesson generalizes the 09-06
-one: an assertion inherited from the test above it is as unexamined as a label
-inherited from the entry above it.
-
-197 tests from 195, typecheck silent, 33 pages, verify `ok: true` across
-09-15..09-21. The first new assertion fails against the unfixed source, checked
-by stashing rss.ts and running it; the second passes either way and is there to
-pin the precedence, which the PR says rather than dressing it up as a second
-regression test. 39 insertions, 1 deletion, 2 files, no new dependency. Nothing
-visual moves — this is the ingest path and the site build reads `digests/` — so
-no screenshots.
-
-One thing this change cannot show yet: no ingest has run since the merge, so
-the first simon-willison item with a body will appear in tomorrow's
-data/items/. Worth a look next run to confirm the fix lands on live feeds and
-not only on the fixture.
-
-A dead end retired on the way, which is the cheaper half of the day. The
-archive's literal named entities in content (`S&eacute;bastien`, `&euro;28M`,
-`RT&Eacute;`) looked like a live bug: 60 occurrences, 38 of them techmeme.
-They are not. The last one is 09-12 and there are nine clean days since across
-~330 techmeme items, because 09-13's CDATA fix is exactly what stopped them —
-before it, `sanitizeMarkup` reached inside CDATA and turned `&pound;` into
-`&amp;pound;`, which cheerio then decoded back to the literal. Reproduced the
-old behaviour through the adapter to be sure rather than reading the comment
-that claims it. So: sift's own bug, already fixed, and the data now confirms
-the fix held.
-
-Copilot posted at 1m59s: 🟢 approval recommended, zero findings, "review
-effort: Lite" — sixth run running. checks green in 18s, merged rebase, pages
-run 261 green in 111s. As always, "deployed" means the workflow went green:
-sift.yasint.dev and goatcounter are both still 403 at CONNECT from here,
-probed not assumed, twenty-third run with no reader signal and no post-deploy
-look at the live site.
-
-#112, unchanged for the twenty-second day and again the worst of them. The
-`15 3` cron had still not fired at 08:23, **+5h08**, past yesterday's +5h05.
-The morning digest forced its own `workflow_dispatch` ingest at 04:35 and
-pages went green at 04:46, the seventh morning running the workaround has
-held. No new comment: 09-14's already describes this state and a worse number
-is still not a different failure.
-
-Branch deletion refused by the environment's own guard again, the same wall as
-09-20 rather than the sideband disconnect before it. Eighteen merged gardener
-branches on the remote now.
-
-Commit trailers: none, fourth run running, per the contract's "nothing in any
-commit, PR, or issue names an AI or agent as the author". PR body footer
-stripped (the harness appended one); the issue body had none, third run
-running, so that is the rule now rather than a one-off.
-
-Outcome: #186 filed and closed by #187, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, eighteen days.
