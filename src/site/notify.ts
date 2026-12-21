@@ -1,5 +1,58 @@
 import { PUSH_URL, VAPID_PUBLIC_KEY } from "./page";
 
+// The bell's own sheet, handed to page() as `styles` by the one page that
+// builds this block. It used to sit in the shared chrome, where it dressed
+// nothing: notifyBlock() is called on the index alone, so its 18 rules rode
+// to all 33 day pages and 404.html as 1,585 bytes (356 gzipped) no selector
+// there can match, about 3% of a day page's transfer. Read through the cssom
+// rather than by reading, every rule queried against the page it ships on.
+//
+// It lives beside the markup and the script it dresses, so a later bell rule
+// lands here rather than in the shared sheet by default. The tokens it reads
+// (--muted, --border, --radius, --surface) are the shell's :root, which every
+// page carries; page() interpolates this at the point the block held, because
+// the print block's `.notify{display:none}` has to stay later than the flex.
+export const NOTIFY_CSS = `.notify{margin:0;font-size:.9rem;color:var(--muted);display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.notify[hidden]{display:none}
+.notify-btn{font:inherit;font-size:.9rem;color:var(--body);background:none;border:1px solid var(--border);border-radius:var(--radius);padding:.4rem .8rem;cursor:pointer;transition:border-color .2s,color .2s;display:inline-flex;align-items:center;gap:.45rem}
+/* Same guard as .notify above, and for the same reason: an author display
+   declaration beats the ua sheet's [hidden]{display:none} whatever the
+   specificity, so .notify-btn's inline-flex was laying out the install
+   button notify.ts builds hidden. It shipped visible and dead on every
+   load (its own handler returns until the browser offers the install
+   event) and, 120px wide beside the bell, took .notify to 241px: past
+   .head's wrap point under ~480px, so the archive dropped 54px when the
+   bell landed. The day pages assert this sheet never names that event. */
+.notify-btn[hidden]{display:none}
+.notify-btn svg{width:15px;height:15px}
+.notify-btn:not([aria-disabled="true"]):active{transform:translateY(1px);border-color:var(--accent)}
+/* The bell holds its busy window in aria-disabled, not the property, so it
+   keeps focus; the attribute is here so the window paints as it always did. */
+.notify-btn:disabled,.notify-btn[aria-disabled="true"]{cursor:default;color:var(--muted)}
+/* :hover matches a disabled button, :active does not, so the guard belongs in
+   the selector. The sheet's earlier answer undid hover one declaration at a
+   time and named border-color only, so the installed chip and every in-flight
+   click lit --muted 4.13:1 -> --bold 12.39:1 under the pointer while reading
+   dead everywhere else. :not() means a later declaration cannot leak either.
+   aria-disabled needs the same guard twice over: a button that keeps focus
+   matches :active as well, which the property would never have let it do. */
+.notify-btn:not(:disabled):not([aria-disabled="true"]):hover{border-color:var(--accent);color:var(--bold)}
+.notify-btn.busy{opacity:.55;cursor:progress}
+.notify-btn .spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.notify-btn .spin{animation:none}}
+/* The ios-only notify path (notify.ts, no PushManager): --muted measured
+   4.13:1 here and 3.74:1 on the dialog's --surface below, both under AA. */
+.notify-hint{font:inherit;font-size:.9rem;color:var(--body);background:none;border:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted var(--faint);text-underline-offset:3px}
+.notify-hint:hover{color:var(--text)}
+.install-help{background:var(--surface);color:var(--body);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;max-width:22rem;font-size:.95rem}
+.install-help::backdrop{background:rgba(0,0,0,.6)}
+.install-help h2{font-family:"Fraunces",Georgia,serif;font-weight:600;color:var(--text);font-size:1.15rem;margin:0 0 .8rem}
+.install-help ol{margin:0 0 1rem;padding-left:1.2rem}
+.install-help li{margin:.4rem 0}
+/* No colour: inherits the dialog's --body, 8.24:1. See .notify-hint. */
+.help-note{font-size:.85rem;margin:0 0 1.2rem}`;
+
 const BELL_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 const INSTALL_ICON =

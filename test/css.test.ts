@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { stripCssComments } from "../src/site/css";
+import { NOTIFY_CSS } from "../src/site/notify";
 import { page } from "../src/site/page";
 
 // The sheet is inlined in all 34 built documents, so its comments are paid for
@@ -63,7 +64,33 @@ describe("the page shell", () => {
     expect(sheet).toContain('@font-face{font-family:"Karla fallback"');
     expect(sheet).toContain("@media print{");
     expect(sheet).toContain("mark.pen{");
-    expect(sheet.length).toBeGreaterThan(7000);
+    // The floor tracks the shared chrome, which is what this shell emits: the
+    // notify family left it for notify.ts (#494, 1,705 bytes off every page
+    // that does not build a bell), so 7000 became 6517 by a move rather than
+    // by the stripper, and the claim under it is the same claim. The second
+    // half of it is below: a page that does pass styles gets them whole.
+    expect(sheet.length).toBeGreaterThan(6000);
+  });
+
+  it("runs a page's own block through the same stripper", () => {
+    // `styles` is inside the one <style> the shell emits, so the comments in
+    // notify.ts's sheet stop at the build like the shared chrome's do. The
+    // point of interpolation is load-bearing: @media print hides .notify at
+    // equal specificity, so a block appended after it would print the bell.
+    const withBell = page(
+      { title: "t", description: "d", path: "x.html", type: "website", styles: NOTIFY_CSS },
+      "<main>body</main>",
+    );
+    const belled = /<style>([^]*?)<\/style>/.exec(withBell)?.[1] ?? "";
+    expect(belled).toContain(".install-help::backdrop{");
+    expect(belled).toContain("@keyframes spin{");
+    expect(belled).not.toContain("/*");
+    expect(belled.indexOf(".notify{")).toBeLessThan(belled.indexOf("@media print{"));
+    expect(belled.length).toBeGreaterThan(sheet.length);
+    // and the shell asked for nothing carries none of it
+    expect(sheet).not.toContain(".notify-btn");
+    expect(sheet).not.toContain(".install-help");
+    expect(sheet).not.toContain("@keyframes spin{");
   });
 
   it("leaves the body's own comment markers alone", () => {

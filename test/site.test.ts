@@ -963,6 +963,16 @@ describe("buildSite", () => {
     expect(index).toContain("applicationServerKey");
     const day = readFileSync(join(out, "2026-07-04.html"), "utf8");
     expect(day).not.toContain('id="notify"');
+    // The sheet follows the markup (#494). It did not: 18 rules dressing a
+    // block only this page builds rode to all 33 day pages and 404.html,
+    // 1,705 bytes and 386 gzipped apiece that no selector there can match.
+    // The index's own sheet is unchanged by the move, which is what keeps
+    // @media print's `.notify{display:none}` later than the flex it undoes.
+    for (const sel of [".notify{", ".notify-btn", ".notify-hint", ".install-help", ".help-note{", "@keyframes spin{"]) {
+      expect(index, `the index dresses its own bell: ${sel}`).toContain(sel);
+      expect(day, `${sel} dresses nothing on a day page`).not.toContain(sel);
+      expect(readFileSync(join(out, "404.html"), "utf8"), `${sel} dresses nothing on 404`).not.toContain(sel);
+    }
   });
 
   it("sets the ios install path in a colour that passes AA", () => {
