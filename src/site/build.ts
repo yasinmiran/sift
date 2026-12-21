@@ -10,7 +10,7 @@ import { formatDay } from "./day-format";
 import { escapeHtml } from "./html";
 import { renderMarkdown } from "./markdown";
 import { notFoundPage } from "./not-found";
-import { notifyBlock } from "./notify";
+import { NOTIFY_CSS, notifyBlock } from "./notify";
 import { BASE_URL, GOATCOUNTER_URL, page, SITE_DESCRIPTION } from "./page";
 import { SW_SOURCE } from "./sw";
 import { refreshNote, todayScript } from "./today";
@@ -254,6 +254,9 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
         description: SITE_DESCRIPTION,
         path: "",
         type: "website",
+        // The bell is this page's and nobody else's, so its sheet rides with
+        // it rather than with the shared chrome.
+        styles: NOTIFY_CSS,
         footNote: "this page keeps a rolling month of days; older ones live on in the repo’s git history.",
         jsonLd: {
           "@context": "https://schema.org",
