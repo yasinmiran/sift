@@ -4515,17 +4515,27 @@ over 12-16..12-22 at 0 errors.** 389 tests on main at the end (was 384),
 typecheck silent, 33 pages.
 
 **The one thing that changed state today is not the gardener's to fix.**
-Netlify's three `sift-push` deploy-preview checks came back **two `failure`
-and one stuck `in_progress`** on PR #499, against **neutral on all three**
-for the last four gardener pull requests (#491, #487, #483, #479). The
+Netlify's three `sift-push` deploy-preview checks **all came back
+`failure`** on PR #499, against **neutral on all three** for the last four
+gardener pull requests (#491, #487, #483, #479). Two of the three read that
+way at the time; the third looked **stuck `in_progress`** for the whole run
+and was not, which is this run's second instrument reading: netlify created
+**two check runs named `Pages changed - sift-push`**, `157516795735`
+(`failure`) and `157516796949` a second later (left pending), and a ref's
+check-run listing shows the newest per name, so the listing said pending
+while the id the webhook carried said failed. Read a check by the id the
+event gives, not off the listing. The
 commit touches one test file and nothing under `push/`, so the change is not
 the cause; `app.netlify.com` is 403 at CONNECT like everything else, and
 netlify posts no check at all on pushes to main, so neither the log nor the
 production sidecar's health can be read from here. Filed as **#500** with
 its one data point named as one, because the sidecar is what notifies
-subscribers. It also cost this run ten minutes of waiting: **the merge gate
-is the `checks` workflow by name**, not an empty pending list, and a watcher
-written the other way would still be waiting.
+subscribers. It also cost this run ten minutes of waiting on the
+phantom pending check: **the merge gate is the `checks` workflow by name**,
+not an empty pending list, and a watcher written the other way would still
+be waiting. The webhook events arrived mid-run and carried the conclusion
+the listing withheld; the merged pull request carries one comment with these
+facts, per the PR rules, and #500 was corrected to match.
 
 **Reader signals unreachable for the twenty-ninth run.** `sift.yasint.dev`,
 `yasin.goatcounter.com` and `hn.algolia.com` all `connect_rejected, HTTP 403`
