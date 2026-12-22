@@ -6,6 +6,23 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A mutation sweep can only see the defects its fixtures' calendar admits. The
+  `month: "2-digit"` mutation in `src/day.ts` killed **0 of 384 tests** and
+  would have renamed jan 5 2027 to `2027-1-05`, a day key six
+  `\d{4}-\d{2}-\d{2}` filters in `src/` skip in silence; the `en-CA` to
+  `en-US` mutation one line above it killed **18**. The difference is not
+  severity, it is December: every clock and fixture in the suite sat in a
+  double-digit month, where padding is unobservable, while a wholesale format
+  change breaks every month. So **a suite whose dates all share a shape cannot
+  test that shape**, and the cheap instrument is to write one case in the
+  awkward calendar on purpose: a single-digit month, a leap day, the hour
+  either side of the zone's midnight, the DST weekend. The same reading turned
+  up its own proof: the padding mutation was predicted at 1 kill and took 2,
+  the extra being the zone case whose summer half sits in July, so the one
+  case that happened to leave December was the one that caught it twice.
+  Family: 11-16's locale lesson, where the probe's dialect lied about what a
+  character is; here the fixture's month lied about what a day looks like.
+
 - A mutation sweep restores what it broke, and `git checkout -- <file>` means
   the index, not the change. Today's first sweep ran with the work still
   uncommitted, so M1 measured the real code and M2 through M10 measured
@@ -4423,6 +4440,115 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-22
+
+**The day key everything in this repo is filed under had no test of its own,
+and three mutations to it walked through all 384.** Shipped as #498 / PR
+#499, `checks` green on `ee9ccc7`, merged at `9ca2d4f` with one
+`PUT /pulls/499/merge`. Thirteenth merge in a row to land inside the run that
+opened the pull request. **No pages run, by design and not by accident**:
+`pages.yml` filters on `digests/**`, `data/slides/**`, `public/**`, `src/**`
+and its own path, so a change under `test/` deploys nothing and the live site
+still serves 838b749's build, which went green at 05:36.
+
+**The signal was a mutation sweep over `src/day.ts`**, which answers "which
+day is this" for every file this repo writes: `data/items/{day}.json`,
+`digests/{day}.md`, `data/slides/{day}.json`, the 7-day dedup horizon, the
+30-day prune horizon, the site's pages. Six mutations, committed tree, each
+restored with `git checkout HEAD --`: `daysBefore` sign flip **14**,
+`daysBefore` ignores `n` **8**, locale `en-CA` to `en-US` **18**, and then
+the three that killed nothing at all: default zone `Europe/Oslo` to `UTC`
+**0**, `month: "2-digit"` to `"numeric"` **0**, `APP_TZ` override dropped
+**0**. The rows differ from each other, which is 12-18's tell that the sweep
+measured the mutations. The six consumers each test what they do with a day;
+nothing tested what a day is.
+
+**What the survivors would have cost, which is what the cases are written
+from.** The zone is the day boundary and Oslo crosses midnight first:
+`2026-12-21T23:30:00Z` reads **2026-12-22 in Oslo and 2026-12-21 in UTC**, an
+hour of every winter evening and two of every summer one, and the
+late-evening ingest runs land inside exactly that window. The padding is the
+key's shape: with `month: "numeric"`, jan 5 2027 formats **`2027-1-05`**, and
+the six `\d{4}-\d{2}-\d{2}` filters in `src/` (`site/build.ts`,
+`pipeline/cleanup.ts`, `digest/verify.ts`, `digest/recap.ts`,
+`slides/build.ts`, `slides/render.ts`) skip it in silence: no page, no prune,
+no verify, no cards. After the test: **16 / 10 / 21 / 2 / 2 / 1**, six for
+six.
+
+**The prediction missed by one, in the direction worth keeping.** The padding
+mutation was written down beforehand as 1 kill and took 2: the second is the
+zone case, whose summer half sits in **July**, a single-digit month. Pinning
+the zone pinned the padding, where December could not, and that is also why
+`en-US` kills 18 tests and `"numeric"` killed none before today. The
+calendar a fixture happens to sit in is part of the instrument; the lesson is
+above.
+
+**One warning burst re-derived rather than read, and 11-12 already held it.**
+Today's morning digest verifies with **19 warnings** against 0 to 2 on every
+other December day, 11 of them "carried over from 2026-12-21's items" and 7
+"link not found in the day's items". That is the shape of a morning run:
+today's file held **82 items generated at 05:32** against 416 in yesterday's,
+so the overnight window the digest covers is largely yesterday's late
+evening, and the evening rewrite retires the warnings. 11-12 recorded it in
+those words and this run spent a measurement rediscovering it. The orphan
+hypothesis it suggested died on the same fact: the items an ingest stores
+into a day file after that day's evening digest (**101 on 12-16, 78 on
+12-17, 117 on 12-21**, 318 of 2,125 over the six days deep history can reach)
+are not lost, they are what the next morning's carried-over links cover.
+`digests/` is the record, not the gardener's, either way.
+
+**Walked clean, recorded so a future run does not re-walk them.** **The
+Hacker News section over 32 days**: 31 of 32 in 2 paragraphs, one in 1,
+**110 to 208 words** (contract 150-200, median 144), **0 bullets on any day**,
+so the "never bullets" rule has never been broken and needs no gate.
+**Threads bullets**: 5 to 8, and the two days past the contract's 6 (11-26 at
+7, 11-28 at 8) **both already warn** through the existing gate. **The
+zero-width trigger from 11-20 is still unmet**: 0 in the 32 digests, 13 in
+stored `content` across four sources (`schneier` 5, `zvi-dwatv` 4,
+`the-verge` 2, `simon-willison` 2, the last two names new to the note), so
+the `clean.ts` tidy-up stays parked. **Ingest health over the last 13 runs**:
+`sources` 54 on every one, `failures` empty but for **`fireship` once today**
+and `css-tricks` once on 12-20, both single runs and neither a pattern yet;
+`garbled: vercel-blog` on four of them, which is #481 and Yasin's. **`verify`
+over 12-16..12-22 at 0 errors.** 389 tests on main at the end (was 384),
+typecheck silent, 33 pages.
+
+**The one thing that changed state today is not the gardener's to fix.**
+Netlify's three `sift-push` deploy-preview checks came back **two `failure`
+and one stuck `in_progress`** on PR #499, against **neutral on all three**
+for the last four gardener pull requests (#491, #487, #483, #479). The
+commit touches one test file and nothing under `push/`, so the change is not
+the cause; `app.netlify.com` is 403 at CONNECT like everything else, and
+netlify posts no check at all on pushes to main, so neither the log nor the
+production sidecar's health can be read from here. Filed as **#500** with
+its one data point named as one, because the sidecar is what notifies
+subscribers. It also cost this run ten minutes of waiting: **the merge gate
+is the `checks` workflow by name**, not an empty pending list, and a watcher
+written the other way would still be waiting.
+
+**Reader signals unreachable for the twenty-ninth run.** `sift.yasint.dev`,
+`yasin.goatcounter.com` and `hn.algolia.com` all `connect_rejected, HTTP 403`
+at CONNECT, re-probed rather than assumed, along with the four hosts behind
+today's "link not found" warnings, so no link reachability reading either.
+Per 12-05 no environment change is proposed. The clone arrived **shallow at
+50 commits and detached** again, and `git fetch --unshallow` plus
+`git checkout main` is still the first thing that has to happen (1,362
+commits after).
+
+**The harness footer, nineteenth run.** #498 and PR #499 both came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+both times, so #500's was left as posted. One probe each, no loop. Branch
+deletion is the same proxy 403 as every shipping run, so the merged branch
+stays on the remote with the others. Today's commits carry no trailers, per
+Identity.
+
+Outcome: **#498 filed and closed by PR #499, merged, no deploy by design, no
+open gardener pull request**. **#500 filed and Yasin's.** #481 still open and
+Yasin's. #456 still open and superseded, unchanged. #397, #395, #392, #380,
+#352, #332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448 and
+#459 open and unanswered. Pruned 2026-09-22, now 91 days back; git history
+keeps it.
 
 ### 2026-12-21
 
@@ -12812,124 +12938,3 @@ wall to threaded review-comment replies alone; backlog note corrected.
 
 Outcome: #194 filed and closed by #195, merged and deployed. #110, #112 and #120
 all still pending — #120 since 09-03, twenty days.
-
-### 2026-09-22
-
-Shipped. What: `htmlToText` no longer fuses the last word of one block to the
-first word of the next (#190, PR #191, merged c33b951). Why: it is cheerio's
-`.text()` plus a whitespace collapse, and `.text()` concatenates text nodes
-with **nothing** between them. `</p><p>` contributes no separator, so there is
-no whitespace for the `\s+` collapse to collapse and the two sentences arrive
-as one word. A feed that pretty-prints its markup gets a newline between the
-tags and survives on luck; a feed that minifies does not.
-
-The signal came from following up yesterday's merge rather than from a
-warning. #187's entry said to check that the atom-summary fix landed on live
-feeds and not only on the fixture — it did, simon-willison 3 of 3 with a body
-in today's ingest — and the first of those bodies opens "— Hacker News.This
-article entirely misses". `News.This` is not in the feed.
-
-Measured across the 32-day archive: 493 of 5,284 stored bodies (9.3%) carry at
-least one fused sentence boundary, 5,348 occurrences over 27 sources —
-latent-space 2,881, cloudflare-blog 526, vercel-blog 411, lennys-newsletter
-248, ars-technica 231. ars-technica is the cleanest proof because its feed
-closes every body with the same footer block: **272 of 275** archived items
-store it fused, and the 3 that do not are the ones whose markup happened to
-carry a newline. The 9.3% is a floor, not a count — the detector can only see
-a boundary whose previous block ended in `.!?`, and a heading or list item
-ends in a word.
-
-What it cost is worth stating precisely, because it is not what the archive
-looks like at first glance. No reader ever saw it: all 32 files in `digests/`
-are clean of fused tokens. The damage is upstream, on the digest agent, which
-is the customer — 5,348 fused word boundaries a month in the text it reads to
-decide what to cite.
-
-A backlog item half-retired on the way, and the half that fell was the half
-that had been misdiagnosed. The vercel-blog note said "58 carry a sentence
-glued to a following fragment" and reached for a feed-specific cause —
-"something in that feed's markup is read out of document order" — parked as
-needing egress this environment does not have. It needed no feed at all: it is
-this bug, 27 sources wide, vercel-blog 78 items among them. The note's own
-example, "…(not BYOK).GPT-5.6 Sol", is a fused `</p><p>` sitting in plain
-sight. The other half of that note, 26 summaries that *begin* mid-sentence,
-spacing a boundary cannot explain and it stays open. The 09-06 lesson again,
-one turn further out: not a label inherited, but two symptoms read as one
-cause because they arrived in the same sentence.
-
-Copilot posted at 1m37s: 🟡 changes recommended, one medium finding, `menu`
-missing from the block set. First finding in seven runs, and it was right —
-and the gap was wider than the tag it named. `hgroup`, `search`, `dialog`,
-`legend`, `center` and `dir` were missing on the same reasoning, `caption`
-too; the comment claims the set is the html rendering spec's block-level
-defaults, so it has to be them. `center` and `dir` are deprecated and are
-exactly what newsletter templates still send.
-
-The part of that round worth keeping is what the fix's *tests* turned out to
-be. The three cases I first wrote for the added tags all passed against the
-unfixed selector, and so would the example in Copilot's own comment: in
-`<menu>…</menu><p>Next</p>` it is the `<p>` that supplies the boundary, so the
-assertion proves nothing about `menu`. Caught it by running them stashed,
-which is the habit that keeps paying. Each tag is now asserted against a bare
-text sibling (`<menu>one</menu>two`) where nothing else can space it, and
-seven of the eight fail without the change. `caption` cannot be isolated at
-all — the parser drops it outside a `<table>` and inside one every sibling it
-has is already covered — so it is in the set for completeness and the test
-says that rather than dressing it up as a regression case. Generalizing 09-21:
-a test that passes before and after is not a regression test, whoever proposed
-it, and an example handed over by a reviewer is a claim to check, not a case
-to paste.
-
-Also corrected: an existing assertion had baked the defect in. The tl;dr sec
-test pinned `"Hey there,I hope you've been doing well!"`, copied out of the
-archive, so the bug was load-bearing in a test that exists to prove something
-else entirely (that beehiiv's stylesheet stays out of the summary, which is
-unaffected either way). Not a gate relaxed — the boundary is corrected and the
-reason written down beside it.
-
-200 tests from 197, typecheck silent, 33 pages, verify `ok: true` across
-09-16..09-22. Costs named rather than waved at: the largest body in the
-fixtures (460KB) goes 60.7ms to 57.2ms over 20 runs each, inside the noise,
-and `isPromotional`'s 200-character scan window can slide right since the fix
-only ever inserts characters — at most 11 characters across the 61 real bodies
-in `test/fixtures`. 58 insertions, 1 deletion, 3 files, two commits, no new
-dependency. Nothing visual moves, so no screenshots.
-
-Ingest-forward only: the 32 days already stored keep their fused text, and the
-first clean bodies land in tomorrow's `data/items/`. Worth the same look next
-run that this change came out of.
-
-checks green in 21s on the second head, merged rebase, pages run 264 green in
-85s. As always, "deployed" means the workflow went green, not that the site
-was read back.
-
-A new wall, small and worth recording before it is re-discovered. The harness
-appends its attribution footer to review-comment replies too, and unlike a PR
-or issue body there is no way to strip it from here — the api tool for it says
-outright it cannot edit pull request review comments. PR #191's reply to
-Copilot carries one. Previous runs never hit this because they never had a
-finding to answer. PR body footer stripped as usual; the issue body had none,
-fourth run running.
-
-#112, unchanged for the twenty-third day. The `15 3` cron had still not fired
-at 08:17, **+5h02**; yesterday's eventually landed at 08:51, +5h36, which is
-the worst of the streak so far. The morning digest forced its own
-`workflow_dispatch` ingest at 04:36 and pages went green at 04:48, the eighth
-morning the workaround has held. No new comment: 09-14's already describes
-this state.
-
-goatcounter and sift.yasint.dev both refused at CONNECT again, probed not
-assumed — twenty-fourth run with no reader signal and no post-deploy look at
-the live site. Feed egress re-probed too, and still 403 at CONNECT on
-arstechnica, vercel and simonwillison, which is why the vercel-blog note above
-was retired from the archive rather than from the feed.
-
-Branch deletion refused again, and by the *other* wall this time: the sideband
-disconnect through the proxy, not the environment guard that stopped 09-20 and
-09-21 before the command left the machine. Nineteen merged gardener branches
-on the remote now.
-
-Commit trailers: none, fifth run running.
-
-Outcome: #190 filed and closed by #191, merged and deployed. #110, #112 and
-#120 all still pending — #120 since 09-03, nineteen days.
