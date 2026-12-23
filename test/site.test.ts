@@ -1283,6 +1283,35 @@ describe("buildSite", () => {
     expect(sheet).toContain(".hero .when .mono{font-size:1em}");
   });
 
+  // The hero and the day list exist on the index alone, so their rules ship
+  // with it: 730 stripped bytes and 145 gzipped that no selector on a day page
+  // or 404.html can reach. Same move as #494's bell block, one block on. The
+  // ordering half is the shell's and css.test.ts reads it there; here the
+  // claim is which document gets them.
+  it("ships the hero and day-list rules on the index alone", () => {
+    digest("2026-07-04", "body");
+    digest("2026-07-05", "body");
+    buildSite(root, out);
+    const index = readFileSync(join(out, "index.html"), "utf8");
+    for (const rule of [
+      ".hero{display:block",
+      ".hero:hover .desc{",
+      ".hero .read{",
+      ".days{list-style:none",
+      ".days li{",
+      ".days a{display:block",
+    ]) {
+      expect(index, `the index lost ${rule}`).toContain(rule);
+    }
+    for (const file of ["2026-07-04.html", "2026-07-05.html", "404.html"]) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file} carries hero markup`).not.toContain('class="hero"');
+      for (const sel of [".hero{", ".hero ", ".hero:", ".days{", ".days ", ".days:"]) {
+        expect(html, `${file} still ships ${sel}`).not.toContain(sel);
+      }
+    }
+  });
+
   it("relabels the current and previous day client-side", () => {
     digest("2026-07-04", "body");
     digest("2026-07-05", "body");

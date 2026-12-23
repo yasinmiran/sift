@@ -150,26 +150,6 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2.1rem;letter-
 .foot-note a{color:var(--muted);text-decoration:underline dotted var(--faint);text-underline-offset:2px}
 a{color:var(--accent);text-decoration:none;transition:color .2s}
 a:hover{color:var(--accent-hover)}
-.hero{display:block;margin:0 0 1.5rem;padding:0 0 2rem;border-bottom:1px solid var(--border)}
-.hero .when{margin:0 0 .5rem;font-family:"Space Mono",ui-monospace,monospace;font-size:.8rem;color:var(--accent)}
-/* The date inside that line is wrapped in .mono, the span the relabel
-   script finds and the shape the rows below share. On a row the span's .85em
-   answers Space Mono's larger x-height beside Karla; this line already IS
-   Space Mono, so the shrink has nothing to answer and lands a second time:
-   10.88px of date beside 12.8px of weekday in one face on one line, the
-   smallest text the site sets. 93 of the 94 .mono spans over the 33 built
-   pages sit in a Karla parent and keep the compensation; the hero's is the
-   one that does not, so it takes its line's size back. */
-.hero .when .mono{font-size:1em}
-.hero .desc{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.35rem;line-height:1.45;letter-spacing:-.01em;color:var(--text);transition:color .2s}
-.hero:hover .desc{color:var(--accent-hover)}
-.hero .read{display:inline-block;margin:.8rem 0 0;font-size:.9rem;color:var(--accent)}
-.days{list-style:none;margin:0;padding:0}
-.days li{border-bottom:1px solid var(--border)}
-.days li:last-child{border-bottom:none}
-/* The row is the link, same as .hero: the padding lives on the anchor so the
-   description under the date is part of the target rather than beside it. */
-.days a{display:block;padding:1rem 0;font-size:1.05rem}
 .prose{margin-top:2rem;line-height:1.72}
 .prose p{margin:1.5em 0}
 .prose a{border-bottom:1px dotted var(--faint);transition:color .2s,border-color .2s}

@@ -64,12 +64,14 @@ describe("the page shell", () => {
     expect(sheet).toContain('@font-face{font-family:"Karla fallback"');
     expect(sheet).toContain("@media print{");
     expect(sheet).toContain("mark.pen{");
-    // The floor tracks the shared chrome, which is what this shell emits: the
-    // notify family left it for notify.ts (#494, 1,705 bytes off every page
-    // that does not build a bell), so 7000 became 6517 by a move rather than
-    // by the stripper, and the claim under it is the same claim. The second
-    // half of it is below: a page that does pass styles gets them whole.
-    expect(sheet.length).toBeGreaterThan(6000);
+    // The floor tracks the shared chrome, which is what this shell emits, and
+    // it moves when a block leaves that chrome for the one page it dresses:
+    // the notify family first (#494, 1,705 bytes, 7000 -> 6517), then the
+    // hero and day list (#503, 730 bytes, 6517 -> 5787). Both by a move
+    // rather than by the stripper, and the claim under it is the same claim:
+    // every named declaration below is still checked. The second half of it
+    // is below: a page that does pass styles gets them whole.
+    expect(sheet.length).toBeGreaterThan(5000);
   });
 
   it("runs a page's own block through the same stripper", () => {
@@ -91,6 +93,11 @@ describe("the page shell", () => {
     expect(sheet).not.toContain(".notify-btn");
     expect(sheet).not.toContain(".install-help");
     expect(sheet).not.toContain("@keyframes spin{");
+    // The index's own two blocks are the same case: build.ts emits .hero and
+    // .days on that page alone, so 33 of the 34 documents have no element
+    // either family can match and the shell hands them nothing.
+    expect(sheet).not.toContain(".hero");
+    expect(sheet).not.toContain(".days");
   });
 
   it("leaves the body's own comment markers alone", () => {

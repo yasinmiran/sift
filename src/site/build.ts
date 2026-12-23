@@ -114,6 +114,35 @@ function pager(earlier?: string, later?: string): string {
 }
 
 
+// The hero and the day list are this page's and nobody else's: build.ts emits
+// `.hero` and `.days` on the index alone, and site.test.ts has asserted that
+// shape since the hero landed. The rules rode to the other 33 pages inside the
+// shared sheet anyway, 730 stripped bytes and 145 gzipped a page that has no
+// element any of them can match. They live here now, beside the markup they
+// dress, so a later hero rule lands with the hero (#494's own argument, one
+// block on from the bell). The shell interpolates them ahead of the print
+// block, same as NOTIFY_CSS; nothing in between names either selector.
+const INDEX_CSS = `.hero{display:block;margin:0 0 1.5rem;padding:0 0 2rem;border-bottom:1px solid var(--border)}
+.hero .when{margin:0 0 .5rem;font-family:"Space Mono",ui-monospace,monospace;font-size:.8rem;color:var(--accent)}
+/* The date inside that line is wrapped in .mono, the span the relabel
+   script finds and the shape the rows below share. On a row the span's .85em
+   answers Space Mono's larger x-height beside Karla; this line already IS
+   Space Mono, so the shrink has nothing to answer and lands a second time:
+   10.88px of date beside 12.8px of weekday in one face on one line, the
+   smallest text the site sets. 93 of the 94 .mono spans over the 33 built
+   pages sit in a Karla parent and keep the compensation; the hero's is the
+   one that does not, so it takes its line's size back. */
+.hero .when .mono{font-size:1em}
+.hero .desc{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.35rem;line-height:1.45;letter-spacing:-.01em;color:var(--text);transition:color .2s}
+.hero:hover .desc{color:var(--accent-hover)}
+.hero .read{display:inline-block;margin:.8rem 0 0;font-size:.9rem;color:var(--accent)}
+.days{list-style:none;margin:0;padding:0}
+.days li{border-bottom:1px solid var(--border)}
+.days li:last-child{border-bottom:none}
+/* The row is the link, same as .hero: the padding lives on the anchor so the
+   description under the date is part of the target rather than beside it. */
+.days a{display:block;padding:1rem 0;font-size:1.05rem}`;
+
 export function buildSite(rootDir: string, outDir: string): { pages: number } {
   const dir = join(rootDir, "digests");
   const days = existsSync(dir)
@@ -254,9 +283,9 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
         description: SITE_DESCRIPTION,
         path: "",
         type: "website",
-        // The bell is this page's and nobody else's, so its sheet rides with
-        // it rather than with the shared chrome.
-        styles: NOTIFY_CSS,
+        // Both blocks are this page's and nobody else's, so their sheets ride
+        // with it rather than with the shared chrome.
+        styles: `${INDEX_CSS}\n${NOTIFY_CSS}`,
         footNote: "this page keeps a rolling month of days; older ones live on in the repo’s git history.",
         jsonLd: {
           "@context": "https://schema.org",
