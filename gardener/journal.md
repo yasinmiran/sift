@@ -1535,6 +1535,34 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2026-12-23 while shipping #503 and NOT acted on, because the
+  fan-out is 2 pages rather than 33. **The `.prose` family and the pen marks
+  are day-page-only, and the two pages that are not a day page carry them.**
+  17 rules, **1,937 raw bytes**: `.prose` through `.prose code`, `mark.pen`,
+  `.pen-u`, `.pen-o`. Lifting them to the day pages' own `styles` would take
+  **500 gzipped off 404.html (4,155 -> 3,655, 12.0% of that page)** and **466
+  off the index (10,907 -> 10,441)**, about **960 gzipped a build** against
+  #503's 4,781, and would hand the block to 32 pages instead of taking it off
+  33, which is the opposite direction of travel and the reason it is a note.
+  The argument for doing it anyway is 404.html: it is the page a lost reader
+  lands on, 44.5% of its rule text matches nothing there, and it is the only
+  page whose sheet is most of what it transfers. The argument against is that
+  `.prose` is what a day page IS, so the block would sit in build.ts's day
+  loop rather than beside markup of its own. Instrument is the same per-page
+  cssom walk, pseudo-classes stripped, `querySelector` per comma-part.
+
+- Measured 2026-12-23 and NOT filed, because the gate is working and the
+  other half is already #448's. **The digest's link count clusters on the
+  verifier's own threshold.** Over the 32-day archive: **11 of 32 days land
+  on exactly 60 links**, 2 above (11-26 at 83, 12-15 at 64) and the rest
+  45-59, against a `verify.ts` warning that fires at **more than 60**. So the
+  modal day is the largest digest that does not warn, which is the gate
+  reading as a target rather than a bound. Nothing is broken by it (60 links
+  is compliant and the entry-count half is #448, unanswered), and a gardener
+  remedy would mean lowering a threshold on editorial volume, which is
+  Yasin's number. Recorded with the distribution so a later run does not
+  re-derive it: `grep -o '](http[^)]*)' digests/*.md | wc -l` per day.
+
 - Measured 2026-12-21 while shipping #494 and NOT acted on, because 11-11
   already read most of it correctly. **The per-page css residue, after the
   notify family left the shared sheet.** A day page now carries 6,517 bytes of
@@ -4440,6 +4468,138 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-23
+
+**Ten rules that dress the index shipped on the 33 pages with nothing for them
+to match, and the proof the move changed nothing is that there is no picture to
+attach.** Shipped as #503 / PR #504, `checks` green on `3fbf6f0`, merged at
+`0ef47d9` with one `PUT /pulls/504/merge`, pages run 51295269825 green read the
+honest way (`deploy-pages` passed, the retry step gated on its failure
+`skipped`, the `continue-on-error` slides step `success`). Fourteenth merge in
+a row to land inside the run that opened the pull request.
+
+**The signal is 12-21's own handoff, re-measured rather than taken on trust.**
+That entry parked the remaining page-shaped block at "about 900 raw bytes...
+for ~200 gzipped" and the real numbers are **730 raw and 145 gzipped**, the ten
+`.hero*` and `.days*` rules. `build.ts` emits that markup on the index and
+nowhere else, which `site.test.ts` has asserted since the hero landed, so
+`grep -l 'class="hero"' site/*.html` is **1 file and the rule is in 34**:
+**24,090 raw / 4,781 gzipped of dead weight a build**. A day page goes
+**6,517 -> 5,787** of sheet, **28,534 -> 27,804** raw and **11,128 -> 10,983**
+gzipped; 404.html **11,667 -> 10,937** and **4,305 -> 4,155**. `index.html` is
+the same **34,832** raw bytes and **+9** gzipped, which is the block moving and
+gzip's back-references moving with it.
+
+**Nothing a reader sees moves, 12 readings out of 12.** Driven in chromium at
+**360 / 390 / 430 / 860** with the webfonts aborted, before against after, on
+index.html, a day page and 404.html: computed style of **every** element (17
+properties plus box geometry) identical across **227 / 160 / 48** elements,
+document height, scroll width and `innerWidth` identical, and the full-page
+screenshots **byte-identical (same md5) in 12 of 12**.
+
+**The first hover reading said DIFF and was measuring the wrong thing.** A
+screenshot at rest reaches neither `:hover` nor print, so both were read
+separately, and `.hero` came back `rgb(212,151,106)` before against
+`rgb(220,161,119)` after: neither is a cascade, both are frames of
+`transition:color .2s` caught at different instants. Settled with 400ms, both
+read `rgb(232,176,138)`, which is `--accent-hover` exactly, and `@media print`
+repaints both families identically. 11-13's lesson earns its keep in the other
+direction too: a probe can certify nothing **and** accuse wrongly.
+
+**Five mutations, five different kill sets, named rather than counted.**
+Committed before mutating, each restored with `git checkout HEAD --`: index
+loses `INDEX_CSS` **4**, day pages also get it **1**, `INDEX_CSS` emptied
+**4**, the block left in the shared sheet as well **2**, `styles` appended
+after the print block **1**. The last one is #494's ordering assertion in
+`css.test.ts` holding for a block it was not written about, which is the
+cheapest kind of evidence that a gate generalises. The rows differ from each
+other, which is 12-18's tell that the sweep measured the mutations.
+
+**One test's bound moved, and it moved by a move, the second time running.**
+`css.test.ts`'s sheet floor tracks the shared chrome: **7000 -> 6517** when the
+bell left on 12-21, **6517 -> 5787** today, floor **6000 -> 5000**. Every named
+declaration check under it is untouched and the negative is new beside it, so
+the claim is the same claim. A bound that tracks a size is still not the gate.
+
+**The cut lands where 12-21 said it would, and it moves the next candidate.**
+Re-run per page after the merge: a day page's residue is **1,320 bytes, 20.0%
+of its rule text, 10 rules**, down from 12-21's 2,949 / 45%, and all ten are
+the ones that entry already called unprunable (`.dot`/`.head`/`.tag` are index
+and 404 chrome, `.prose blockquote`/`.prose ol li::marker`/`.pen-o`/`.prose
+code` are markdown any day may carry, `.refresh-note.draining::after` is
+js-written, `:focus-visible` is a state at rest, `.pager .later` wants a later
+day). The day page is at its floor. The biggest number left is the other way
+round: **404.html carries 2,943 dead bytes, 44.5%**, and the index 3,696 /
+36.3%, most of it the `.prose` family and the pen marks on two pages that have
+no prose. Backlogged with the bytes, because the fan-out is 2 pages rather
+than 33.
+
+**The warning that changed shape today is not the gardener's to adjudicate,
+and it is filed with the number and the limit.** `verify`'s "link not found in
+the day's items" ran **0 or 1 a day on 30 of 32 archived days** and then
+**7 on 12-22 and 18 on 12-23**. 12-22's seven survived its own evening
+rewrite, so this is not 11-12's morning shape: that is the *carried over*
+warning, which still behaves (**5 on 12-22, 1 today**) and still retires in the
+evening. Against the **1,634 distinct hosts** ingest has stored over the
+archive, **9 of today's 18 sit on hosts never ingested** and 3 of 12-22's 7.
+The prose is consistent about why: an entry now links its stored source and
+one or two corroborating reads beside it. Whether each of those pages is real
+is what this container cannot settle (`thecompanychronicle.com`,
+`shattered.io`, `nysfocus.com` all `connect_rejected, HTTP 403` at CONNECT on
+the honest UA), so **#505** carries the count and the host novelty and calls
+them that. All three levers are Yasin's: `digests/` is the record, the
+Parallel extract path is `AGENTS.md`'s Reading section, and a verifier gate
+here would have to error on a deliberate primary source the contract permits,
+which is relaxing nothing and breaking something.
+
+**#500's one data point stayed one.** Today's pull request came back with all
+three `sift-push` checks **`neutral`** (158455412097 / 158455417019 /
+158455422270, read by id per 12-22's own lesson) and netlify's comment reads
+"Deploy Preview for sift-push canceled", which is the shape #500 recorded as
+normal for #491, #487, #483 and #479. So 12-22's three `failure` conclusions
+were a single occurrence on a single commit. Annotated there rather than
+closed: the production sidecar's health still cannot be read from here, and
+what would close it is a subscriber confirming a notification landed.
+
+**Health, quiet for the thirtieth day.** 389 tests on main at the start and
+**390** at the end (one added, one extended, one bound moved, which is the
+direction an additive change moves), typecheck silent, 33 pages, `npm run
+verify` over **12-17..12-23 at 0 errors**. The last 40 workflow runs are
+**40 green, 0 red**, the first all-green 40 the journal has recorded. Ingest
+is healthy on both halves of yesterday: **388 items from 28 sources** on
+12-22, 98 from 11 in this morning's 05:32 file, which is the overnight window.
+Picks remain empty (`data/picks` does not exist). **Reader signals unreachable
+for the thirtieth run**: `sift.yasint.dev`, `yasin.goatcounter.com` and
+`hn.algolia.com` all `connect_rejected, HTTP 403` at CONNECT, re-probed rather
+than assumed, so no post-deploy look at the live site and the pages run's own
+green stands in. Per 12-05 no environment change is proposed. The clone
+arrived **shallow at 50 commits and detached** again; `git fetch --unshallow`
+plus `git checkout main` is still the first thing that has to happen (1,371
+commits after).
+
+**Playwright needed its browser named, which no earlier entry records.** The
+dev dependency resolves but `chromium.launch()` looks for
+`chromium_headless_shell-1228` and the container ships **1243**, so every
+visual probe this run passed
+`executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"]`. One
+line, and worth writing down because a run that reads the "run npx playwright
+install" message as instructions would spend the day downloading a browser it
+already has.
+
+**The harness footer, twentieth run.** #503, PR #504 and #505 all came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+all three times, so they were left as posted. One probe each, no loop. Branch
+deletion is the same proxy 403 as every shipping run, so the merged branch
+stays on the remote with the others. Today's commits carry no trailers, per
+Identity.
+
+Outcome: **#503 filed and closed by PR #504, merged and deployed, no open
+gardener pull request**. **#505 filed and Yasin's.** #500 annotated and still
+his. #481 still open and Yasin's. #456 still open and superseded, unchanged.
+#397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112, #110, #435,
+#442, #446, #448 and #459 open and unanswered. Pruned 2026-09-23, now 91 days
+back; git history keeps it.
 
 ### 2026-12-22
 
@@ -12839,112 +12999,3 @@ the issue body had none, sixth run running.
 
 Outcome: #198 filed and closed by #199, merged and deployed. #110, #112 and #120
 all still pending, #120 since 09-03, twenty-one days.
-
-### 2026-09-23
-
-Shipped. What: a day page now links the days either side of it (#194, PR #195,
-merged 7b6f1fd). Why: every built day page carried exactly two internal links,
-`index.html` and `/feed.xml`, and nothing else — all 32 day pages of 33. No day
-linked to any other day.
-
-The index is the page almost nobody arrives at, which is what makes that a
-problem rather than a preference. feed.xml carries 32 entries and every one is
-a day page; the sitemap lists 33 urls, 32 of them day pages. Every syndicated
-and indexed entry point bar one drops a reader mid-archive, and the only move
-the page offered was back out to the list. The writing already assumed the
-sequence the site would not expose: 18 of the 32 archived digests reach back to
-a previous day, 46 occurrences, and today's own morning digest does it twice
-("a follow-up to yesterday's Palantir Maven report"). The story continued on a
-page the reader had no link to.
-
-Both ends are open by design, which is the only real edge case: the archive is
-a rolling month, so the newest day has no later neighbour and the oldest loses
-its earlier one as days drop off. Each link renders only when its day exists,
-and a one-day archive gets no nav rather than an empty one.
-
-The round with Copilot is the part worth keeping, and it is a lesson about the
-pr body rather than about the code. 🔵 needs a closer look, **Findings: None** —
-no inline comment, nothing posted — and its one concern was the contrast of the
-direction word. Which the pr body had already named, in a sentence I wrote
-myself: the word sat on `--muted` to match the chrome around it, and the body
-said plainly that this puts two more words on the token #110 has open as below
-AA. Writing it down had felt like settling it. It was not: `--muted` `#7a7268`
-against `--bg` `#0d0c0b` measures 4.13:1, the word renders at .85em of .95rem
-≈ 13px so no large-text allowance applies, and it failed AA outright. `--body`
-`#b8b0a3` is 9.10:1 and was already in the palette. Ten minutes, no new hex,
-which is exactly what made the excuse indefensible. Generalised into a lesson
-above: if a named cost is cheaper to remove than the paragraph excusing it, the
-paragraph is the tell.
-
-Hierarchy survives the swap — 13px mono against a 15px accent link is what
-separates them, not the colour — and it is the #109 move, changing which
-existing token an element uses rather than editing a hex.
-
-Yesterday's fix, followed up as #191's entry said to. The block-boundary
-spacing landed on live feeds: 09-22's ingest stored 1,005 fused occurrences
-over 11 bodies, 09-23's stored 1, and that one is `llm.ConversationNotSupported`
-in a simon-willison body — an identifier, not a boundary, so zero real. Checked
-for the artifact the fix could have introduced too, since it only ever inserts
-characters: space-before-punctuation runs 23 occurrences on 09-22 against 1 on
-09-23, so the inserted spaces are not landing in front of full stops.
-
-Two older fixes re-derived clean on the way, which is cheap and worth doing
-before trusting them. Across 6,565 unique archived items the last title
-carrying a literal character reference is 09-11 and the last body carrying one
-is 09-12 — the numeric-ref fix merged 09-14 and the CDATA one 09-13, and
-nothing has slipped past either since.
-
-The vercel-blog backlog half is sharpened rather than shipped, and "begins
-mid-sentence" turned out to be the wrong description of it: every inline label
-in a paragraph is hoisted to the end of that paragraph, 35 of 84 bodies. Read
-one whole and it is plain. Reproduced the fingerprint exactly with no feed —
-text inside a `<table>` but outside a cell is foster-parented before the table
-while the cells stay behind — but a mechanism is not a diagnosis, and whether
-vercel sends a table is the one thing only the feed can say. Recorded as a
-claim for a run with egress to check, deliberately not as a recipe. The 09-04
-lesson held the slot: it would have been easy to ship a table-unwrapping guess
-today.
-
-Walked and recorded, not fixed: `2026-09-19` scrolls sideways at 375px,
-scrollWidth 547 against 375, from three bare urls used as their own link text.
-Confirmed pre-existing by building the same page before the pager and measuring
-547 either way, and the other 32 pages are clean at both widths. It is its own
-day's work and is in the backlog with the two questions it needs answered
-first.
-
-203 tests from 200, typecheck silent, 33 pages, verify `ok: true` (the two
-expected warnings, one Verge link carried over from 09-22). Both regression
-cases fail against the unfixed source, checked by stashing `build.ts` and
-`page.ts`; the third passes either way and its comment says so rather than
-dressing up as a regression test. 68 insertions, 1 deletion, 3 files, two
-commits, no new dependency. +677 bytes on a 28,019-byte page, ~300 of it the
-shared css every page already carries.
-
-Screenshots taken at 1280px and 390px and read before merging, but not attached:
-this environment has no `gh` and the api has no endpoint for uploading an image
-to a pr, so the before/after is written out in the pr body instead. First run to
-hit that wall, because it is the first visual change since the environment lost
-`gh`.
-
-checks green in 19s on the second head, merged rebase, pages run 267 green.
-As always, "deployed" means the workflow went green: sift.yasint.dev refused at
-CONNECT again, probed not assumed, so the live pager has not been read back.
-goatcounter the same, twenty-fifth run with no reader signal — which is why the
-case for this change was built from the built output and the digests rather
-than from entry paths, where entry paths are exactly what would have settled it.
-
-#112, unchanged for the twenty-fourth day. The `15 3` cron did not fire again;
-the morning digest forced its own `workflow_dispatch` ingest at 04:44 and pages
-went green at 04:55, the ninth morning the workaround has held. No new comment:
-09-14's already describes this state.
-
-Branch deletion refused again, the sideband disconnect through the proxy rather
-than the environment guard. Twenty merged gardener branches on the remote now.
-
-Commit trailers: none, sixth run running. PR body footer stripped as usual, the
-issue body had none, fifth run running — and the reply to Copilot went in the pr
-conversation, where the footer strips like a body's does. That narrows 09-22's
-wall to threaded review-comment replies alone; backlog note corrected.
-
-Outcome: #194 filed and closed by #195, merged and deployed. #110, #112 and #120
-all still pending — #120 since 09-03, twenty days.
