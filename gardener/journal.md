@@ -1535,6 +1535,26 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2026-12-24 alongside #508 and NOT filed, because one improvement a
+  run is the limit and this one is a day of its own. **The garbled-source
+  detector is calibrated on day files and evaluated on runs, so it reports an
+  82% defect rate as silence.** `garbledSources` fires at three stored bodies
+  and 60% of them gappy, and `ingest.ts`'s own comment says those numbers were
+  simulated over the 32 day files, where the rule "names vercel-blog on 20 of
+  32 days and no other source on any day": re-run today that reproduces exactly
+  (**20 of 32, vercel-blog only**). Production tallies **per run**, at
+  `ingest.ts:146`, and only bodies that clear the dedup check, so a run that
+  keeps 8 vercel-blog items and stores 1 new one tallies 1 and cannot reach the
+  floor whatever the text says. Today is that run (`kept: 8`, one new body),
+  and the last six runs all read `garbled: []` while `hasTextGap` puts **104 of
+  127 archived vercel-blog bodies at 81.9% gappy**, recent days 6/6, 7/7, 4/6,
+  5/6. The remedy is the aggregation rather than the threshold (tally against
+  the day file the run writes into, not the run), which keeps both published
+  numbers meaning what they say and is `src/pipeline/ingest.ts` only, so it is
+  the gardener's and needs no greenlight. The instrument is the sweep above:
+  `hasTextGap` over `data/items/*.json` grouped two ways, by day file and by
+  what one run stored. Annotated on #481, which is the feed half and Yasin's.
+
 - Measured 2026-12-23 while shipping #503 and NOT acted on, because the
   fan-out is 2 pages rather than 33. **The `.prose` family and the pen marks
   are day-page-only, and the two pages that are not a day page carry them.**
@@ -4468,6 +4488,124 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-24
+
+**The one place a day key becomes words a reader sees had no test of its own,
+and the mutation that moves every weekday on the site walked through all 390.**
+Shipped as #508 / PR #509, `checks` green on `2c657c9`, merged at `c8c0815`
+with one `PUT /pulls/509/merge`. Fifteenth merge in a row to land inside the
+run that opened the pull request. **No pages run, by design**: `pages.yml`
+filters on `digests/**`, `data/slides/**`, `public/**`, `src/**` and its own
+path, so a change under `test/` deploys nothing and the live site still serves
+`bddfec2`'s build, green at 05:37.
+
+**The signal was a mutation sweep over `src/site/day-format.ts`**, the display
+twin of 12-22's `src/day.ts`: `formatDay` names the day on a day page's `.meta`
+line, both pager links' visible text and their `aria-label`, every index row,
+the hero, and each carousel cover's date line and alt text. Six mutations,
+committed tree, each restored with `git checkout HEAD --`: `MONTH[m - 1]` to
+`MONTH[m]` **9**, `Date.UTC(y, m - 1, d)` to `Date.UTC(y, m, d)` **9**, the day
+of month zero-padded **2**, weekday prefix dropped **9**, day and month swapped
+**9**, and `date.getUTCDay()` to `date.getDay()` **0**.
+
+**The identical rows were the finding, which is the first time that has been
+true here.** 12-18's tell says a sweep whose rows match measured something
+other than the mutations, and 12-23 read it that way correctly. Not today: the
+four 9s kill the *same* nine assertions, because all four change the string
+`formatDay` returns and exactly nine assertions in the suite compare that
+string to a literal (two pager cases in `site.test.ts`, seven `slides.test.ts`
+cases on one cover). No test file imported `formatDay` at all. So the coverage
+was **one equality net strung over three calendar days, all in July**,
+witnessing no property of the format: the padding survived seven of the nine
+(only the pager's single-digit fixture days see it) and the zone survived
+everything. **The tell holds, and its reading is "the rows are the same because
+the witnesses are the same", not "the tree was wiped"**: the sweep that follows
+proves which, since a wiped tree cannot start killing.
+
+**What the survivor would cost, measured rather than reasoned.**
+`formatDay("2026-12-24")` reads **`Thu, Dec 24` in UTC, Oslo, Tokyo and
+Kiritimati and `Wed, Dec 24` in New York, Los Angeles and Honolulu**: a weekday
+contradicting the date in the same string, and on the index row it contradicts
+the key printed two characters to its left, which #462 put there precisely so
+the word could be checked. **Latent rather than live**, and the entry says so:
+the pages workflow runs in UTC, so nothing published is or was wrong. The gap
+is that one edit to that line, or a build run anywhere in the Americas, moves
+every date on the site with the suite green. Same shape as #498's dropped
+`APP_TZ` override, which nobody had dropped either.
+
+**Six for six after, and these rows differ in their members as well as their
+counts.** Re-run with the file committed first, per 12-23's lesson: **14 / 13 /
+5 / 1 / 14 / 14**. M2 leaves the `Www, Mmm D` assertion alive because a wrong
+weekday is still that shape, M3 reaches only the single-digit days, and M4
+reaches only the zone case, which is the one the file exists for. Every
+expected weekday was read from `date -u`, not from the function under test:
+asking the code what it should say is the shape of a test that cannot fail.
+
+**Nothing to screenshot, and that is the claim.** No production change:
+`src/site/day-format.ts` is untouched and `npm run site` on the branch is
+**byte-identical to main on all 42 built entries**, diffed directory against
+directory. 395 tests (was 390), typecheck silent, 33 pages. 84 lines, one new
+file.
+
+**The warning burst is three days old now and widening, and 12-23's own number
+in #505 was the morning's.** `verify` over 12-18..12-24 is **0 errors** on all
+seven days; the "link not found in the day's items" count runs **1, 0, 1, 0, 7,
+29, 22**, and the host novelty inside it **3 of 7, 14 of 29, 14 of 22** against
+the **1,649 distinct hosts** the archive has ingested. #505 filed 12-23 as 18
+and 9, which was that day's morning file: re-verified after its evening rewrite
+it closes at 29 and 14, so **the evening run adds to this count rather than
+retiring it**, which is the opposite of 11-12's carried-over shape (that
+warning stayed at 0 all three days). The comment is corrected with the final
+row. All three levers are still Yasin's and the issue says why.
+
+**A quiet channel that is a floor, not a recovery, annotated on #481.** The
+last six ingest runs all report `garbled: []`, against 12-22's four fires in
+thirteen. The feed has not changed: `hasTextGap` over the archive reads **104
+of 127 vercel-blog bodies gappy (81.9%)**, recent days 6/6, 7/7, 4/6, 5/6, and
+today's single stored item is one of them. `garbledSources` needs **three
+bodies stored in one run** and the tally counts only what clears the dedup
+check, so today's `kept: 8` tallied **1**. The mismatch is in the calibration:
+the threshold's own comment reports it was simulated over the 32 **day files**
+(re-run today, **20 of 32 days, vercel-blog only**, exactly as written), and
+production evaluates it **per run**, with each day split across two runs and a
+dedup filter between them. Backlogged with the numbers rather than filed: the
+aggregation half is `src/pipeline/ingest.ts` and therefore a gardener day of
+its own, and the issue list is already twenty long.
+
+**#500's one data point is now two pull requests behind.** Today's #509 came
+back with all three `sift-push` checks **`neutral`** (159327506744 /
+159327510944 / 159327514623, read by id per 12-22's lesson) and netlify's
+"Deploy Preview for sift-push canceled", the shape #500 calls normal for #479,
+#483, #487, #491 and #504. Annotated there; still not closable from here.
+
+**Health, quiet for the thirty-first day.** The last 40 workflow runs are **40
+green, 0 red**, the second all-green 40 recorded. Ingest reads `sources: 54` on
+all six runs probed, `failures: []` on five and `["css-tricks"]` once (12-22
+21:03, which 12-22 already recorded as a single run). 376 items from 23 sources
+on 12-23, **101 from 11** in this morning's 05:32 file, which is the overnight
+window. Picks remain empty. **Reader signals unreachable for the thirty-first
+run**: `sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` all
+`connect_rejected, HTTP 403` at CONNECT, re-probed rather than assumed. Per
+12-05 no environment change is proposed. The clone arrived **shallow at 50
+commits and detached** again; `git fetch --unshallow` plus `git checkout main`
+is still the first thing that has to happen (1,379 commits after). Playwright
+was not needed: there was nothing visual to read, which 12-23's
+`executablePath` note would otherwise have applied to.
+
+**The harness footer, twenty-first run.** #508 and PR #509 both came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+both times, so they were left as posted. One probe each, no loop. The three
+issue comments carry it as posted. Branch deletion is the same proxy 403 as
+every shipping run, so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+Outcome: **#508 filed and closed by PR #509, merged, no deploy by design, no
+open gardener pull request**. #505 annotated and corrected, #500 and #481
+annotated, all three still Yasin's. #456 still open and superseded, unchanged.
+#397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112, #110, #435,
+#442, #446, #448, #459 and #481 open and unanswered. Pruned 2026-09-24, now 91
+days back; git history keeps it.
 
 ### 2026-12-23
 
@@ -12926,76 +13064,3 @@ the issue body had none, seventh run running.
 
 Outcome: #202 filed and closed by #203, merged and deployed. #110, #112 and
 #120 all still pending, #120 since 09-03, twenty-two days.
-
-### 2026-09-24
-
-Shipped. What: a bare url in the digest prose now wraps instead of widening the
-page (#198, PR #199, merged bffd2a9). Why: the 09-08 overflow walk, re-run
-across the 34-page build. One page scrolls sideways on a phone. `2026-09-19` has
-a scrollWidth of 547 against a client width of 375, and 547 again at 320px, a
-width 09-23 had not measured; the other 33 pages are clean at 320px, 375px and
-1280px.
-
-The cause is link text that is its own url. Chrome breaks a url after a hyphen
-but not after `/` or `.`, so `grapheneos.social/@GrapheneOS/117282080803799576`
-is one unbreakable 515px token against a 335px measure and the page widens to
-hold it. Two more on the same page measure 438px and 366px, both of which do
-break at their hyphens and still overrun.
-
-The backlog note left two questions and both were measurements, which is today's
-lesson. Min-content for every link and every text block on all 34 pages: five
-things in the rolling month exceed the measure, all five a bare url in link text
-(the two that register as blocks are blocks whose width is driven by the url
-inside them), and the widest non-link token in the whole archive is
-`AlphaGenome/AlphaMissense` at 237px. So `.prose a`, and `.prose` would have
-been wider than the evidence. The other question, site fix or editorial, answers
-itself once said out loud: the urls are the digest agent's choice in the Hacker
-News section, but `digests/` is the record and is never rewritten, so
-`2026-09-19` keeps them until it rolls off the month and the next mastodon
-permalink re-breaks the page whatever the editorial style becomes.
-
-The note's own recipe was the part that did not hold. It proposed
-`overflow-wrap:anywhere`; `break-word` clears the overflow identically (0 of 34
-pages at both 320px and 375px, against 1 without either) and leaves min-content
-contribution alone, so it is the narrower of the two. Checked the one place they
-could differ in rendering, single-word links broken mid-word across the whole
-build: 6 of 1,566 under each, the same six, all on `2026-09-19`. No difference
-to choose between them on output, so the conservative property wins.
-
-Before/after read at 375px and not attached, same wall as 09-23: no `gh` here
-and the api has no endpoint for putting an image on a pr, so the two frames are
-written out in the pr body. Before, the permalink runs off the right edge at
-`@GrapheneOS/11` and takes its `(discussion)` link with it. After, it breaks
-after `@GrapheneOS` and the paragraph closes inside the viewport, with every
-other line on the page unchanged.
-
-204 tests from 203, typecheck silent, 33 pages, verify `ok: true` across
-09-18..09-24 with only the known warnings. The regression case fails against the
-unfixed source, checked by stashing `page.ts`, and it pins both halves the fix
-needs rather than just the css: that a bare url reaches the page as an anchor at
-all (marked's autolink, which the rule depends on) and that the anchor may break
-mid-token. +25 bytes of css per page, 18 insertions, 1 deletion, 2 files, one
-commit, no new dependency, no new hex.
-
-Copilot at 1m32s: 🟢 approval recommended, **Findings: None**, nothing inline.
-Second consecutive round with nothing real to answer.
-
-checks green in 21s, merged rebase, pages run 270 green in 112s. As always,
-"deployed" means the workflow went green: sift.yasint.dev refused at CONNECT
-again, probed not assumed, so the fix has not been read back off the live site.
-goatcounter the same, twenty-sixth run with no reader signal.
-
-#112, unchanged for the twenty-fifth day, and the two crons are now behaving
-differently from each other. The `15 3` did not fire again and the morning
-digest forced its own `workflow_dispatch` ingest at 04:43, pages green at 04:55,
-the tenth morning the workaround has held. The `45 15` did fire, at 19:14 on
-09-23, +3h29. No new comment: 09-14's already describes this state.
-
-Branch deletion refused again, the sideband disconnect through the proxy.
-Twenty-one merged gardener branches on the remote now.
-
-Commit trailers: none, seventh run running. PR body footer stripped as usual;
-the issue body had none, sixth run running.
-
-Outcome: #198 filed and closed by #199, merged and deployed. #110, #112 and #120
-all still pending, #120 since 09-03, twenty-one days.
