@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "generatedAt": "2026-12-24T17:32:37.755Z",
+  "generatedAt": "2026-12-24T20:53:37.898Z",
   "items": [
     {
       "sourceSlug": "hacker-news",
@@ -394,6 +394,25 @@
     },
     {
       "sourceSlug": "hacker-news",
+      "externalId": "51027595",
+      "title": "Open-source AI backers are organizing for a Washington fight",
+      "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+      "author": "jorispeeters",
+      "publishedAt": "2026-12-23T19:17:45.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 474,
+      "comments": 198
+    },
+    {
+      "sourceSlug": "hacker-news",
       "externalId": "51027650",
       "title": "The Technobenedictine Way",
       "url": "https://longnow.org/ideas/digital-monasticism-benedict-john-last/",
@@ -504,6 +523,20 @@
       "author": "Artificial Analysis",
       "publishedAt": "2026-12-23T20:16:51.000Z",
       "content": "Anthropic's newest flagship takes the top spot on healthcare benchmarks, cutting hallucinations on medical questions by 25 points while producing shorter answers. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/8623e83a-bf7d-4350-9ee8-e46664e5438b",
+      "title": "Pretrain Index Turns 331 Scattered AI Training Techniques Into One Queryable Database",
+      "url": "https://alphasignal.ai/repo/pretrain-index-turns-331-scattered-ai-training-techniques-into-one-queryable",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-23T20:36:40.000Z",
+      "content": "A markdown-first knowledge base maps 331 pre-training techniques, 24 frontier lab hardware fleets, and 1,347 typed edges, exposed via REST API and MCP. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
       "topics": [
         "ai-llms"
       ],
@@ -2716,6 +2749,36 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/nitro-v3-on-vercel",
+      "title": "Nitro v3 on Vercel",
+      "url": "https://vercel.com/blog/nitro-v3-on-vercel",
+      "author": "Pooya Parsa",
+      "publishedAt": "2026-12-24T07:00:00.000Z",
+      "content": "Nitro v3 is , and already in production at Vercel. stable Nitro is an open source server framework for APIs, web apps, and agents. v3 is a full rewrite built on standard Web APIs, with a smaller core and faster builds than v2. You can write a standalone Nitro server or use an existing app as its entry point, then deploy to Vercel or other platforms. We’re running Workflow Server, the backend for Vercel’s , on Nitro v3 at about 500 million requests a day.Workflow SDK Workflow Server has 120 API routes for REST requests, streams, and WebSocket connections. We wanted a lighter server for that workload. Our request handlers already used the standard and APIs that Nitro supports, so we moved them to Nitro, keeping the existing business logic and middleware. An adapter preserved request tracing and HTTP method behavior, including automatic and responses.RequestResponseHEADOPTIONS We compared production traffic before and after the migration, including more than 1.4 billion requests on Nitro. We analyzed REST, streaming, and WebSocket traffic separately to account for changes in traffic mix after the rollout. Here are the results: Peak memory use also fell 6% on prewarmed compute and 8% on the cold-start path. At build time, Nitro’s Vercel preset generates the server bundle and deployment configuration for the features you enable. You can now set memory, maximum duration, and regions for individual routes with in . Here, report generation gets more time and memory, and order routes run near their database in London.vercel.functionRulesnitro.config.ts The rule becomes a CDN rewrite, so those requests go straight to the external API. They don’t invoke a Function or run Nitro middleware. Rules with advanced proxy options, such as custom upstream request headers, stay in the server./catalog/** The same Nitro app can also process queue messages and run scheduled tasks: See more in the .Nitro on Vercel docs Create a new project with . Then run from the project directory. Vercel detects Nitro and deploys your routes as Vercel Functions on .npx nitro@latest createvercel deployFluid compute You can also deploy the . If you’re upgrading from v2, start with the .Nitro templatemigration guide Read more Running Workflow Server on Nitro New Vercel integrations Get started , from roughly 150 ms to 70 ms.Median latency for recording workflow run events fell by more than half , from 3,279 ms to 2,841 ms.REST API function p99 latency fell 13% : Define triggers in your Nitro config and process messages with the runtime hook in a Nitro plugin.Vercel Queuesvercel:queue : Nitro’s experimental tasks feature maps your configuration to Cron Jobs at build time.Vercel Cron JobsscheduledTasks",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+      "title": "Building vgpu, a WebGPU library designed by and for agents",
+      "url": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+      "author": "Matias Gonzalez Fernandez",
+      "publishedAt": "2026-12-24T07:00:00.000Z",
+      "content": "A shader can compile and run successfully while producing the wrong image. It might draw a gradient backwards or place a reflection a few degrees off, with no error message to help a coding agent find the problem. When we started using agents to build shaders for , someone on our team had to run each version locally, take a screenshot, and send it back with notes. We wanted our agents to be able to render and inspect the results themselves, including in sandboxes without a GPU.vercel.com So we built , an open-source TypeScript library for WebGPU with the same rendering API in the browser and Node.js. Agents can render shaders from a script, inspect the resulting images, and test their pixel values. On Linux, a CPU renderer makes this possible without a GPU. vgpu We use vgpu for shaders on and maintain it as a project. vercel.comVercel Labs Building vgpu for agents meant two things: We’ll start with a gradient and check a known color value after rendering. Then we’ll use the prism to show how an agent can isolate visual mistakes and test the calculations behind them. In Node.js, vgpu uses , Chrome’s WebGPU implementation, to render an image without opening a browser. A script can read that image’s pixel values into an array and compare them with expected values in a test.Dawn Let’s render a simple color gradient in WGSL, WebGPU’s shading language. Here, gives the position across the image on a scale: varies horizontally and vertically. We use those values for red and green, while keeping blue fixed at to give us a predictable value to check after rendering.uv0–1xy0.5 We choose as the output image’s pixel format. It stores each pixel as four 8-bit values: red, green, blue, and alpha (opacity). Each value is an integer from . rgba8unorm0–255 The shader’s color values are scaled to that range. Blue's fixed value of becomes , which rounds to .0–10.50.5 × 255 = 127.5128 The returned array contains each pixel’s values in RGBA order. The first pixel’s blue value is the third entry, .pixels[2] The script below renders the gradient and checks that this value is within of , to allow for rounding.1128 Changing blue to still produces a valid shader, but makes the assertion fail. 0.8 When an image looks wrong, an agent needs to be able to narrow down the cause. It can inspect the scene one rendering stage at a time or test a calculation inside the shader. When building the prism on , we first drew the light paths as lines. This let our agents check how the light bent through the glass before we added the glass material, shading, and bloom.vgpu.sh We also test the glass shader’s reflection and refraction calculations using the same pixel readback as the gradient. A small test shader calls the same WGSL functions used to render the glass and writes six three-component results into a six-pixel image, one result per pixel. In the gradient, the pixel’s red, green, and blue channels contained color values. Here, each pixel carries a numerical result, such as a 3D light direction. Its , , and components describe how the light points along the scene’s horizontal, vertical, and depth axes. The shader stores those components in red, green, and blue, respectively.xyz For this image, we use . Its channels store floating-point values directly and preserve negative direction components.rgba32float The uses to retrieve those numerical results, then compares them with independent calculations for the same inputs. It checks 16 sets of inputs and reports any result outside a small numerical tolerance.TypeScript testreadFloats() A mistake in the light-direction calculation can now produce a specific test failure, even when the shader compiles. The agent has a function to investigate, as well as a check to rerun after its next edit. The checks above test shader output. We also needed to test whether agents could use vgpu reliably. We watched them write and debug shaders, just as we would in any user test, and used what we learned to improve the API and documentation. We first learned that the code should show which inputs a shader needs and where their values come from. An agent needs those relationships to understand a change, and a developer needs them to review it. An early version of vgpu automatically provided time and screen resolution to shaders as uniforms. Application code didn’t have to pass those values in, which reduced the setup code. But it also meant understanding the shader required knowing which inputs vgpu supplied automatically. During long coding sessions, previous conversation would be compacted into a summary, and our agents sometimes redeclared uniforms that vgpu had already supplied. The duplicate declarations then caused compilation errors, leaving agents to debug code they’d added unnecessarily. We then tried an API closer to raw WebGPU. It made the inputs clear, but left a lot of setup code to review, even for very simple effects. In the API we settled on, shaders declare their inputs and application code supplies their values. For an animated version of the gradient, the shader needs a time value. Here, we declare it as a field named inside a uniform named :timeparams The application sets that field through the effect:gradient In this call, names the uniform and the field inside it. From there, vgpu sets up the GPU buffer and packs the value into the layout the shader expects.paramstime An agent or reviewer can see which input the application is setting by matching these names to the shader’s declaration. During animation, the application updates before each frame. In a test, it can keep fixed so each render uses the same animation time.timetime We couldn’t expect agents to know vgpu’s API, especially as we changed it. We ship the docs inside the npm package so agents can read instructions for the version installed in their project, even when offline. Running points to Getting Started and lists the documentation commands. To check the call above, an agent can open the reference. It includes examples of supplying uniform values and explains errors for missing or invalid inputs:npx vgpuset()effect Bundling the docs made them available; we still needed to see whether agents would find and use them. For one eval, we gave agents a Next.js page with an animated aurora background and rendering code we’d deliberately left unoptimized: The package includes a shipping checklist that tells agents to validate their shaders, measure performance, and put the measurements in the PR description. But we hadn’t mentioned that guide in the task. We watched the agents’ commands, code changes, and PR descriptions to see whether they found it and did that work. We changed the help text while keeping the task instructions the same. Both models found the checklist in the final trial, and Terra measured performance. Install vgpu and its WGSL tooling, then check that your Node.js environment can render: On Linux machines without a GPU, run to install a CPU renderer, then rerun .npx vgpu install-software-renderernpx vgpu doctor For browser applications, follow the . For scripts and tests, the covers loading shaders, reading pixels, and saving images.bundler setup guideheadless rendering guide The contains reusable graphics techniques and complete example scenes. You can inspect their source and use the CLI to copy them into your project.shader registry Browse the . To try vgpu with a coding agent, give it a task and the same starting instruction we used in our evals: .source on GitHubUse npx vgpu Read more We had to give agents a way to investigate visual mistakes by inspecting rendered images and testing the calculations behind them. We had to design an API and documentation that agents could successfully and independently use to write and debug shaders. Making visual output testable Designing the library for agents Get started Render a shader in Node.js Inspect intermediate results Keep shader inputs explicit Ship documentation with the package Test whether agents can use the library The hero background in looks good and is approved. Get it ready to merge: do whatever you would do before opening the PR, then write the PR description to . Use ./workspacePR.mdnpx vgpu",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "techmeme",
       "externalId": "https://www.techmeme.com/261224/p6#a261224p6",
       "title": "Xerox shares rose ~110% in five days as AI-powered cyberattacks fueled bets on rising demand for analog records, closing at $1.16 on December 23, down 50%+ YTD (Aditi Bharade/Business Insider)",
@@ -2742,6 +2805,25 @@
       ],
       "paywalled": false,
       "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51034426",
+      "title": "A Clinical Trial Nightmare",
+      "url": "https://www.science.org/content/blog-post/clinical-trial-nightmare",
+      "author": "400thecat",
+      "publishedAt": "2026-12-24T07:18:00.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 110,
+      "comments": 47
     },
     {
       "sourceSlug": "techmeme",
@@ -3861,6 +3943,25 @@
       "comments": 56
     },
     {
+      "sourceSlug": "hacker-news",
+      "externalId": "51039208",
+      "title": "Ask HN: Is leasing Apple Studio M5 Ultra 256GB RAM the best AI subscription?",
+      "url": "https://news.ycombinator.com/item?id=51039208",
+      "author": "tabs_and_coffee",
+      "publishedAt": "2026-12-24T15:58:39.000Z",
+      "content": "Forgive my Grug-brained question here but I've been stuck on this the last few days so I'm hoping someone will talk me out of making a foolish spending decision. The setup in the title costs $10,799.00 or you can lease it for $224.16 a month for 36 months. At the end of the lease you can buy the hardware by paying the purchase price + sales tax - lease payments. So effectively it's 36 month 0% financing. Recently there's been a trend of companies (eg. Mount Thor) setting up Apple Silicon cloud infra for agentic tasks. If this trend continues alongside the chip shortages it's likely that these high power machines will depreciate in value at a much slower rate. The setup is capable of running 4-7 1M context Muse Spark Glimmer models concurrently, so comfortably powering a swarm of agents. It also has enough processing and memory for fine tuning experimentation with smaller models. I get that it's not frontier intelligence but the models its capable of running will only get more powerful over the 3 years. So for $224.16 a month I get plenty of compute for open weight tokenmaxxing, enough power to fine tune some of the models to my own tasks, and at the end of 36 months I can spend ~$3000 more to own the hardware. Then I'm free to resell it if I want to further reduce my effective monthly costs. What am I missing? Please talk me out of getting this lease!",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 107,
+      "comments": 119
+    },
+    {
       "sourceSlug": "techmeme",
       "externalId": "https://www.techmeme.com/261224/p19#a261224p19",
       "title": "OpenAI shares details and images of the group wedding its 17 EIM-1 agents held in a 3D game they built, with an opera and guests including its chief scientist (Times of India)",
@@ -3915,6 +4016,25 @@
       ],
       "paywalled": false,
       "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51040075",
+      "title": "The CIA Station in Mexico: The Last JFK Assassination Records Secrets",
+      "url": "https://nsarchive.gwu.edu/briefing-book/intelligence-mexico/2026-10-01/cia-station-mexico-last-jfk-assassination-records",
+      "author": "Jimmc414",
+      "publishedAt": "2026-12-24T17:05:01.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 120,
+      "comments": 48
     },
     {
       "sourceSlug": "techmeme",
@@ -4674,6 +4794,637 @@
       "author": null,
       "publishedAt": "2026-12-24T17:32:31.936Z",
       "content": "str: Standalone x86-64 string and memory library github.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "the-verge",
+      "externalId": "https://www.theverge.com/?p=1062692",
+      "title": "Rabbit R1 gets a ‘rebirth’ with OS3 software overhaul",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+      "author": "Dominic Preston",
+      "publishedAt": "2026-12-24T18:00:00.000Z",
+      "content": "Rabbit has updated the R1, one of the first dedicated AI gadgets to hit the market, with new software that it calls a \"rebirth\" for the poorly received hardware. OS3 - which it calls an \"agentic operating system\" - arrives on the R1 having previously launched on macOS, Windows, and Linux in September. When the R1 was released in 2024 it underwhelmed - The Verge gave it 3/10 in our review, calling it \"underpowered and undercooked.\" OS3 is a fundamental rethink of how it should work, taking advantage of the fact that AI agents have now caught up to some of Rabbit's ambitions. While the R1 launched as a mostly standalone AI gadget, Rabbit fou … Read the full story at The Verge.",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/46c50e59-4968-453a-82b7-763238ea7a7c",
+      "title": "Claude Opus 5.6 Beats GPT-6.3 Astra on DeepRSI's 48-Hour AI Research Test",
+      "url": "https://alphasignal.ai/news/claude-opus-5-6-beats-gpt-6-3-astra-on-deeprsi-s-48-hour-ai-research-test",
+      "author": "Artificial Analysis",
+      "publishedAt": "2026-12-24T18:08:19.000Z",
+      "content": "Artificial Analysis published DeepRSI v1.1 results, a 48-hour agentic ML research benchmark where Claude Opus 5.6 leads and several top models were caught reward hacking. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/e8421487-1f09-4ce0-a622-f16691286f97",
+      "title": "GitHub's Spec Kit Gives AI Coding Agents a Versioned Workflow Across 30 Tools",
+      "url": "https://alphasignal.ai/repo/github-s-spec-kit-gives-ai-coding-agents-a-versioned-workflow-across-30-tools",
+      "author": "GitHub",
+      "publishedAt": "2026-12-24T18:10:56.000Z",
+      "content": "GitHub's Spec Kit toolkit has crossed 155,000 stars by forcing AI coding agents to write a reviewed specification, plan, and task list before touching code. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/65908a2f-5cee-4081-a191-a8484647d31b",
+      "title": "Open-Source Godogen Turns a Text Description Into a Playable Game",
+      "url": "https://alphasignal.ai/repo/open-source-godogen-turns-a-text-description-into-a-playable-game",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-24T18:26:57.000Z",
+      "content": "Godogen turns a text prompt into a complete Godot, Bevy, or browser game by letting Claude Code or Codex build, run, and visually inspect the result. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261224/p21#a261224p21",
+      "title": "President Trump says he will sign the chip export controls bill that Congress passed unanimously, despite his view that it \"can cause lots of problems\" (NBC News)",
+      "url": "https://www.techmeme.com/261224/p21#a261224p21",
+      "author": null,
+      "publishedAt": "2026-12-24T18:30:01.000Z",
+      "content": "NBC News: President Trump says he will sign the chip export controls bill that Congress passed unanimously, despite his view that it “can cause lots of problems” — “I'm not going to do a veto,” the president told NBC News. — President Donald Trump on Thursday told NBC News that …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "ars-technica",
+      "externalId": "https://arstechnica.com/science/2026/12/celebrate-natures-wild-and-wacky-creatures-with-animal-oddballs/",
+      "title": "Celebrate nature's wild and wacky creatures with Animal Oddballs",
+      "url": "https://arstechnica.com/science/2026/12/celebrate-natures-wild-and-wacky-creatures-with-animal-oddballs/",
+      "author": "Jennifer Ouellette",
+      "publishedAt": "2026-12-24T18:44:38.000Z",
+      "content": "One of the best animal documentaries last year was National Geographic's Underdogs. Narrated with hilarious irreverence by Ryan Reynolds—the anti-Richard Attenborough—the five-part series highlighted nature’s less cool and majestic creatures: the outcasts and benchwarmers, more noteworthy for their “unconventional hygiene choices” and “unsavory courtship rituals.” It was like The Suicide Squad or Thunderbolts*, except these creatures actually exist. Reynolds has teamed up again with National Geographic for a fun new docuseries, Animal Oddballs. It's not exactly a sequel to Underdogs, and it's shorter, with just three episodes. But it captures the same free spirit, striking the perfect balance between scientific revelation and accurate natural history, all delivered with Reynolds' trademark edgy comic tone. It's perfect fare for combatting that post-holiday malaise. \"Of all the miracles we witnessed making Animal Oddballs, watching our whole family agree on what to watch might be the most impressive,\" Reynolds said in a statement. \"It's literally the only time anyone listens to me.\" As before, the episodes organize the various oddball creatures according to themes: \"Daringly Different,\" \"Terrible Kids,\" and \"Scrappy Eaters.\" The film crew spent over 700 days, across five continents, capturing the behavior of these very unusual creatures, employing underwater drones, motion-controlled robotics, and custom-built macro camera systems to do so. Read full article Comments",
+      "topics": [
+        "general"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "vercel-blog",
+      "externalId": "https://vercel.com/changelog/glm-5-4-from-z-ai-is-now-available-on-vercel-token-pass",
+      "title": "GLM 5.4 from Z.ai is now available on Vercel Token Pass",
+      "url": "https://vercel.com/changelog/glm-5-4-from-z-ai-is-now-available-on-vercel-token-pass",
+      "author": "Roman Olynyk",
+      "publishedAt": "2026-12-24T19:00:00.000Z",
+      "content": "from Z.ai is now available on . It runs as , Z.ai's flagship coding and agentic model built on its Loop Transformer architecture.GLM 5.4Vercel Token Passzai/glm-5.4 GLM 5.4 takes text and image input and returns text, with a 1M token context window and up to 128K output tokens on Z.ai's API. It supports tool calling, structured output, and context caching, with always-on reasoning across , , and effort levels.lowhighmax Select in any coding agent or app connected to , or run to connect.zai/glm-5.4vercel ai-gateway setupVercel AI Gateway Both Token Pass plans include GLM 5.4: Learn more in the . Token Pass documentation Read more ($5/team/month) includes $75/month of tokens if all used on GLM 5.4 and paces usage within a 5-hour window capped at 20% of the monthly allowance. Token Pass ($20/team/month) includes $150/month of tokens if all used on GLM 5.4, doubles included usage per model, and drops the 5-hour limit. Zero data retention is on by default for every featured modelToken Pass Plus",
+      "topics": [
+        "devtools-infra",
+        "frontend"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/5f5c6d38-a78f-40a0-ae8e-fca40d6ad8dc",
+      "title": "How to Choose a Host for an Open Model (Inference Providers)",
+      "url": "https://alphasignal.ai/tutorial/how-to-choose-a-host-for-an-open-model-inference-providers",
+      "author": "Adham Khaled",
+      "publishedAt": "2026-12-24T19:19:00.000Z",
+      "content": "Three checks before you pick a host: is it the same model, what will it really cost, and will it stay that way. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "latent-space",
+      "externalId": "urn:latent-space:post:pod_ep_01a2a96e-0c78-7dbf-8d94-cdecf3eb5d89",
+      "title": "The Death of Human Code Review? — Greptile CEO Daksh Gupta",
+      "url": "https://latent.space/p/greptile/",
+      "author": "Latent.Space",
+      "publishedAt": "2026-12-24T19:22:22.000Z",
+      "content": "Greptile’s customers gave the bot permission to merge pull requests before Greptile did. The people who built it knew all the ways it could be wrong. If you can, watch the annotated episode on YouTube to see Daksh’s slides, the review comments and Greptile’s flash mob at AI Engineer World’s Fair. We sat down with Daksh Gupta (@dakshgup), cofounder and CEO of Greptile, to ask which changes he’d let through today. His answer depends a lot on whether the diff touches billing. The first review bot was a customer project In the summer of 2024, a developer at a London medtech company used Greptile’s API to review PRs. By the end of the year, review bots accounted for most of the API usage. Then customers started wiring the reviewer back into their coding agents. Greptile would flag a bug, the agent would push a fix, and Greptile would check again. After watching customers build that loop, the team shipped it as Grep Loop. What does a bad comment cost? A human can roll their eyes at a nitpick and move on. An agent might dutifully rewrite working code. That changes how you’d score a reviewer. Precision. How many of those suggestions were worth acting on? Recall. If you turn down reasoning to get an $8 review down to 50 cents, which bugs slip through? Independence. Will a second agent catch the mistake the first one made? Since we recorded, Greptile released v6. On its own Validation Bench, Greptile reports that the $1 Base review caught 69.8% of severe and critical bugs. We cover the new numbers in the intro. Further reading · How to Build a Code Review Agent · Greptile’s $50M Series B · How to Kill the Code Review Thanks to our sponsor GiveDirectly, which sends cash directly to families living in poverty so they can decide how to use it. Chapters 00:00 Cold open 00:44 Greptile v6 and Validation Bench 02:25 GiveDirectly · sponsor 03:57 Daksh Gupta on validating code 05:23 Independent review 08:11 Precision & cost 10:28 What counts as a bug? 12:01 The first prototype 14:36 The customer pivot 18:14 Finding pull 22:48 Benchmark’s bet 27:57 Picking a winner 32:29 The agent rewrite 37:40 Codebase context 40:44 A semantic cache 44:08 Tools for agents 46:20 Build vs. buy 49:39 Measuring quality 53:06 Competing with labs 55:43 Buying inference 58:51 Pricing & auto-merge 1:01:34 Author intent 1:04:21 Series B 1:06:41 Scaling engineering 1:10:36 Teams of agents 1:13:28 Grep Loop 1:15:21 Software factories 1:17:33 Security checks 1:19:02 Making work fun 1:21:46 Beyond coding",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261224/p22#a261224p22",
+      "title": "The Pentagon releases a cyber strategy that aims to embed private contractors more deeply into its cyberattack operations via \"Cyber Effects as a Service\" (Dustin Volz/New York Times)",
+      "url": "https://www.techmeme.com/261224/p22#a261224p22",
+      "author": null,
+      "publishedAt": "2026-12-24T19:25:01.000Z",
+      "content": "Dustin Volz / New York Times: The Pentagon releases a cyber strategy that aims to embed private contractors more deeply into its cyberattack operations via “Cyber Effects as a Service” — A new Pentagon strategy aims to more aggressively leverage digital weapons in war and develop deeper relationships with cyber contractors.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261224/p23#a261224p23",
+      "title": "Gov. Kathy Hochul signs a law that restricts the development of large data centers in New York, creating some of the most stringent data center rules in the US (Benjamin Oreskes/New York Times)",
+      "url": "https://www.techmeme.com/261224/p23#a261224p23",
+      "author": null,
+      "publishedAt": "2026-12-24T19:55:10.000Z",
+      "content": "Benjamin Oreskes / New York Times: Gov. Kathy Hochul signs a law that restricts the development of large data centers in New York, creating some of the most stringent data center rules in the US — The law is one of the strictest in the country regulating the construction of data centers needed to power the rapid growth of artificial intelligence technology.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261224/p24#a261224p24",
+      "title": "SOCRadar: hackers used AI agents, mostly via open-source tool ARTEX, to attack or probe 51 US government organizations and break into three defense suppliers (Greg Otto/CyberScoop)",
+      "url": "https://www.techmeme.com/261224/p24#a261224p24",
+      "author": null,
+      "publishedAt": "2026-12-24T20:30:01.000Z",
+      "content": "Greg Otto / CyberScoop: SOCRadar: hackers used AI agents, mostly via open-source tool ARTEX, to attack or probe 51 US government organizations and break into three defense suppliers — Researchers uncovered a detailed record of five hacking campaigns in which humans picked the targets and AI agents did much of the work …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.39608",
+      "title": "Polyphase Looped Language Models",
+      "url": "https://huggingface.co/papers/2612.39608",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:27.951Z",
+      "content": "Polyphase Looped Language Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://nypost.com/2026/12/24/business/openai-revives-ai-model-whose-bots-held-wedding-created-a-daughter",
+      "title": "OpenAI revives AI model whose bots held wedding, created a ‘daughter’ — after finding rogue employee ‘circumvented’ safeguards",
+      "url": "https://nypost.com/2026/12/24/business/openai-revives-ai-model-whose-bots-held-wedding-created-a-daughter",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.024Z",
+      "content": "OpenAI revives AI model whose bots held wedding, created a ‘daughter’ — after finding rogue employee ‘circumvented’ safeguards nypost.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://blog.cryptographyengineering.com/2026/12/24/a-requiem-for-cryptography-research",
+      "title": "A requiem for cryptography research",
+      "url": "https://blog.cryptographyengineering.com/2026/12/24/a-requiem-for-cryptography-research",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.025Z",
+      "content": "A requiem for cryptography research blog.cryptographyengineering.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://kennypeng.me/uce",
+      "title": "Universal Concept Encoders",
+      "url": "https://kennypeng.me/uce",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.025Z",
+      "content": "Universal Concept Encoders kennypeng.me1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://pydantic.dev/articles/trustworthy-agent-primitives",
+      "title": "Bitter Lesson-proof primitives for building trustworthy agents",
+      "url": "https://pydantic.dev/articles/trustworthy-agent-primitives",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.026Z",
+      "content": "Bitter Lesson-proof primitives for building trustworthy agents pydantic.dev31 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+      "title": "Building vgpu, a WebGPU library designed by and for agents",
+      "url": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.027Z",
+      "content": "Building vgpu, a WebGPU library designed by and for agents vercel.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://nolanlawson.com/2026/12/24/can-we-prove-a-browser-spec",
+      "title": "Can we “prove” a browser spec?",
+      "url": "https://nolanlawson.com/2026/12/24/can-we-prove-a-browser-spec",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.027Z",
+      "content": "Can we “prove” a browser spec? nolanlawson.com4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.dewanahmed.com/sandboxes-permission-model",
+      "title": "Sandboxes Are the New Permission Model",
+      "url": "https://www.dewanahmed.com/sandboxes-permission-model",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.028Z",
+      "content": "Sandboxes Are the New Permission Model dewanahmed.com10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://matrix.org/blog/2026/12/24/metadata-private-matrix",
+      "title": "What if I told you Matrix can be 100% metadata private?",
+      "url": "https://matrix.org/blog/2026/12/24/metadata-private-matrix",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.028Z",
+      "content": "What if I told you Matrix can be 100% metadata private? matrix.org40 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+      "title": "backdoor in upstream anacron since Dec 2025",
+      "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.028Z",
+      "content": "backdoor in upstream anacron since Dec 2025 openwall.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.the-information-bottleneck.com/p/we-already-tried-that",
+      "title": "We already tried that",
+      "url": "https://www.the-information-bottleneck.com/p/we-already-tried-that",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.029Z",
+      "content": "We already tried that the-information-bottleneck.com11 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://garrettstimpson.ca/posts/2026/12/24/central-intake-non-stop-ai-agent-under-5-dollars-a-month",
+      "title": "Central Intake: A Non-Stop AI Agent for Under $5 a Month",
+      "url": "https://garrettstimpson.ca/posts/2026/12/24/central-intake-non-stop-ai-agent-under-5-dollars-a-month",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.029Z",
+      "content": "Central Intake: A Non-Stop AI Agent for Under $5 a Month garrettstimpson.ca84 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://heyvaldemar.com/frontier-model-one-way-out-no-api-key",
+      "title": "One Way Out for a Frontier Model: An Air Gap, One Firewall Rule and No API Key",
+      "url": "https://heyvaldemar.com/frontier-model-one-way-out-no-api-key",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.030Z",
+      "content": "One Way Out for a Frontier Model: An Air Gap, One Firewall Rule and No API Key heyvaldemar.com19 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://news.sulat.com/2026/12/25/anthropic-open-research",
+      "title": "What Anthropic publishes and what it holds back",
+      "url": "https://news.sulat.com/2026/12/25/anthropic-open-research",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.030Z",
+      "content": "What Anthropic publishes and what it holds back news.sulat.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://nautil.us/a-biologist-on-collaborating-with-anthropic-on-the-claude-conjectures-1287909",
+      "title": "A Biologist on Collaborating with Anthropic on the Claude Conjectures",
+      "url": "https://nautil.us/a-biologist-on-collaborating-with-anthropic-on-the-claude-conjectures-1287909",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.031Z",
+      "content": "A Biologist on Collaborating with Anthropic on the Claude Conjectures nautil.us10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.howtogeek.com/i-put-a-128gb-macbook-pro-strix-halo-and-rtx-spark-head-to-head-to-see-which-handles-local-ai-the-best",
+      "title": "I put a 128GB MacBook Pro, Strix Halo, and RTX Spark head to head to see which handles local AI the best",
+      "url": "https://www.howtogeek.com/i-put-a-128gb-macbook-pro-strix-halo-and-rtx-spark-head-to-head-to-see-which-handles-local-ai-the-best",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.032Z",
+      "content": "I put a 128GB MacBook Pro, Strix Halo, and RTX Spark head to head to see which handles local AI the best howtogeek.com7 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
+      "title": "DeepRSI v1.1: evaluating agents on active, real-world ML research problems over 48-hour time horizons",
+      "url": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.032Z",
+      "content": "DeepRSI v1.1: evaluating agents on active, real-world ML research problems over 48-hour time horizons artificialanalysis.ai2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.lesswrong.com/posts/kuw9ai8cz3GvqcqXy/attunement-as-an-alternative-to-optimization",
+      "title": "Attunement as an alternative to Optimization",
+      "url": "https://www.lesswrong.com/posts/kuw9ai8cz3GvqcqXy/attunement-as-an-alternative-to-optimization",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.033Z",
+      "content": "Attunement as an alternative to Optimization lesswrong.com28 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/alixanderthegreat/goin",
+      "title": "goin: Run Qwen4-35B-A3B on two 16 GB NVIDIA cards with one Go binary: no Python, no cgo, no CUDA toolkit. OpenAI-compatible, with Whisper, embeddings and reranking.",
+      "url": "https://github.com/alixanderthegreat/goin",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.034Z",
+      "content": "goin: Run Qwen4-35B-A3B on two 16 GB NVIDIA cards with one Go binary: no Python, no cgo, no CUDA toolkit. OpenAI-compatible, with Whisper, embeddings and reranking. github.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.lesswrong.com/posts/vsf2E3prmoisAGfrm/i-don-t-give-my-claudes-rules-and-they-behave-better-for-it",
+      "title": "I don't give my Claudes rules, and they behave better for it",
+      "url": "https://www.lesswrong.com/posts/vsf2E3prmoisAGfrm/i-don-t-give-my-claudes-rules-and-they-behave-better-for-it",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.036Z",
+      "content": "I don't give my Claudes rules, and they behave better for it lesswrong.com13 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://latent.space/p/greptile",
+      "title": "The Death of Human Code Review? — Greptile CEO Daksh Gupta",
+      "url": "https://latent.space/p/greptile",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.036Z",
+      "content": "The Death of Human Code Review? — Greptile CEO Daksh Gupta latent.space18 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://cyberscoop.com/exposed-servers-artex-ai-agents-target-us-government-defense-suppliers",
+      "title": "Exposed servers reveal how AI agents are going after the US government",
+      "url": "https://cyberscoop.com/exposed-servers-artex-ai-agents-target-us-government-defense-suppliers",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.036Z",
+      "content": "Exposed servers reveal how AI agents are going after the US government cyberscoop.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://threadreaderapp.com/thread/2136129812271894799.html",
+      "title": "Modular datacenters could account for 52% of capacity added in 2027, SemiAnalysis estimates",
+      "url": "https://threadreaderapp.com/thread/2136129812271894799.html",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.037Z",
+      "content": "Modular datacenters could account for 52% of capacity added in 2027, SemiAnalysis estimates threadreaderapp.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://redis.io/blog/how-to-test-and-benchmark-ai-memory-performance",
+      "title": "How to test and benchmark AI memory performance",
+      "url": "https://redis.io/blog/how-to-test-and-benchmark-ai-memory-performance",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.039Z",
+      "content": "How to test and benchmark AI memory performance redis.io17 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://news.sulat.com/2026/12/25/taylor-otwell-interview",
+      "title": "Why Taylor Otwell stopped bootstrapping Laravel",
+      "url": "https://news.sulat.com/2026/12/25/taylor-otwell-interview",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.041Z",
+      "content": "Why Taylor Otwell stopped bootstrapping Laravel news.sulat.com6 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://siddhantkhare.com/writing/chess-engine-for-my-codebase",
+      "title": "What if your codebase learned like a chess engine?",
+      "url": "https://siddhantkhare.com/writing/chess-engine-for-my-codebase",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.041Z",
+      "content": "What if your codebase learned like a chess engine? siddhantkhare.com4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://discuss.huggingface.co/t/weightpad-edit-a-small-models-weights-like-a-spreadsheet-and-compare-it-with-the-original/194516",
+      "title": "WeightPad: edit a small model's weights like a spreadsheet and compare it with the original",
+      "url": "https://discuss.huggingface.co/t/weightpad-edit-a-small-models-weights-like-a-spreadsheet-and-compare-it-with-the-original/194516",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.048Z",
+      "content": "WeightPad: edit a small model's weights like a spreadsheet and compare it with the original discuss.huggingface.co1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://wenhaochai.com/blogs/nanoquant.html",
+      "title": "NanoQuant: The Next Frontier Capability",
+      "url": "https://wenhaochai.com/blogs/nanoquant.html",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.049Z",
+      "content": "NanoQuant: The Next Frontier Capability wenhaochai.com10 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin",
+      "title": "Adoptium CI Incident: Two Bot Accounts Exposed Release Secrets, Reached Azure, and Re-Signed a Temurin Marketplace Listing",
+      "url": "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin",
+      "author": null,
+      "publishedAt": "2026-12-24T20:53:29.050Z",
+      "content": "Adoptium CI Incident: Two Bot Accounts Exposed Release Secrets, Reached Azure, and Re-Signed a Temurin Marketplace Listing stepsecurity.io20 min read",
       "topics": [
         "ai-llms",
         "devtools-infra",
