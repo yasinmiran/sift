@@ -52,18 +52,25 @@ export interface IngestStats {
   stale: number;
   duplicate: number;
   failures: string[];
-  // Sources whose stored bodies read as text with words missing, which is a
+  // Sources whose text in TODAY'S FILE reads as words missing, which is a
   // success everywhere else in this line: they fetch, they parse, they store
-  // a full day and they are counted in `created`. See garbledSources.
+  // a full day and they are counted in `created`. The one count here that is
+  // not about this run's work, because the defect is not either. See
+  // garbledSources and textTallies.
   garbled: string[];
 }
 
 // A source lands in `garbled` at three stored bodies and 60% of them gappy.
-// Both numbers come from the archive rather than from taste: simulated over
-// all 32 day files (10,172 items, 51 slugs), the rule names vercel-blog on
-// 20 of 32 days and no other source on any day. At 50% it is 21 days and at
-// 75%-of-4 it is 13, all of them the same single source, so the threshold
+// Both numbers come from the archive rather than from taste: measured over
+// all 32 day files (10,251 items, 51 slugs), the rule names vercel-blog on
+// 21 of 32 days and no other source on any day. At 50% it is 21 days and at
+// 75%-of-4 it is 14, all of them the same single source, so the threshold
 // picks how loudly one broken feed reports, not which feeds it catches.
+// The day file is also the unit production counts on (#512): these numbers
+// were read off day files, so a run that evaluated its own appends instead
+// was answering a question nobody calibrated. Nine of the ten runs before
+// that fix read `garbled: []` while four of those days' files named
+// vercel-blog, 12-23's at 5 of 6 bodies across four runs that each saw two.
 const GARBLED_MIN_BODIES = 3;
 const GARBLED_SHARE = 0.6;
 
@@ -72,7 +79,26 @@ export interface TextTally {
   gappy: number;
 }
 
-/** The slugs whose stored text this run read as lossy, in the order met. */
+// Over the day file the run is writing into, not the run's own appends. The
+// dedup check stands between the two: a day arrives across the scheduled
+// ingests plus whatever the digest agent force-runs, so every run stores a
+// slice and a slice of a broken feed is usually one or two bodies, under any
+// floor worth having. The old comment here claimed the rest had been
+// "measured by the run that stored it"; no run had. A headline with no body
+// still says nothing about the source's text, so it is still not counted.
+export function textTallies(items: StoredItem[]): Map<string, TextTally> {
+  const tallies = new Map<string, TextTally>();
+  for (const item of items) {
+    if (!item.content) continue;
+    const tally = tallies.get(item.sourceSlug) ?? { bodies: 0, gappy: 0 };
+    tally.bodies++;
+    if (hasTextGap(item.content)) tally.gappy++;
+    tallies.set(item.sourceSlug, tally);
+  }
+  return tallies;
+}
+
+/** The slugs whose text in a day file reads as lossy, in the order met. */
 export function garbledSources(tallies: Map<string, TextTally>): string[] {
   const out: string[] = [];
   for (const [slug, t] of tallies) {
@@ -95,10 +121,6 @@ export async function runIngest(
     failures: [],
     garbled: [],
   };
-  // Keyed by slug and counted on the items this run stores: an item the seen
-  // index already holds was measured by the run that stored it, and a
-  // headline with no body says nothing about the source's text.
-  const tallies = new Map<string, TextTally>();
   const since = new Date(Date.now() - WINDOW_MS);
   const day = today();
   const state = loadState(dataDir);
@@ -140,14 +162,7 @@ export async function runIngest(
           stats.duplicate++;
           continue;
         }
-        const stored = toStored(item, source.topics);
-        file.items.push(stored);
-        if (stored.content) {
-          const tally = tallies.get(source.slug) ?? { bodies: 0, gappy: 0 };
-          tally.bodies++;
-          if (hasTextGap(stored.content)) tally.gappy++;
-          tallies.set(source.slug, tally);
-        }
+        file.items.push(toStored(item, source.topics));
         markSeen(state, day, key);
         stats.created++;
       }
@@ -157,7 +172,7 @@ export async function runIngest(
     }
   }
 
-  stats.garbled = garbledSources(tallies);
+  stats.garbled = garbledSources(textTallies(file.items));
 
   if (!fileExisted || file.items.length > itemsBefore) {
     file.generatedAt = new Date().toISOString();
@@ -218,10 +233,13 @@ export function failureAnnotations(stats: IngestStats, env: Record<string, strin
 // fetch worked, the parse worked, `failures` is empty and `created` counts
 // the items, so this line is the only thing in the run that says the text is
 // not usable. Same channel, same shape, same reason the env is read here.
+// "today" rather than "this run", because the tally is the day file's (#512):
+// once a day crosses the floor its later runs repeat the annotation, which is
+// the right trade for a channel that was reporting nothing at all.
 export function garbledAnnotations(stats: IngestStats, env: Record<string, string | undefined>): string[] {
   if (env.GITHUB_ACTIONS !== "true") return [];
   return stats.garbled.map(
-    (slug) => `::warning title=source text garbled::${slug} stored text with words dropped out of it this run`,
+    (slug) => `::warning title=source text garbled::${slug} stored text with words dropped out of it today`,
   );
 }
 
