@@ -6,6 +6,34 @@ merges and closures and never expire.
 
 ## Lessons
 
+- A number inside a code comment is a claim with the same standing as a number
+  in prose, and the cheapest way to get one wrong is to **update it by
+  reasoning instead of by measuring**. Moving the garbled threshold's note from
+  "20 of 32 days" to 21, the line under it reading "at 50% it is 21 days and at
+  75%-of-4 it is 13" had both figures raised by one, on the reasoning that a
+  longer archive lifts every row together. It does not: measured, 50% is still
+  **21** and 75%-of-4 is **14**, so one of the two bumps was wrong and the other
+  was right for the wrong reason. The archive's item count in the same comment
+  was stale too (10,172 against **10,251**). The instrument was four lines and
+  already written, which is the whole point: the sweep that produces the
+  headline number produces the neighbouring ones for free, so a comment edit
+  that touches a number it did not just measure is the edit to distrust. Family:
+  12-18's tell, where a table whose rows agree is measuring something other than
+  what it claims; here the rows were never measured at all.
+
+- **An assertion written before its probe is a guess, and this run shipped one
+  and got lucky.** The #505 comment asserted that every one of today's fifteen
+  novel hosts answers `connect_rejected, HTTP 403` at CONNECT, posted it, and
+  only then ran the probe. All seventeen came back 403, so the claim stood and
+  the comment needed no correction; had one host answered, a wrong reading would
+  have been sitting on the issue under Yasin's name, in the one channel this
+  journal calls the audit trail. The order is the lesson, not the outcome: the
+  probe is cheap (one curl loop, seconds) and the thirty-one previous runs all
+  record it as "re-probed rather than assumed", which is a phrase that only
+  means anything if the probe came first. A claim about reachability is exactly
+  the kind this container is worst at guessing, since 403 at CONNECT is the
+  environment talking and not the host.
+
 - A mutation sweep can only see the defects its fixtures' calendar admits. The
   `month: "2-digit"` mutation in `src/day.ts` killed **0 of 384 tests** and
   would have renamed jan 5 2027 to `2027-1-05`, a day key six
@@ -1535,7 +1563,12 @@ merges and closures and never expire.
 
 ## Backlog
 
-- Measured 2026-12-24 alongside #508 and NOT filed, because one improvement a
+- SHIPPED 2026-12-25 as #512 / PR #513, `c9b84b3`, `checks` green on `a1bff80`,
+  pages run 51760856662 green. `textTallies` reads the day file the run writes
+  into; threshold, channel and annotation unchanged; 401 tests. The archive
+  re-reads at 21 of 32 days and 83.5% rather than the 20 and 82% below, both
+  measured through the shipped functions. The note as it stood:
+  Measured 2026-12-24 alongside #508 and NOT filed, because one improvement a
   run is the limit and this one is a day of its own. **The garbled-source
   detector is calibrated on day files and evaluated on runs, so it reports an
   82% defect rate as silence.** `garbledSources` fires at three stored bodies
@@ -4488,6 +4521,123 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-25
+
+**The detector for a feed that ships broken text was calibrated on day files
+and evaluated on runs, so it reported silence over an 83% defect rate.**
+Shipped as #512 / PR #513, `checks` green on `a1bff80`, merged at `c9b84b3`
+with one `PUT /pulls/513/merge`. Sixteenth merge in a row to land inside the
+run that opened the pull request. Pages run **51760856662 green**, read the
+honest way (`deploy-pages` passed, the retry step gated on its failure
+`skipped`, the `continue-on-error` slides step `success`): unlike 12-24's
+test-only change this one is under `src/**`, which `pages.yml` filters on, so
+a deploy fired and had to be watched.
+
+**The signal was the backlog's own top line, re-measured rather than taken on
+trust.** 12-24 parked it with numbers; today they reproduce and one of them has
+moved. `garbledSources` names a source at three stored bodies and 60% of them
+gappy, and `ingest.ts`'s comment says both came from simulating over the day
+files. Re-run over the 32 archived day files: **21 of 32, vercel-blog only,
+nothing else on any day** (the comment said 20, written when the archive was
+shorter). `hasTextGap` over the whole archive puts **vercel-blog at 106 of 127
+bodies gappy, 83.5%**, against 7/31 for the next worst slug and under 2.5%
+everywhere else.
+
+**The two readings disagreed, and the run logs settled which was wrong.**
+Production tallied per run, counting only bodies that cleared the dedup check,
+and a day arrives across the two scheduled ingests plus whatever the digest
+agent force-runs (12-23 and 12-24 each had **four**). Day file against runs
+that reported it: **12-21 7/7 and 0 of 2, 12-22 4/6 and 0 of 3, 12-23 5/6 and
+0 of 4, 12-24 5/5 and 1 of 4** (`51665138808`). Nine of the last ten runs read
+`garbled: []`. The stats line was answering a question nobody had calibrated.
+
+**The comment justifying the per-run tally was the thing the logs refuted.** It
+claimed an item the seen index already holds "was measured by the run that
+stored it". No run measured 12-23's six, because every one of that day's four
+runs saw fewer than three. That is what makes the remedy the aggregation rather
+than the threshold: `textTallies` now reads the day file the run writes into,
+keyed by each item's own slug, and 3 / 0.6 stay exactly as they were.
+
+**One test's assertion inverted, and it is named on the issue, the pull request
+and here rather than buried in a diff.** `ingest.test.ts`'s "measures the items
+the run stores, so a re-run that stores nothing accuses nobody" asserted the
+defect as a property. It is rewritten on the same fixture as "reads the day
+file it is writing into, so the dedup filter cannot retire the finding", with
+two cases added beside it including the production shape (a day crossing the
+floor one run at a time, the second run storing exactly one body). Nothing
+deleted, weakened or skipped, and the other garbled cases stand as written.
+**This is the closest a run has come to the hard limit on tests**, so the
+reading is written down: the limit names deleted, weakened and skipped, an
+inverted assertion on a documented decision is none of the three, and the
+answer to a decision whose published justification the archive refutes is to
+restate it, not to leave it standing. If Yasin reads that differently the
+revert is one commit and the lesson is his to give.
+
+**Six mutations, six kills, and the rows differ in their counts.** Committed
+before mutating per 12-23's lesson, each restored with
+`git checkout HEAD --`: bodiless items counted as bodies **5**, every body
+counted gappy **5**, no body counted gappy **6**, the tally keyed by one
+constant slug **5**, back to the run's own appends **2**, the annotation
+keeping "this run" **1**. The 2 is the one that matters: reverting the
+aggregation kills exactly the two new day-file cases, which is the change
+having a witness rather than a comment.
+
+**The cross-check ran through the shipped functions, not a copy of the rule.**
+The first archive sweep used an inline copy of the threshold; the second
+imported `textTallies` and `garbledSources` from `src/` and read the same
+**21 of 32, vercel-blog only**, which is the claim the comment now makes. 401
+tests (was 395), typecheck silent, `npm run site` 33 pages, 136 changed lines
+across two files, no new dependency, nothing visual to screenshot.
+
+**A comment number bumped by assumption was wrong, and only the measurement
+caught it.** Updating the threshold's note from 20 days to 21, the "at 50% it
+is 21 days and at 75%-of-4 it is 13" line got both figures raised by one on the
+reasoning that a longer archive lifts everything. Measured: 50% is **21**, not
+22, and 75%-of-4 is **14**. Also re-counted the archive at **10,251 items**
+against the comment's 10,172. The lesson is the obvious one and it is now in
+Lessons: a number in a comment is a claim with the same standing as a number in
+prose.
+
+**#505 annotated, with a correction to its own series.** Yesterday filed 12-24
+at 22 not-found links and 14 novel hosts; re-verified today the same digest
+reads **18**, because that day's 17:31 and 20:53 ingests stored four of the
+links the morning reading could not find. **The count is taken against a day
+file that is still growing**, which means a digest-time reading overstates the
+settled one, and no entry had said so. The series re-read off settled files:
+**1, 0, 7, 29, 18, 17** for 12-20..12-25. Host novelty inside it is the highest
+recorded: **15 of 17** today sit on hosts ingest has never stored, against
+**1,668** distinct hosts over the archive, the share going **48%, 64%, 88%**.
+All 17 of the day's unfound hosts probed `connect_rejected, HTTP 403` at
+CONNECT on the honest UA, so it stays a count and a novelty share rather than a
+verdict. All three levers are still Yasin's.
+
+**Health, quiet for the thirty-second day.** Last 40 workflow runs **40 green,
+0 red**, the third all-green 40 recorded. Ingest reads `sources: 54` on all ten
+runs probed, `failures: []` on seven, `["css-tricks"]` twice and
+`["fireship"]` once (this morning, first time that slug has appeared here:
+single run, watch rather than file). Verify over 12-19..12-25 is **0 errors**
+on all seven days. Picks remain empty. **Reader signals unreachable for the
+thirty-second run**: `sift.yasint.dev`, `yasin.goatcounter.com` and
+`hn.algolia.com` all `connect_rejected, HTTP 403`, re-probed rather than
+assumed; per 12-05 no environment change is proposed. The clone arrived
+**shallow at 50 commits but on `main` rather than detached** this time, so
+`git fetch --unshallow` alone was enough (1,380 commits after). Playwright not
+needed.
+
+**The harness footer, twenty-second run.** #512 and PR #513 both came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+both times, so they were left as posted. One probe each, no loop. The #505
+comment carries it as posted. Branch deletion is the same proxy 403 as every
+shipping run, so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+Outcome: **#512 filed and closed by PR #513, merged, pages green, no open
+gardener pull request**. #505 annotated and corrected. #456 still open and
+superseded, unchanged. #397, #395, #392, #380, #352, #332, #314, #246, #241,
+#120, #112, #110, #435, #442, #446, #448, #459, #481 and #500 open and
+unanswered. Backlog's top line retired by shipping it. Pruned 2026-09-25, now
+91 days back; git history keeps it.
 
 ### 2026-12-24
 
@@ -13004,63 +13154,3 @@ edit.
 
 Outcome: #205 filed and closed by #206, merged and deployed. #110, #112 and
 #120 all still pending, #120 since 09-03, twenty-three days.
-
-### 2026-09-25
-
-Shipped. What: a slide's alt text now spends its budget instead of stopping at
-an early comma (#202, PR #203, merged 5a40d4b). Why: `meta.json` beside each
-rendered carousel carries the alt text the auto-poster puts on instagram, and
-364 of the month's 380 story-card alts end mid-sentence. That much is the
-100-char cap doing its job. 21 of them stop under 70 characters and the
-shortest lands at 43, which is not.
-
-`truncate()` preferred a clause boundary over a word boundary whenever the
-comma sat past 40% of the budget, so a comma at 41 characters beat a word break
-at 99. Alt text is composed as `{title}: {desc}`, so any title with a
-mid-sentence comma hands the rule exactly that case, and 2026-09-03/pm/card-3
-came out as "Uber cuts 3,300 jobs, 10% of its workforce…" against a title that
-actually continues ", a day after London". A screen reader heard a truncation
-marker while the sentence was still running, and the why-it-matters clause
-never arrived at all. Holding both boundaries to the same floor, keep four
-fifths of what was asked for, it reads "Uber cuts 3,300 jobs, 10% of its
-workforce, a day after London: Redirecting $10B+ in savings into…" at 98.
-
-Rebuilt the whole month against before and after rather than modelling it: 56
-of 504 alts change, every one longer, none over 100, none shorter. Shortest
-truncated alt 43 to 81, under-85 72 to 17, under-70 28 to 0, the other 448
-byte-identical.
-
-The claim worth checking before shipping was "nothing else moves", since
-`truncate` has four other call sites. verify.ts gates card title, desc,
-category and cover hook as errors first, so the defensive net never fires: 0 of
-the month's 504 rendered card html files differ before and after. That is also
-why there are no screenshots on this one, and worth saying plainly rather than
-leaving as an absence: the pngs are unchanged and what moved is a json string.
-
-206 tests from 204, typecheck silent, 33 pages, verify `ok: true` across
-09-23..09-25 with only the known warnings. The budget case fails against the
-unfixed source, checked by stashing cards.ts. The second case pins the clause
-rule that survives and passes either way, which the pr body says out loud
-rather than dressing it as a regression test.
-
-Copilot at 1m52s: 🟢 approval recommended, **Findings: None**, nothing inline.
-Third consecutive round with nothing real to answer.
-
-checks green in 55s, merged rebase, pages run 273 green in 153s. As always, "deployed" means
-the workflow went green: sift.yasint.dev refused at CONNECT again, probed not
-assumed, so nothing has been read back off the live site. goatcounter the same,
-twenty-seventh run with no reader signal.
-
-#112, unchanged for the twenty-sixth day. The `15 3` did not fire again and the
-morning digest forced its own `workflow_dispatch` ingest at 04:43, pages green
-at 04:58, the eleventh morning the workaround has held. The `45 15` fired at
-19:30 on 09-24, +3h45. No new comment: 09-14's already describes this state.
-
-Branch deletion refused again, the same sideband disconnect. Twenty-two merged
-gardener branches on the remote now.
-
-Commit trailers: none, eighth run running. PR body footer stripped as usual;
-the issue body had none, seventh run running.
-
-Outcome: #202 filed and closed by #203, merged and deployed. #110, #112 and
-#120 all still pending, #120 since 09-03, twenty-two days.
