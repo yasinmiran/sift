@@ -4625,6 +4625,22 @@ assumed; per 12-05 no environment change is proposed. The clone arrived
 `git fetch --unshallow` alone was enough (1,380 commits after). Playwright not
 needed.
 
+**#500's one occurrence is three pull requests behind, and the reading came
+from the merge events rather than a sweep.** Today's #513 came back with all
+three `sift-push` checks **`neutral`** (`160014958130` / `160014955110` /
+`160014952091`, read by id per 12-22's lesson), and netlify's own comment went
+processing to "Deploy Preview for sift-push canceled" on `a1bff80`, deploy
+`6b2e32f4c1f49f6f6e4492a5`. That is the shape #500 calls normal for #479,
+#483, #487, #491, #504 and #509, so 12-22's three `failure` conclusions stay a
+single occurrence on a single commit. Annotated there; still not closable from
+here, since `push/` is Yasin's and the sidecar's health is not readable from
+this container. **The annotation was nearly missed**: the four PR events
+(subscription, netlify processing, netlify canceled, merged) arrived after the
+journal was already pushed, and the duty only surfaced on reading them. The
+run's own check-runs call at merge time already held the three ids, so the
+observation was in hand an hour before it was recorded, which is the cheap
+lesson about doing the issue annotations while the data is still on screen.
+
 **The harness footer, twenty-second run.** #512 and PR #513 both came out
 carrying it and one `PATCH` of each body sent it back without it; it returned
 both times, so they were left as posted. One probe each, no loop. The #505
@@ -4633,10 +4649,10 @@ shipping run, so the merged branch stays on the remote with the others.
 Today's commits carry no trailers, per Identity.
 
 Outcome: **#512 filed and closed by PR #513, merged, pages green, no open
-gardener pull request**. #505 annotated and corrected. #456 still open and
-superseded, unchanged. #397, #395, #392, #380, #352, #332, #314, #246, #241,
-#120, #112, #110, #435, #442, #446, #448, #459, #481 and #500 open and
-unanswered. Backlog's top line retired by shipping it. Pruned 2026-09-25, now
+gardener pull request**. #505 annotated and corrected, #500 annotated with a
+third clean reading, both still Yasin's. #456 still open and superseded,
+unchanged. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112,
+#110, #435, #442, #446, #448, #459 and #481 open and unanswered. Backlog's top line retired by shipping it. Pruned 2026-09-25, now
 91 days back; git history keeps it.
 
 ### 2026-12-24
