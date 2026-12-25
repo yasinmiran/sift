@@ -7,6 +7,7 @@ import {
   garbledAnnotations,
   garbledSources,
   runIngest,
+  textTallies,
   type IngestStats,
 } from "../src/pipeline/ingest";
 import { today } from "../src/day";
@@ -35,6 +36,14 @@ const gappyFixture = `<?xml version="1.0"?><rss version="2.0"><channel><title>t<
   <item><title>Five, a headline and no body</title><guid>g5</guid><link>https://example.com/g5</link><pubDate>${new Date().toUTCString()}</pubDate></item>
   <item><title>Six, a headline and no body</title><guid>g6</guid><link>https://example.com/g6</link><pubDate>${new Date().toUTCString()}</pubDate></item>
 </channel></rss>`;
+
+// The same four bodies and two headlines, a slice at a time. A day's items
+// reach the file across the two scheduled ingests plus whatever the digest
+// agent force-runs, and the guids are stable, so a later run re-offers the
+// earlier slice and the seen index turns it away.
+const gappyItems = gappyFixture.match(/<item>[\s\S]*?<\/item>/g)!;
+const gappyFeed = (n: number): string =>
+  `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${gappyItems.slice(0, n).join("\n")}</channel></rss>`;
 
 const actions = { GITHUB_ACTIONS: "true" };
 
@@ -293,14 +302,40 @@ describe("runIngest", () => {
     expect(stats.garbled).toEqual([]);
   });
 
-  it("measures the items the run stores, so a re-run that stores nothing accuses nobody", async () => {
+  it("reads the day file it is writing into, so the dedup filter cannot retire the finding", async () => {
     const sources = [src("vercel-blog")];
     await runIngest(dataDir, { fetchImpl: stubFetch(gappyFixture) as never, sources });
     // Same guids, different bytes: the feed re-parses and the seen index
-    // turns every item away, so this run read no body of its own.
+    // turns every item away, so this run stores no body of its own. The text
+    // it is accusing is still sitting in today's file.
     const touched = gappyFixture.replace("Instant deployments", "Instant deploys");
     const stats = await runIngest(dataDir, { fetchImpl: stubFetch(touched) as never, sources });
+    expect(stats.created).toBe(0);
     expect(stats.duplicate).toBe(6);
+    expect(stats.garbled).toEqual(["vercel-blog"]);
+  });
+
+  it("names a source whose day crosses the floor one run at a time", async () => {
+    const sources = [src("vercel-blog")];
+    // Two gappy bodies, which is the floor minus one: nothing to say yet.
+    const first = await runIngest(dataDir, { fetchImpl: stubFetch(gappyFeed(2)) as never, sources });
+    expect(first.created).toBe(2);
+    expect(first.garbled).toEqual([]);
+    // The third arrives in the next run, which stores exactly one body of its
+    // own and would never reach three counting only those. #512: nine of the
+    // ten runs before this read `garbled: []` on days whose files named
+    // vercel-blog, 12-23's at 5 of 6 across four runs.
+    const second = await runIngest(dataDir, { fetchImpl: stubFetch(gappyFeed(3)) as never, sources });
+    expect(second.created).toBe(1);
+    expect(second.duplicate).toBe(2);
+    expect(second.garbled).toEqual(["vercel-blog"]);
+  });
+
+  it("keeps a healthy source clean however the day splits", async () => {
+    const sources = [src()];
+    await runIngest(dataDir, { fetchImpl: stubFetch(rssFixture) as never, sources });
+    const stats = await runIngest(dataDir, { fetchImpl: stubFetch(rssFixture) as never, sources });
+    expect(loadDay(dataDir, today()).items).toHaveLength(3);
     expect(stats.garbled).toEqual([]);
   });
 
@@ -350,8 +385,39 @@ describe("failureAnnotations", () => {
   });
 });
 
+// The unit the threshold was calibrated on, and since #512 the unit it is
+// evaluated on: a whole day file, keyed by each item's own slug.
+describe("textTallies", () => {
+  const item = (sourceSlug: string, content: string) => ({ sourceSlug, content }) as never;
+
+  it("counts bodies and gappy bodies per slug", () => {
+    const tallies = textTallies([
+      item("vercel-blog", "connects your own model endpoints to ."),
+      item("vercel-blog", "Today we are announcing , the framework."),
+      item("vercel-blog", "Instant deployments now support CSS and fonts."),
+      item("techmeme", "A whole sentence with nothing missing from it."),
+    ]);
+    expect(tallies.get("vercel-blog")).toEqual({ bodies: 3, gappy: 2 });
+    expect(tallies.get("techmeme")).toEqual({ bodies: 1, gappy: 0 });
+  });
+
+  it("leaves a headline with no body out, which says nothing about the text", () => {
+    const tallies = textTallies([item("hacker-news", ""), item("hacker-news", "a clean body")]);
+    expect(tallies.get("hacker-news")).toEqual({ bodies: 1, gappy: 0 });
+  });
+
+  it("holds no entry for a slug whose every item is bodiless", () => {
+    expect([...textTallies([item("hacker-news", ""), item("hacker-news", "")]).keys()]).toEqual([]);
+  });
+
+  it("reads the slug off the item, so a day file the registry has moved past still tallies", () => {
+    const tallies = textTallies([item("renamed-away", "a body with a word missing before the .")]);
+    expect(tallies.get("renamed-away")).toEqual({ bodies: 1, gappy: 1 });
+  });
+});
+
 // The threshold is the archive's, not taste's: over 32 day files it names
-// vercel-blog on 20 days and nobody else on any day. Held down at both
+// vercel-blog on 21 days and nobody else on any day. Held down at both
 // edges, because a rule nothing fails is a rule nobody wrote down.
 describe("garbledSources", () => {
   const tally = (bodies: number, gappy: number) => ({ bodies, gappy });
@@ -399,8 +465,8 @@ describe("garbledAnnotations", () => {
 
   it("writes one warning command per garbled source", () => {
     expect(garbledAnnotations(stats(["vercel-blog", "other"]), actions)).toEqual([
-      "::warning title=source text garbled::vercel-blog stored text with words dropped out of it this run",
-      "::warning title=source text garbled::other stored text with words dropped out of it this run",
+      "::warning title=source text garbled::vercel-blog stored text with words dropped out of it today",
+      "::warning title=source text garbled::other stored text with words dropped out of it today",
     ]);
   });
 
