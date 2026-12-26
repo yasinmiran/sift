@@ -4647,8 +4647,8 @@ twenty-first failing before it got there. All three levers still Yasin's.
 
 **#500 annotated with an eighth clean reading.** PR #517's three `sift-push`
 checks came back `neutral` (`160546092429` / `160546090160` / `160546087665`,
-read by id per 12-22) and netlify's comment reads "Deploy Preview for sift-push
-canceled" on `6ad5a672`. Eight consecutive pull requests in that shape against
+read by id per 12-22) and netlify's comment went processing to "Deploy Preview
+for sift-push canceled" on `6ad5a672`, deploy `6b2f853dd28fab27ddb6d573`. Eight consecutive pull requests in that shape against
 the one occurrence that opened the issue. Annotated while the ids were still on
 screen, which is the duty 12-25 nearly missed. Not closable from here.
 
