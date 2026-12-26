@@ -354,6 +354,21 @@ export function verifyDigest(rootDir: string, day: string): VerifyResult {
   for (const url of links) {
     if (!/^https?:\/\//.test(url)) errors.push(`non-http link: ${url}`);
   }
+  // The half that rule cannot see: http and https both pass it, and only one
+  // of them sends the reader's path over the wire in the clear. A link is a
+  // navigation rather than a subresource, so nothing here is mixed content and
+  // no browser blocks or warns; it is the one place on an https page a reader
+  // leaves unencrypted. A warning rather than an error because the resolution
+  // is editorial and not always checkable: 25 of the archive's 10,038 item
+  // urls arrive as http from tldr and hacker-news, which is the url the source
+  // itself wrote, and of the 3 that reached a digest in 32 days the github one
+  // sits on a host stored over https 195 times here while the two
+  // blogger-backed blogs have never been stored over https at all.
+  for (const url of new Set(links.filter((u) => u.startsWith("http://")))) {
+    warnings.push(
+      `plain http link: ${url}; the reader follows it in the clear, prefer the https form where the host serves one`,
+    );
+  }
   if (links.length > 0 && links.length < 8) {
     warnings.push(`only ${links.length} links; a full day usually carries ~15 entries`);
   }

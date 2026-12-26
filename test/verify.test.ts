@@ -422,6 +422,42 @@ describe("verifyDigest", () => {
     expect(r.errors).toContainEqual(expect.stringContaining("digests/2026-07-03.md"));
   });
 
+  // The error above reads the scheme once, as a binary, so http and https both
+  // pass it. 3 of the archive's 1,863 published links are http, on three
+  // separate days, and the day page serving them is https: a navigation rather
+  // than a subresource, so no browser blocks it and nothing but the host's own
+  // redirect encrypts it.
+  it("warns on a plain http link without failing the digest over it", () => {
+    const plain = "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html";
+    writeItems(DAY, [...urls, plain]);
+    writeDigest(digestWith({ links: [...urls, plain] }));
+    writeSlides();
+    const r = verifyDigest(root, DAY);
+    expect(r.ok).toBe(true);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([expect.stringContaining(`plain http link: ${plain}`)]);
+  });
+
+  // The scheme, not the substring: every other link the archive publishes is
+  // https and starts with the same four characters, so a rule that matched
+  // them would fire 1,860 times a month and mean nothing.
+  it("says nothing about an https link", () => {
+    writeItems(DAY, urls);
+    writeDigest(digestWith());
+    writeSlides();
+    const r = verifyDigest(root, DAY);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("warns once per http url however often the digest links it", () => {
+    const plain = "http://github.com/google-deepmind/formal-papers";
+    writeItems(DAY, [...urls, plain]);
+    writeDigest(digestWith({ links: [...urls, plain, plain] }));
+    writeSlides();
+    const r = verifyDigest(root, DAY);
+    expect(r.warnings.filter((w) => w.startsWith("plain http link:"))).toHaveLength(1);
+  });
+
   it("warns on links that match no item url, tolerating trailing slashes", () => {
     writeItems(DAY, urls);
     writeDigest(digestWith({ links: [...urls.slice(1), `${urls[0]}/`, "https://elsewhere.org/primary"] }));
