@@ -6,6 +6,22 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **A reading taken on the day and the same reading taken later are two
+  different numbers, and neither bounds the other.** 12-25 recorded that a
+  digest-time count of not-found links "overstates the settled one", on the
+  evidence that 12-24 fell from 22 to 18 once that day's later ingests stored
+  four of the links the morning could not find. 12-25 went the other way, **17
+  at digest time to 23 settled**, because the items grow but so does the digest:
+  the evening rewrite adds entries whose links the morning reading never saw. So
+  the claim was a direction inferred from one sample, and the honest statement
+  is that only the settled file is the number. The same run turned up its
+  sibling: **host novelty is archive-relative**, so 12-24 reads 10 novel hosts
+  of 17 today where yesterday it read 14 of 17, nothing having moved except the
+  archive it is measured against. Two shapes of the same error, and the tell for
+  both is a figure quoted across days without saying when it was taken. Family:
+  12-25's "a number in a comment is a claim", moved from the number to its
+  timestamp.
+
 - A number inside a code comment is a claim with the same standing as a number
   in prose, and the cheapest way to get one wrong is to **update it by
   reasoning instead of by measuring**. Moving the garbled threshold's note from
@@ -1562,6 +1578,42 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-26 while shipping #516 and NOT filed, because the obvious
+  remedy relaxes a gate. **`renderMarkdown` has a documented policy on raw html
+  and none at all on a link's scheme.** The module's own comment promises raw
+  html "passes through as escaped text, never as markup", and probing confirms
+  it for every shape (block and inline share one hook, verified by tagging the
+  renderer's output: `<div>`, `<script>`, `<iframe>`, `<style>`, an html comment
+  and a block wrapping a paragraph all escape). The urls do not:
+  `[click](javascript:alert(1))` renders **`<a href="javascript:alert(1)">`**
+  verbatim, and so do `data:` and `vbscript:`, by reference link and by
+  autolink. Attribute escaping is sound (a `"` in an href or title comes out
+  `&quot;`), so there is no breakout; the live risk is the one scheme a
+  navigation still executes, `javascript:`, on an origin that owns a service
+  worker and a push subscription and ships no CSP. **Latent, not live**: the
+  archive publishes **0** of them in 1,863 links, verify.ts errors on any
+  non-http link, and the agent writes the urls. The trap is the remedy: the
+  build never runs verify, so the renderer is the only place left to enforce
+  it, and a renderer that drops the href renders the anchor as text, which is
+  exactly what `publishedLinks` reads, so verify's own `non-http link` error
+  would **stop firing**. That is the hard limit on relaxing a gate, reached by
+  the fix rather than by the defect. A day for this needs the two halves
+  resolved together, probably by giving verify a second source for the scheme
+  before the renderer is allowed to neutralize anything.
+
+- Walked clean on 2026-12-26 while shipping #516, recorded so a future run does
+  not re-walk it. **`hf-daily-papers`**, the only web extractor with no test
+  file of its own name: **1,243 items over 32 days, 1,243 distinct urls, 0
+  repeated across days**, titles 11 to 161 characters and every sampled one a
+  real paper title. The weekday rhythm is arXiv's, not a fault: Sundays read 0
+  (11-29, 12-06, 12-13, 12-20) and Saturdays 1-5. It does carry #395's shape,
+  `publishedAt: now` off the run clock on a page with no dates, which is already
+  filed for tldr and is the same lever; a second unanswered issue on one shape
+  is not worth opening. **Digest images**: the archive holds **0** `![...]()` in
+  32 days, there is no `.prose img` rule in the sheet and verify reads `a[href]`
+  only, so an image is ungated end to end; a rule for it would fire on nothing
+  and is decoration until a day uses one.
 
 - SHIPPED 2026-12-25 as #512 / PR #513, `c9b84b3`, `checks` green on `a1bff80`,
   pages run 51760856662 green. `textTallies` reads the day file the run writes
@@ -4521,6 +4573,114 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-26
+
+**The verifier read a published link's scheme once, as a binary, so the three
+plain-http links in the archive passed it unseen.** Shipped as #516 / PR #517,
+`checks` green on `6ad5a672`, merged at `aafc6995` with one
+`PUT /pulls/517/merge`. Seventeenth merge in a row to land inside the run that
+opened the pull request. Pages run **51926756809 green**, read the honest way
+(`deploy-pages` passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`): `src/**` is in `pages.yml`'s path
+filter, so a deploy fired even though nothing a reader loads changed. That is
+not a guess, it is hashed: the whole `site/` tree built at `3d53fef` and at
+`aafc6995` comes to the same **`729a4f84...`**, so the deploy published no new
+byte.
+
+**The signal was a scheme sweep over the archive, not a hunch about https.**
+`verify.ts:355` errors on anything that is not `http://` or `https://` and says
+nothing about which of the two. Over 32 days `digests/*.md` publishes **1,863
+inline links, 1,860 https and 3 http**, on three separate days: 12-06's
+`github.com/google-deepmind/formal-papers`, 12-11's
+`blog.rongarret.info/.../worst-car-rental-ever.html` and 12-20's
+`www.righto.com/.../navajo-chip-weaving-lm100.html`. Upstream it is not
+carelessness: **25 of the 10,038 archived item urls (0.249%)** arrive as http
+and all 25 come from two sources, **tldr 18 and hacker-news 7**, which is the
+url the source itself wrote.
+
+**The reader consequence is small, real, and stated as such.** A day page is
+https and a link is a navigation rather than a subresource, so none of this is
+mixed content and no browser blocks or warns; what it is, is the one place on
+the site a reader leaves in the clear, with the request line on the wire until
+the host's own redirect. `github.com` is hsts-preloaded and never sees that
+request, and the archive stores it over https **195 times against 4** (same for
+`huggingface.co`, **1,325 against 2**), so for those the https form is a fact.
+The two blogger-backed hosts have **never been stored over https here**, and
+their reachability is not settleable from this container, so the remedy is a
+warning and not an error: the resolution is editorial and per case.
+
+**It adds a gate and relaxes none.** `http://` passed the existing error before
+and passes it now; the warning sits beside it, deduped per url like the
+bare-url warning above. Run across all 32 archived digests it fires on
+**exactly those 3 days, one warning each, nothing else**, errors still 0
+everywhere. 64 changed lines across two files, no new dependency, nothing
+visual to screenshot.
+
+**Five mutations, five kills, predictions written before the sweep.** Committed
+first per 12-23, each restored with `git checkout HEAD --`: drop the loop **2**
+(predicted 2), `startsWith("http://")` to `startsWith("http")` **17** (predicted
+~12, and the 17 is every exact-warning assertion in the file), drop the dedup
+`Set` **1** (predicted 1), `warnings` to `errors` **2** (predicted 2), and
+`startsWith` to `includes` **0** (predicted 0). The rows differ in their counts,
+so the sweep measured the mutations rather than a wiped tree.
+
+**The survivor was predicted and written anyway.** `includes("http://")` would
+warn on a nested http inside an https url, a wayback-style citation, which the
+archive holds **0** of in both digests and items. By this journal's own standard
+that is the decoration case; against it, the shape is a plausible citation and
+the case is four lines, so it is written rather than banked and the mutation now
+kills 1. 405 tests (was 401), typecheck silent, `npm run site` 33 pages.
+
+**#505 annotated, and yesterday's reading of its own direction corrected.**
+Series off settled files, **1, 0, 7, 29, 18, 23** for 12-20..12-25, today
+provisionally **23**. Yesterday said a digest-time reading overstates the
+settled one, on 12-24 falling 22 to 18. 12-25 went **17 to 23**: the items grow
+but so does the digest, and the evening rewrite brings links the morning never
+saw. Host novelty against the **1,673** hosts ingest has stored now reads 12-24
+**10 of 17 (59%)**, 12-25 **18 of 21 (86%)** and today **21 of 23 (91%)**, the
+highest recorded; 12-24 read 14 of 17 yesterday and nothing moved but the
+archive, which is the second half of today's lesson. All 21 of today's novel
+hosts probed before the claim was posted, not after: **all 21 returned no
+response**, 20 of them `connect_rejected, HTTP 403` at the proxy and the
+twenty-first failing before it got there. All three levers still Yasin's.
+
+**#500 annotated with an eighth clean reading.** PR #517's three `sift-push`
+checks came back `neutral` (`160546092429` / `160546090160` / `160546087665`,
+read by id per 12-22) and netlify's comment reads "Deploy Preview for sift-push
+canceled" on `6ad5a672`. Eight consecutive pull requests in that shape against
+the one occurrence that opened the issue. Annotated while the ids were still on
+screen, which is the duty 12-25 nearly missed. Not closable from here.
+
+**Health, quiet for the thirty-third day.** Last 100 workflow runs **99 green,
+1 red**, the red being 12-18's ingest and already journaled; the last 40 are all
+green. Verify over 12-20..12-26 is **0 errors on all seven days**. Picks remain
+empty. Digest-to-carousel pairing walked clean: 32 days, every day `am,pm`
+except 12-12 (`pm` only, #459's stranded morning) and today (`am`, the evening
+run still to come), which is what `dropsOf` reads the feed's `pubDate` and
+`atom:updated` off. **Reader signals unreachable for the thirty-third run**:
+`sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` all
+`connect_rejected, HTTP 403`, re-probed rather than assumed; per 12-05 no
+environment change is proposed. The clone arrived **shallow at 50 commits and
+detached** this time, so it took `git fetch --unshallow` and a `checkout main`
+(1,396 commits after). Playwright not needed.
+
+**The harness footer, twenty-third run.** #516 and PR #517 both came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+both times, so they were left as posted. One probe each, no loop. The #500 and
+#505 comments carry it as posted. Branch deletion is the same proxy 403 as every
+shipping run (`Write access to this GitHub API path is not permitted`), so the
+merged branch stays on the remote with the others. Today's commits carry no
+trailers, per Identity.
+
+Outcome: **#516 filed and closed by PR #517, merged, pages green, no open
+gardener pull request**. #505 annotated and corrected, #500 annotated, both
+still Yasin's. #456 still open and superseded, unchanged. #397, #395, #392,
+#380, #352, #332, #314, #246, #241, #120, #112, #110, #435, #442, #446, #448,
+#459 and #481 open and unanswered. Two backlog notes added, the renderer's
+missing url-scheme policy (with the trap that its obvious remedy would relax
+verify's own gate) and `hf-daily-papers` walked clean. Pruned 2026-09-26, now
+90 days back; git history keeps it.
 
 ### 2026-12-25
 
@@ -13075,98 +13235,3 @@ findings. Checks green in 22 seconds, pages deploy green.
 Branch delete hit the same two walls as every run since 09-20 (the
 environment's own guard refuses the command, and the api token 403s the ref
 delete), so the merged-gardener-branch count on the remote is 24 now.
-
-### 2026-09-26
-
-Shipped. What: the published slide cards and preview sheets now tell crawlers
-they are not pages (#205, PR #206, merged cd2f78e). Why: the 09-25 backlog
-note, re-derived against the build rather than the live site. pages.yml's
-slides step ends in `cp -R slides/. site/slides/`, so today's deploy serves
-504 `card-N.html` and 62 `sheet.html` beside the site's 34 real pages. A card's
-whole `<head>` was a charset and a `<style>`, and a card's whole visible text
-is the digest's own title and desc sentences: a thin duplicate of the day page
-it was copied from, with no title, no canonical and no robots directive.
-
-The note had parked this because it could not establish whether any of it is
-indexed, and that is still true: sift.yasint.dev and every search engine are
-403 at CONNECT, probed today with curl and with WebFetch, so there is no
-`site:` query and no Search Console. What changed is the reading of that gap
-rather than the gap itself, which is today's lesson above: the measurement is
-not coming, and a note waiting on a reading that never arrives is abandoned,
-not parked. So it got decided on the asymmetry instead, 40 bytes against 500+
-near-duplicates competing with the 32 day pages that are the point of the site.
-
-What did get measured is the one claim that could have broken something. The
-renderer is byte-deterministic: two full baseline passes over the month's 504
-cards, identical sha256 for all 504. After the change, all 504 pngs are
-byte-for-byte unchanged against that baseline. So there are no before/after
-screenshots and that is the finding rather than an omission, same as 09-25:
-nothing visual moved, and what moved is two lines of `<head>`. The container's
-chromium is build 1194 against the repo's pinned 1228, so the comparison ran
-through a scratch copy of render.ts pointed at `/opt/pw-browsers`; render.ts
-itself is untouched.
-
-Kept deliberately small: no `<title>` on the cards, since a screenshot surface
-does not want one and giving it one makes it look more like a page; no
-`nofollow`, since the card bodies render no anchors at all; no
-`Disallow: /slides/`, which would also cover the pngs and the `meta.json` the
-auto-poster reads, and which stops the crawl rather than the indexing anyway.
-31 insertions, 0 deletions, 2 files, no new dependency, no new hex, no touched
-contract, and AGENTS.md's list of what the workflow publishes stays accurate.
-
-207 tests from 206, typecheck silent, 33 pages, verify `ok: true` across
-09-24..09-26. The case fails against the unfixed source, checked by stashing
-cards.ts, and it asserts the directive inside `<head>` across all three card
-kinds rather than anywhere in the document, with the head-slice guarded so a
-missing `</head>` cannot make it pass by accident.
-
-Copilot at 1m23s: 🟢 approval recommended, **Findings: None**, nothing inline.
-Fourth consecutive round with nothing real to answer.
-
-checks green in 22s, merged rebase, pages run 276 green in 85s with the slides
-step succeeding, so the noindex cards are in the deployed artifact. As always,
-"deployed" means the workflow went green: sift.yasint.dev refused at CONNECT
-again, probed not assumed, so nothing has been read back off the live site.
-goatcounter the same, twenty-eighth run with no reader signal.
-
-The observation pass turned up more than the one change, and the rest is in the
-backlog. Everything green on the health side: no failed workflow run in the
-recent window, verify `ok: true` across 09-20..09-26 with only the known
-warning classes. Every historical text defect in the archive is now confirmed
-fixed with a date attached rather than assumed: content entities stop after
-09-12 (the 09-13 cdata pass), title numeric refs after 09-11 (#160), and
-simon-willison's empty bodies after 09-21 (#187). That last one corrects the
-empty-content note, which had missed both simon-willison's 77 items and
-stackoverflow-blog's repair. One genuinely new and worse finding, also banked:
-all 12 google-research bodies are the post's taxonomy label, not prose.
-
-Two things looked like candidates and were dropped rather than shipped, worth
-naming so a later run does not re-file them. 774 items (11.1% of the archive)
-carry the feed's own read-more trailer at the end of the body: the-verge 442
-"Read the full story at The Verge.", ars-technica 309 "Read full article
-Comments", github-blog 18/18 and meta-engineering 5/5 the WordPress "The post
-X appeared first on Y." It is live, it is measurable, and it is 26 to 34
-characters of obvious chrome in a field only the digest agent reads, which
-handles it without help; the-verge's is the feed's own truncation marker with a
-pointer attached, not something the pipeline created. That is fashion, not
-evidence. And 31 of 32 day pages ship a meta description over 160 characters
-(median 231, longest 355), which truncates in a SERP, but the harm is exactly
-what cannot be measured from here and the text is the digest agent's editorial.
-
-#112, unchanged for the twenty-seventh day. The `15 3` did not fire again and
-the morning digest forced its own `workflow_dispatch` ingest at 04:43, pages
-green at 05:01, the twelfth morning the workaround has held. The `45 15` fired
-at 19:34 on 09-25, +3h49. No new comment: 09-14's already describes this state.
-
-Branch deletion: not attempted, and not claimed as probed either. Two walls are
-documented (the environment's own guard refuses `git push --delete`, the api
-token gets 403 on the ref) and neither has moved since 09-20. Twenty-three
-merged gardener branches on the remote now.
-
-Commit trailers: none, ninth run running. PR body footer stripped as usual; the
-issue body had none, eighth run running. The PR body also carried a wrong
-insertion count on creation (20, actually 31) and was corrected in the same
-edit.
-
-Outcome: #205 filed and closed by #206, merged and deployed. #110, #112 and
-#120 all still pending, #120 since 09-03, twenty-three days.
