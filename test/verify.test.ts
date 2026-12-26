@@ -449,6 +449,19 @@ describe("verifyDigest", () => {
     expect(r.warnings).toEqual([]);
   });
 
+  // Read at the start of the url, not anywhere in it: a wayback-style citation
+  // carries the original http url inside an https one, and the reader reaches
+  // it over https. The archive holds none, which is why the mutation that
+  // matched the substring survived the sweep until this case.
+  it("reads the scheme at the start, so a nested http inside an https url is not one", () => {
+    const wayback = "https://web.archive.org/web/2026/http://www.righto.com/a.html";
+    writeItems(DAY, [...urls, wayback]);
+    writeDigest(digestWith({ links: [...urls, wayback] }));
+    writeSlides();
+    const r = verifyDigest(root, DAY);
+    expect(r.warnings).toEqual([]);
+  });
+
   it("warns once per http url however often the digest links it", () => {
     const plain = "http://github.com/google-deepmind/formal-papers";
     writeItems(DAY, [...urls, plain]);
