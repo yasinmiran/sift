@@ -3,6 +3,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  bodiedSources,
+  bodylessAnnotations,
+  bodylessSources,
   failureAnnotations,
   garbledAnnotations,
   garbledSources,
@@ -11,7 +14,7 @@ import {
   type IngestStats,
 } from "../src/pipeline/ingest";
 import { today } from "../src/day";
-import { loadDay } from "../src/pipeline/day-file";
+import { loadDay, type StoredItem } from "../src/pipeline/day-file";
 import { loadState, saveState } from "../src/pipeline/state";
 import type { SourceConfig } from "../src/pipeline/sources";
 
@@ -366,6 +369,7 @@ describe("failureAnnotations", () => {
     duplicate: 58,
     failures,
     garbled: [],
+    bodyless: [],
   });
 
   it("writes one warning command per failed source, in the order they failed", () => {
@@ -461,6 +465,7 @@ describe("garbledAnnotations", () => {
     duplicate: 58,
     failures: [],
     garbled,
+    bodyless: [],
   });
 
   it("writes one warning command per garbled source", () => {
@@ -477,5 +482,101 @@ describe("garbledAnnotations", () => {
   it("stays quiet outside actions, where the line would be stdout noise", () => {
     expect(garbledAnnotations(stats(["vercel-blog"]), {})).toEqual([]);
     expect(garbledAnnotations(stats(["vercel-blog"]), { GITHUB_ACTIONS: "false" })).toEqual([]);
+  });
+});
+
+// The registry decides who owes a body, so the carve-outs are read off a
+// source's own fields rather than kept as a list that a new feed would have
+// to be added to by hand.
+describe("bodiedSources", () => {
+  it("takes the rss feeds that ship text and leaves the rest", () => {
+    const registry = [
+      src("huggingface-blog"),
+      src("hacker-news", { kind: "hn" }),
+      src("hf-daily-papers", { kind: "web" }),
+      src("arxiv-ai", { kind: "arxiv" }),
+      src("fireship", { mediaType: "video" }),
+    ];
+    expect([...bodiedSources(registry)]).toEqual(["huggingface-blog"]);
+  });
+
+  it("counts a disabled rss source, since the day file may still hold its items", () => {
+    expect([...bodiedSources([src("quiet", { enabled: false })])]).toEqual(["quiet"]);
+  });
+});
+
+// The failure garbledSources is blind to by construction: no body, nothing to
+// read, nothing counted. The day file is the unit here for the same reason it
+// is there (#512), a day arriving across four or five runs a slice at a time.
+describe("bodylessSources", () => {
+  const item = (sourceSlug: string, content: string): StoredItem =>
+    ({ sourceSlug, content }) as StoredItem;
+  const all = new Set(["feed", "other"]);
+
+  it("names a source at three items and 60% of them bodyless, both edges included", () => {
+    expect(bodylessSources([item("feed", ""), item("feed", ""), item("feed", "x")], all)).toEqual(["feed"]);
+    // Exactly the rule on both numbers at once: three items, 0.6 of five.
+    const five = [item("feed", ""), item("feed", ""), item("feed", ""), item("feed", "x"), item("feed", "y")];
+    expect(bodylessSources(five, all)).toEqual(["feed"]);
+  });
+
+  it("stays quiet under either half of the rule", () => {
+    expect(bodylessSources([item("feed", ""), item("feed", "")], all)).toEqual([]);
+    expect(bodylessSources([item("feed", ""), item("feed", "x"), item("feed", "y")], all)).toEqual([]);
+    expect(bodylessSources([item("feed", "a"), item("feed", "b"), item("feed", "c")], all)).toEqual([]);
+  });
+
+  it("ignores a source the registry never expected a body from", () => {
+    const items = [item("other", ""), item("other", ""), item("other", "")];
+    expect(bodylessSources(items, new Set(["feed"]))).toEqual([]);
+    expect(bodylessSources(items, all)).toEqual(["other"]);
+  });
+
+  it("keeps every named source, in the order the day file met them", () => {
+    const items = [
+      item("second", ""),
+      item("healthy", "a"),
+      item("first", ""),
+      item("second", ""),
+      item("healthy", "b"),
+      item("first", ""),
+      item("second", ""),
+      item("healthy", "c"),
+      item("first", ""),
+    ];
+    expect(bodylessSources(items, new Set(["first", "second", "healthy"]))).toEqual(["second", "first"]);
+  });
+});
+
+// A title-only source fails nothing either: it fetches, parses and stores its
+// headlines, `failures` is empty, `created` counts them, and `garbled` cannot
+// speak because there is no text to find words missing from.
+describe("bodylessAnnotations", () => {
+  const stats = (bodyless: string[]): IngestStats => ({
+    sources: 54,
+    created: 109,
+    skipped: 28,
+    dropped: 2,
+    stale: 21,
+    duplicate: 58,
+    failures: [],
+    garbled: [],
+    bodyless,
+  });
+
+  it("writes one warning command per title-only source", () => {
+    expect(bodylessAnnotations(stats(["huggingface-blog", "deepmind-blog"]), actions)).toEqual([
+      "::warning title=source text missing::huggingface-blog stored headlines with no body text today",
+      "::warning title=source text missing::deepmind-blog stored headlines with no body text today",
+    ]);
+  });
+
+  it("says nothing when every source shipped its text", () => {
+    expect(bodylessAnnotations(stats([]), actions)).toEqual([]);
+  });
+
+  it("stays quiet outside actions, where the line would be stdout noise", () => {
+    expect(bodylessAnnotations(stats(["huggingface-blog"]), {})).toEqual([]);
+    expect(bodylessAnnotations(stats(["huggingface-blog"]), { GITHUB_ACTIONS: "false" })).toEqual([]);
   });
 });
