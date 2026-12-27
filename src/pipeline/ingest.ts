@@ -58,6 +58,11 @@ export interface IngestStats {
   // not about this run's work, because the defect is not either. See
   // garbledSources and textTallies.
   garbled: string[];
+  // Sources whose items in TODAY'S FILE arrived as headlines with no body at
+  // all, the failure the line above cannot see: textTallies counts bodies, so
+  // a feed whose words are going is reported and a feed whose words are gone
+  // is not. See bodylessSources and bodiedSources.
+  bodyless: string[];
 }
 
 // A source lands in `garbled` at three stored bodies and 60% of them gappy.
@@ -107,6 +112,45 @@ export function garbledSources(tallies: Map<string, TextTally>): string[] {
   return out;
 }
 
+// The same floor and the same share as garbled, and for the same reason: the
+// numbers pick how loudly one quiet feed reports, not which feeds are caught.
+// Over the 32 archived day files (9,789 items) this names huggingface-blog on
+// 8 days and deepmind-blog on 1, and nothing else on any day; garbled names
+// one source on 21. The two cannot disagree about an item, since one counts
+// only bodies and the other only their absence, and over the archive they
+// never name the same source on the same day. `!content` is the test rather
+// than a trim, because 0 of the 9,789 archived bodies are whitespace-only.
+const BODYLESS_MIN_ITEMS = 3;
+const BODYLESS_SHARE = 0.6;
+
+// An empty body is a defect only where the feed was supposed to ship one.
+// Two of the archive's five bodyless-heavy sources are bodyless by design and
+// the registry already says which: hacker-news is `kind: "hn"`, where the item
+// IS a link (990 of its 1,130 carry no body), and fireship is the one
+// `mediaType: "video"`, a youtube feed that keeps its description in
+// media:group (12 of 12). So the set is read off the registry rather than
+// written out as slugs, and a source added later joins it by what it is.
+export function bodiedSources(registry: SourceConfig[]): Set<string> {
+  return new Set(registry.filter((s) => s.kind === "rss" && !s.mediaType).map((s) => s.slug));
+}
+
+/** The slugs that stored headlines and no text in a day file, in the order met. */
+export function bodylessSources(items: StoredItem[], expected: Set<string>): string[] {
+  const tally = new Map<string, { items: number; empty: number }>();
+  for (const item of items) {
+    if (!expected.has(item.sourceSlug)) continue;
+    const t = tally.get(item.sourceSlug) ?? { items: 0, empty: 0 };
+    t.items++;
+    if (!item.content) t.empty++;
+    tally.set(item.sourceSlug, t);
+  }
+  const out: string[] = [];
+  for (const [slug, t] of tally) {
+    if (t.items >= BODYLESS_MIN_ITEMS && t.empty / t.items >= BODYLESS_SHARE) out.push(slug);
+  }
+  return out;
+}
+
 export async function runIngest(
   dataDir: string,
   deps: { fetchImpl?: FetchImpl; fetchers?: Fetchers; sources?: SourceConfig[] } = {},
@@ -120,6 +164,7 @@ export async function runIngest(
     duplicate: 0,
     failures: [],
     garbled: [],
+    bodyless: [],
   };
   const since = new Date(Date.now() - WINDOW_MS);
   const day = today();
@@ -173,6 +218,7 @@ export async function runIngest(
   }
 
   stats.garbled = garbledSources(textTallies(file.items));
+  stats.bodyless = bodylessSources(file.items, bodiedSources(registry));
 
   if (!fileExisted || file.items.length > itemsBefore) {
     file.generatedAt = new Date().toISOString();
@@ -243,11 +289,27 @@ export function garbledAnnotations(stats: IngestStats, env: Record<string, strin
   );
 }
 
+// The third in that family, for a feed that has stopped shipping text at all.
+// It fails nothing either: the fetch worked, the parse worked, `created`
+// counts the headlines, and `garbled` is silent because there is no body left
+// to read. "today" for the same reason as above: the tally is the day file's,
+// so a day past the floor repeats the line on its later runs.
+export function bodylessAnnotations(stats: IngestStats, env: Record<string, string | undefined>): string[] {
+  if (env.GITHUB_ACTIONS !== "true") return [];
+  return stats.bodyless.map(
+    (slug) => `::warning title=source text missing::${slug} stored headlines with no body text today`,
+  );
+}
+
 const invokedDirectly = process.argv[1]?.endsWith("ingest.ts");
 if (invokedDirectly) {
   const stats = await runIngest(resolve("data"));
   console.log(JSON.stringify(stats));
-  for (const line of [...failureAnnotations(stats, process.env), ...garbledAnnotations(stats, process.env)]) {
+  for (const line of [
+    ...failureAnnotations(stats, process.env),
+    ...garbledAnnotations(stats, process.env),
+    ...bodylessAnnotations(stats, process.env),
+  ]) {
     console.log(line);
   }
 }
