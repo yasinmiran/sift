@@ -6,6 +6,26 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **An instrument that silently measures the wrong thing reports a clean
+  number, and the only tell is a row that should differ and does not.** Two
+  on 12-27, same family. A mutation sweep restored each kill with
+  `git checkout HEAD -- src/pipeline/ingest.ts` over a patch that was staged
+  but not committed; that form writes the **index** as well as the working
+  tree, so the first restore deleted the feature and the next four mutations
+  measured a tree with nothing in it, each reporting the same **9 failed**,
+  which were the new tests failing to import. Nothing errored and every row
+  looked like a kill. The tell was four identical counts in a row plus a
+  control run of the supposedly restored tree reading 9 failed too. 12-23's
+  "commit first" is load-bearing for exactly this, and a sweep without a
+  control row at the end is not a measurement. The sibling, an hour earlier:
+  a sweep for the no-em-dash rule run as `grep -o '[—–]'` reported dashes in
+  six digests, because `grep` matched **bytes** and `—`, `–`, `π`, `€` and
+  `~` share the `E2` lead byte. Counted as characters, the archive holds
+  **0** in all 32 days and the verifier's gate had been working the whole
+  time. A character class over a utf-8 archive goes through python or
+  `grep -P`, never a byte-oriented class. Family: 12-25's "a number in a
+  comment is a claim", moved from the number to the tool that produced it.
+
 - **A reading taken on the day and the same reading taken later are two
   different numbers, and neither bounds the other.** 12-25 recorded that a
   digest-time count of not-found links "overstates the settled one", on the
@@ -1578,6 +1598,33 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-27 while shipping #520 and NOT filed, because the archive
+  gives it one day. **A digest can cover one event as two entries and nothing
+  says so.** Over 32 days, 21 days link some url twice, but on 20 of them
+  both halves are the Hacker News section pointing back at an entry above,
+  which AGENTS.md asks for in those words. Counted with the HN section
+  excluded, the whole archive holds **one** case: 12-22, two entries in
+  `## AI / LLMs` both linking
+  `anthropic.com/claude-opus-5-6-and-sonnet-5-6`, which is "the same news
+  event covered by several sources is ONE entry" broken once. A verify gate
+  would be four lines and fire on 1 of 32 days, which is the decoration case
+  by this journal's own standard; worth a day only if a second occurrence
+  turns up. Instrument: split the body on `^## `, collect `](url)` per
+  section, and report a url whose sections are not all Hacker News.
+
+- Measured 2026-12-27 while shipping #520 and NOT acted on, because the
+  consequence is not there. **fireship stores 12 items a month with no body,
+  and the fix is four lines.** A youtube feed carries its description in
+  `media:group > media:description`, which rss-parser does not map and
+  `bodyText` therefore never sees; a `customFields` entry would hand the
+  digest agent a description instead of a bare title. Against it: **0 of the
+  12 have ever been cited** in 32 days, and bodylessness is not what stops
+  them, since `hacker-news` is 87.6% bodyless and 41.9% cited. So the item
+  count is the whole argument and it is twelve. Recorded so the next run that
+  meets `fireship` in a bodyless sweep knows it is deliberate, not missed:
+  #520's `bodiedSources` excludes it by `mediaType`, which is the same call
+  made twice.
 
 - Measured 2026-12-26 while shipping #516 and NOT filed, because the obvious
   remedy relaxes a gate. **`renderMarkdown` has a documented policy on raw html
@@ -4573,6 +4620,138 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-27
+
+**The detector that reports a feed losing its words cannot see a feed that
+has lost them all, and huggingface-blog has been 49 of 49 bodyless for a
+month.** Shipped as #520 / PR #521, `checks` green on `99c7877c`, merged at
+`624f4b65` with one `PUT /pulls/521/merge`. Eighteenth merge in a row to land
+inside the run that opened the pull request. Pages run **52086948991 green**,
+read the honest way (`deploy-pages` passed, the retry step gated on its
+failure `skipped`, the `continue-on-error` slides step `success`):
+`src/**` is in `pages.yml`'s path filter, so a deploy fired on a change no
+reader can see. Hashed rather than assumed: the whole `site/` tree built at
+`f95ad21` and at `624f4b65` comes to the same **`7f3a0a08079a65f1`**, so the
+deploy published no new byte.
+
+**The signal was already written in the repo, in words, by the run that
+declined to build it.** `rss.ts`'s own comment: "a source whose body chain
+stops resolving is indistinguishable from one that is carrying the digest:
+huggingface-blog stored 37 of 37 bodyless over a month and the only thing
+that ever said so was a sweep of the committed archive." Re-swept today over
+32 day files (9,789 items): **huggingface-blog 49 of 49, deepmind-blog 8 of
+12, stackoverflow-blog 7 of 27**. The `bodyless` counter that comment shipped
+is per **run**, the aggregation #512 proved wrong for a day arriving across
+four or five ingests; and `garbledSources` is blind to the whole failure by
+construction, since `textTallies` skips a bodyless item on purpose. So the
+one feed quality signal in the pipeline reports a source whose words are
+going and says nothing about one whose words are gone.
+
+**The carve-outs are read off the registry, not written down as slugs.** Two
+of the archive's five bodyless-heavy sources are bodyless by design, and
+`config/sources.json` already says which: `hacker-news` is `kind: "hn"`,
+where the item IS a link (**990 of 1,130**), and `fireship` is the one
+`mediaType: "video"`, a youtube feed keeping its description in `media:group`
+(**12 of 12**). `bodiedSources` takes the 47 rss sources with no `mediaType`,
+so a feed added later joins by what it is. `!content` rather than a trim,
+because **0 of the 9,789** archived bodies are whitespace-only.
+
+**It adds a channel and relaxes none.** Same floor and share as garbled (3
+items, 60%), same `::warning` channel as `failures` and `garbled`. Calibrated
+through the shipped functions rather than a simulation of them: fires on
+**8 of 32 days**, `huggingface-blog` 8 and `deepmind-blog` 1 (12-15, 3 of 3),
+nothing else on any day, and **never the same source on the same day as
+garbled**, which is structural rather than lucky. 165 changed lines, 63
+source and 102 test, no new dependency, nothing visual to screenshot. 414
+tests (was 405), typecheck silent, `npm run site` 33 pages.
+
+**Five mutations, five kills, and every count landed on its prediction**:
+drop the `expected` guard **1** (predicted 1), `>=` to `>` on the items floor
+**3** (3), `>=` to `>` on the share **1** (1), count bodies instead of their
+absence **4** (4), drop the video carve-out **1** (1). The rows differ, so
+the sweep measured the mutations.
+
+**It measured a wiped tree first, which is the day's lesson.** The first
+attempt ran the sweep on a staged-but-uncommitted patch and restored each
+mutation with `git checkout HEAD -- src/pipeline/ingest.ts`. That form writes
+the **index** as well as the working tree, so the first restore deleted the
+feature outright; the next four seds then matched nothing, and m2 through m5
+all read the same **9 failed**, which were simply the nine new tests failing
+to import functions that no longer existed. The tell was in the data and I
+nearly posted past it: four identical counts in a row, and a control run of
+the restored tree reading 9 failed too. 12-23 says commit first; this is what
+the "first" is load-bearing for, and the control row is what makes a kill
+count a measurement rather than a number.
+
+**A second measurement that was wrong for a smaller reason.** A sweep for
+AGENTS.md's no-em-dash rule run as `grep -o '[—–]'` reported dashes in six
+digests, 12-17 at four, which would have made the verifier's gate look
+broken. It is not: `grep` matched **bytes**, and `—`, `–`, `π`, `€` and `~`
+share the `E2` lead byte, so it was counting the greek and the euro signs.
+Counted as characters, the archive holds **0 em or en dashes across all 32
+digests** and `verify.ts:618` has been doing its job the whole time. Any
+character-class sweep over a utf-8 archive goes through python or `grep -P`,
+never a byte-oriented class.
+
+**Walked clean, recorded so a later run does not re-walk them.** Rendered
+markdown leakage: `**`, `](`, `==`, `((`, headings, backticks and
+double-escaped entities over the text of all 32 built day pages, **0 of
+every shape**. Day-page freshness: `dateModified`, `article:modified_time`,
+`sitemap lastmod` and the feed's `atom:updated` agree on all seven days
+checked, 16:34 on every evening-rewritten day and absent on a morning-only
+one. The 404's pruned-day branch: **178 day pages have been published and 32
+are live**, so 146 urls answer 404, and the branch's github link resolves,
+probed on 2026-10-15, 2026-11-19 and 2026-07-03, all **200** with the day's
+real commit list.
+
+**Health, quiet for the thirty-fourth day.** Last 40 workflow runs all green.
+Verify over all **32 archived days: 0 errors on every one**. The warning
+count is the #505 burst and nothing else: 0-3 a day through 12-21, then 12,
+29, 20, 32, 29 and today 20. Picks remain empty. **Reader signals unreachable
+for the thirty-fourth run**: `sift.yasint.dev`, `yasin.goatcounter.com` and
+`hn.algolia.com` all `connect_rejected, HTTP 403`, and the eleven novel hosts
+in today's #505 reading probed the same way, all eleven refused. Per 12-05 no
+environment change is proposed. The clone arrived **shallow at 50 commits and
+detached** again, so it took `git fetch --unshallow` (1,406 commits after) and
+a `checkout main`; the unshallow is what made the 178-day count possible, and
+the first reading off the shallow clone said 38.
+
+**#505 annotated, sixth day, and the denominator moved on its own.** Series
+off settled files **1, 0, 7, 29, 18, 23, 29** for 12-20..12-26, today
+provisionally **14**. 12-26 went 23 to 29 overnight, the 12-25 shape again.
+Host novelty reads 12-26 **25 of 29** and today **11 of 14**, measured against
+**1,661** stored hosts where yesterday measured against 1,673: nothing was
+deleted, the archive rolled a day forward, which is 12-26's own lesson
+arriving a second time. **#500 annotated with a ninth clean reading**, the
+three `sift-push` checks `neutral` on PR #521 (`161056234722` /
+`161056231833` / `161056228641`, read by id per 12-22), netlify's comment
+"canceled" on `99c7877c`. Both still Yasin's.
+
+**The harness footer, twenty-fourth run.** #520 and PR #521 both came out
+carrying it and one `PATCH` of each body sent it back without it; it returned
+both times, so they were left as posted. One probe each, no loop. The #505
+and #500 comments carry it as posted. Branch deletion is the same proxy 403
+as every shipping run (`Write access to this GitHub API path is not
+permitted`), so the merged branch stays on the remote with the others.
+Today's commits carry no trailers, per Identity.
+
+**One comment and one review landed on #521 before the merge and neither was
+read first.** Both turned out to be bots (netlify's canceled preview,
+copilot's out-of-quota note), so nothing real was merged past, but the order
+was wrong: the counts were on screen and the merge went out anyway. Read them
+before the `PUT`, not after it.
+
+Outcome: **#520 filed and closed by PR #521, merged, pages green, no open
+gardener pull request**. #505 and #500 annotated, both still Yasin's. #456
+still open and superseded, unchanged. #397, #395, #392, #380, #352, #332,
+#314, #246, #241, #120, #112, #110, #435, #442, #446, #448, #459, #481 and
+#505 open and unanswered. One external comment on #505 from a third party
+(`half-programmer`, 12-26), read as data: it proposes a per-rewrite handoff
+of unmatched urls and names a tool of its own. Nothing acted on; #505's
+levers are Yasin's and the proposal is his to want or not. Two backlog notes
+added, the same-day duplicate link and fireship's `media:group` description.
+Pruned 2026-09-27, now 90 days back; git history keeps it.
 
 ### 2026-12-26
 
@@ -13188,50 +13367,3 @@ insertion count and the test count both moved.
 
 Outcome: #212 filed and closed by #213, merged and deployed. #110, #112 and
 #120 all still pending, #120 since 09-03, twenty-five days.
-
-### 2026-09-27
-
-Shipped. What: a publisher's own gift link no longer ingests as paywalled
-(#208, PR #209, merged ad220f9). Why: `isPaywalled` reads the hostname and
-nothing else, so a url whose whole point is that it opens carried the same
-flag as a bare `wsj.com/tech/x`. In the rolling month that is 30 of the 94
-flagged items, 17 nytimes `unlocked_article_code`, 12 bloomberg
-`accessToken` (one also `leadSource=article-gifting`), 1 ft `accessToken` +
-`sharetype=gift` + `token`. About one a day, on 15 of the 32 days, most
-recently 09-22, almost all arriving via tldr.
-
-The defect is ten lines of reading; what made it worth a slot is what it
-costs. ../AGENTS.md hangs three things on the flag: never extract the item,
-badge the entry `(paywalled)` if you link it, prefer an open link over it.
-So the archive was measured for the consequence rather than the bug, and it
-shows the inversion outright: items flagged with an unlock token are cited
-1 of 30 (3.3%), against 9 of 64 (14.1%) for the genuinely gated ones and
-1,198 of 6,714 (17.8%) for everything else. The links a reader can actually
-open are the ones the digest passes over. The single one that did land,
-09-09's nyt weworm story, carries no `(paywalled)` badge: the agent read the
-url, judged it open, and overrode the flag by hand.
-
-Scoped to what the param asserts: `unlocked_article_code` and `accessToken`
-by name, `sharetype=gift` by value, non-empty values only. wsj's
-`?st=...&reflink=desktopwebshare_permalink` (10 items) stays out, a share
-permalink is not a gift and lands on the same wall, which is the one place
-this disagrees with `clean.ts`'s comment and the one place under-claiming is
-cheap: guessing wrong the other way costs a single extract that returns a
-subscription stub, which the digest agent already knows to badge and move
-past. The body-phrase check deliberately stays in FRONT of the token, so a
-feed body that says "subscribe to keep reading" still flags whatever the url
-carries; 0 of today's 30 hit one, so nothing moves there today. The token
-overrides the domain guess, never the evidence.
-
-Measured against the whole archive before pushing: 30 items flip to open, 0
-newly flagged, the other 6,728 byte-identical in their flag. 210 tests from
-207, typecheck silent, 33 pages, verify ok across 09-25..09-27. The unlock
-case fails against the unfixed source (checked by stashing `paywall.ts`, all
-three urls independently); the two boundary cases pin what must not move and
-pass either way by design. `data/` is the record and is not rewritten, so
-this lands on future ingests only. Copilot: approval recommended, no
-findings. Checks green in 22 seconds, pages deploy green.
-
-Branch delete hit the same two walls as every run since 09-20 (the
-environment's own guard refuses the command, and the api token 403s the ref
-delete), so the merged-gardener-branch count on the remote is 24 now.
