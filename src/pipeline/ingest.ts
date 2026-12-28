@@ -52,6 +52,15 @@ export interface IngestStats {
   stale: number;
   duplicate: number;
   failures: string[];
+  // Why each failed source failed, keyed by its slug. `failures` names three
+  // kinds of event with one word: a permanent refusal (crunchbase-news, 403
+  // on four runs), a host hiccup (fireship, 503 on three) and a feed the
+  // parser cannot read at all (css-tricks, the same "Unexpected close tag"
+  // on seven). The reason separating them was thrown, logged once to stderr
+  // and then dropped from the summary line, which is the one place the
+  // journal's own rule says to read a run's conclusion from. See
+  // failureReason.
+  failureReasons: Record<string, string>;
   // Sources whose text in TODAY'S FILE reads as words missing, which is a
   // success everywhere else in this line: they fetch, they parse, they store
   // a full day and they are counted in `created`. The one count here that is
@@ -163,6 +172,7 @@ export async function runIngest(
     stale: 0,
     duplicate: 0,
     failures: [],
+    failureReasons: {},
     garbled: [],
     bodyless: [],
   };
@@ -213,6 +223,7 @@ export async function runIngest(
       }
     } catch (e) {
       stats.failures.push(source.slug);
+      stats.failureReasons[source.slug] = failureReason(e);
       warn("source failed", { source: source.slug, error: String(e) });
     }
   }
@@ -258,6 +269,38 @@ function toStored(raw: RawItem, topics: string[]): StoredItem {
   };
 }
 
+// A thrown feed error is third-party text on its way into a one-line json
+// event and a one-line workflow command, so three things happen to it, each
+// with its own day in the 95-run archive behind #524.
+//
+// Flattened, because a reason arrives with its newlines: sax reports a
+// malformed document as "Error: Unexpected close tag\nLine: 92\nColumn:
+// 7\nChar: >", four lines of one fact, and 7 of the 14 failure events on
+// record are that shape. An unflattened reason ends the ::warning command at
+// its first newline and spills the rest into the log as loose text.
+//
+// Percent-escaped, because Actions decodes %XX inside command data. None of
+// the 14 carries a %, but every reason this repo has seen is built from a
+// url, and a url with a %20 in it is one source away. The flatten runs first
+// and leaves no CR or LF for the command to swallow, so the escape has the
+// one character left to it rather than a second mechanism for newlines.
+//
+// Capped, because nothing bounds what an adapter can throw. Longest on
+// record is 101 characters (fireship's youtube url plus "failed: 503"), so
+// 160 is a bound on a pathological throw rather than a formatter: it fires
+// on none of the 14.
+const MAX_REASON = 160;
+
+/** A thrown source failure as one line of log-safe, command-safe text. */
+export function failureReason(e: unknown): string {
+  const flat = String(e)
+    .replace(/^Error:\s*/, "")
+    .replace(/\s+/g, " ")
+    .replace(/%/g, "%25")
+    .trim();
+  return flat.length > MAX_REASON ? `${flat.slice(0, MAX_REASON - 1)}…` : flat;
+}
+
 // A failed source is a caught exception, a `warn` line and a slug in
 // `failures`, and none of the three touches the exit code: `alphasignal` died
 // on 2026-11-19 and the next sixteen ingest runs all read `success`, with
@@ -268,10 +311,17 @@ function toStored(raw: RawItem, topics: string[]): StoredItem {
 // events stay exactly as they were. Outside Actions the same line is not an
 // annotation, just noise in a stdout this repo keeps to one json event per
 // line, so the env is read here rather than at the call site: the gate is
-// then a property a test can hold down.
+// then a property a test can hold down. Since #524 it carries the reason
+// too, so the three kinds of event `failures` names with one word stay
+// apart on the run page.
 export function failureAnnotations(stats: IngestStats, env: Record<string, string | undefined>): string[] {
   if (env.GITHUB_ACTIONS !== "true") return [];
-  return stats.failures.map((slug) => `::warning title=source failed::${slug} stored nothing this run`);
+  return stats.failures.map((slug) => {
+    // An empty reason reads as a colon with nothing after it, which is worse
+    // than the sentence this line has always been.
+    const why = stats.failureReasons?.[slug];
+    return `::warning title=source failed::${slug} stored nothing this run${why ? `: ${why}` : ""}`;
+  });
 }
 
 // The sibling of the above, for a source that stores its day and hands on
