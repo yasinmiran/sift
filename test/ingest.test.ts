@@ -7,6 +7,7 @@ import {
   bodylessAnnotations,
   bodylessSources,
   failureAnnotations,
+  failureReason,
   garbledAnnotations,
   garbledSources,
   runIngest,
@@ -137,6 +138,8 @@ describe("runIngest", () => {
     });
     expect(stats.created).toBe(3);
     expect(stats.failures).toEqual(["bad"]);
+    // The slug says a source stored nothing; this says whether it ever will.
+    expect(stats.failureReasons).toEqual({ bad: "fetch https://bad.example failed: 500" });
   });
 
   it("drops items older than the 48h window from a pull-mode adapter", async () => {
@@ -270,7 +273,9 @@ describe("runIngest", () => {
       fetchImpl: fetchImpl as never,
       sources: [src("good"), src("bad", { url: "https://bad.example" })],
     });
-    expect(failureAnnotations(stats, actions)).toEqual(["::warning title=source failed::bad stored nothing this run"]);
+    expect(failureAnnotations(stats, actions)).toEqual([
+      "::warning title=source failed::bad stored nothing this run: fetch https://bad.example failed: 500",
+    ]);
   });
 
   it("names a source whose stored bodies read as text with words missing", async () => {
@@ -356,11 +361,58 @@ describe("runIngest", () => {
   });
 });
 
+// The three shapes the 95-run archive behind #524 actually threw, plus the
+// two it has not thrown yet and the command language says it will.
+describe("failureReason", () => {
+  const SAX = new Error("Unexpected close tag\nLine: 92\nColumn: 7\nChar: >");
+
+  it("flattens a reason that arrives over four lines", () => {
+    expect(failureReason(SAX)).toBe("Unexpected close tag Line: 92 Column: 7 Char: >");
+  });
+
+  it("leaves no newline for the workflow command to end on", () => {
+    // The property, not the string: a ::warning stops at its first CR or LF
+    // and spills the rest into the log as loose text.
+    expect(failureReason(SAX)).not.toMatch(/[\r\n]/);
+    expect(failureReason(new Error("a\r\nb\u2028c\td"))).toBe("a b c d");
+  });
+
+  it("drops the Error: prefix the thrown object prints", () => {
+    expect(failureReason(new Error("fetch https://news.crunchbase.com/feed/ failed: 403"))).toBe(
+      "fetch https://news.crunchbase.com/feed/ failed: 403",
+    );
+  });
+
+  it("percent-escapes, because actions decodes %XX inside command data", () => {
+    expect(failureReason(new Error("fetch https://ex.test/a%20b failed: 500"))).toBe(
+      "fetch https://ex.test/a%25" + "20b failed: 500",
+    );
+  });
+
+  it("caps a reason nothing else bounds", () => {
+    const long = failureReason(new Error("x".repeat(400)));
+    expect(long).toHaveLength(160);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("keeps a reason that lands exactly on the cap", () => {
+    // Both sides of the boundary return 160 characters, so only the content
+    // tells them apart: the reason that fits keeps its last character rather
+    // than trading it for an ellipsis it did not need.
+    expect(failureReason(new Error("x".repeat(160)))).toBe("x".repeat(160));
+  });
+
+  it("reads a throw that is not an Error", () => {
+    expect(failureReason("boom")).toBe("boom");
+    expect(failureReason(undefined)).toBe("undefined");
+  });
+});
+
 // A run stays green when a source dies, so the annotation is the whole of
-// what shows without downloading a job log: one line per slug, named, and
-// nothing at all on a clean run.
+// what shows without downloading a job log: one line per slug, named, its
+// reason beside it, and nothing at all on a clean run.
 describe("failureAnnotations", () => {
-  const stats = (failures: string[]): IngestStats => ({
+  const stats = (failures: string[], failureReasons: Record<string, string> = {}): IngestStats => ({
     sources: 54,
     created: 109,
     skipped: 28,
@@ -368,6 +420,7 @@ describe("failureAnnotations", () => {
     stale: 21,
     duplicate: 58,
     failures,
+    failureReasons,
     garbled: [],
     bodyless: [],
   });
@@ -376,6 +429,26 @@ describe("failureAnnotations", () => {
     expect(failureAnnotations(stats(["alphasignal", "css-tricks"]), actions)).toEqual([
       "::warning title=source failed::alphasignal stored nothing this run",
       "::warning title=source failed::css-tricks stored nothing this run",
+    ]);
+  });
+
+  // The whole point: a permanent refusal and a host hiccup used to read the
+  // same sentence, and on the archive's 14 failure events they were 403,
+  // 503 and a parse error that will never come good on its own.
+  it("names the reason, so a dead feed and a 503 stop reading alike", () => {
+    const reasons = {
+      "crunchbase-news": "fetch https://news.crunchbase.com/feed/ failed: 403",
+      "css-tricks": "Unexpected close tag Line: 92 Column: 7 Char: >",
+    };
+    expect(failureAnnotations(stats(["crunchbase-news", "css-tricks"], reasons), actions)).toEqual([
+      "::warning title=source failed::crunchbase-news stored nothing this run: fetch https://news.crunchbase.com/feed/ failed: 403",
+      "::warning title=source failed::css-tricks stored nothing this run: Unexpected close tag Line: 92 Column: 7 Char: >",
+    ]);
+  });
+
+  it("keeps the bare sentence when a slug has no reason beside it", () => {
+    expect(failureAnnotations(stats(["alphasignal"], { "css-tricks": "nope" }), actions)).toEqual([
+      "::warning title=source failed::alphasignal stored nothing this run",
     ]);
   });
 
@@ -464,6 +537,7 @@ describe("garbledAnnotations", () => {
     stale: 21,
     duplicate: 58,
     failures: [],
+    failureReasons: {},
     garbled,
     bodyless: [],
   });
@@ -560,6 +634,7 @@ describe("bodylessAnnotations", () => {
     stale: 21,
     duplicate: 58,
     failures: [],
+    failureReasons: {},
     garbled: [],
     bodyless,
   });
