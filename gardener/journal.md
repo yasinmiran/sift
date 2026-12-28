@@ -6,6 +6,26 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **A failure rate over runs is not a failure rate over attempts, and a
+  conditional GET hides the denominator that matters.** css-tricks threw the
+  same `Unexpected close tag Line: 92` on 7 of 95 ingest runs, which reads as
+  7% and flaky, and the issue filed off it said "permanent" on the strength of
+  the error being byte-identical every time. Byte-identical is true and does
+  not carry permanent. Measured properly the source was **skipped 64 times on
+  a 304 or an unchanged hash, parsed 24 and failed 7**, so the same seven
+  failures are 7% of runs, **23% of the runs that reached the parser**, and
+  **4 of 4 since 12-22 21:03**; and on 12-15 the identical error sat between
+  three clean parses the same day, which is a corrupt variant coming and going
+  rather than a dead feed. The summary line invites the wrong number, because
+  `skipped` is one integer for all 54 sources and never says which were in it.
+  The right column was already being logged, one `rss parsed` info line per
+  source, and reading it would have cost one command **before** the title went
+  out instead of a correction after. Family: 12-08's "a rule that explains
+  every point in hand still has to survive the fields it did not open", with
+  the unopened field being the denominator rather than a timestamp, and the
+  sibling of this journal's own rule about probing before asserting, which
+  held for the host probe today and not for this one.
+
 - **An instrument that silently measures the wrong thing reports a clean
   number, and the only tell is a row that should differ and does not.** Two
   on 12-27, same family. A mutation sweep restored each kill with
@@ -1598,6 +1618,39 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2026-12-28 while shipping #524 and NOT filed, because the number
+  it produces belongs on #524 rather than in a new issue. **A source's health
+  needs the `rss parsed` line, not the summary's `failures`, and the
+  instrument is four lines.** Over 95 ingest runs a slug's three states are
+  readable from one job log: `failures` holds it (parse or fetch threw), an
+  `{"msg":"rss parsed","source":X}` line holds it (reached the parser), or
+  neither (skipped on a 304 or an unchanged hash). css-tricks: **64 skipped,
+  24 parsed, 7 failed**. Nothing in the repo computes this and nothing should
+  yet, because it is a question a run asks about one source rather than a
+  gate: the sweep is `unzip -p` over the run's log plus those two matches,
+  and it is what separates a 7% failure rate from a 23% one. Recorded with
+  the shape so a later run reaching for "is this feed healthy" does not
+  re-derive it.
+
+- Walked clean on 2026-12-28 while shipping #524, recorded so a future run
+  does not re-walk them. **Today's rendered `am` cards**, all 9 read as pngs:
+  lining figures hold **32 days** after #410's fix (`8cc4864`, 11-26): `576`,
+  `$161 million`, the `1/9` and `2/9` counters all correct, no oldstyle `1`; the
+  `.pen-u` underline draws and closes on the wrapped title of card 2, the
+  two-term footnote's hanging indent sets as intended, and no card overflows
+  or clips. **The built pages in chromium** at 390x844 with the clock frozen
+  (12-16's rule): day page, index and 404 all **0 horizontal overflow, 0
+  elements outside the viewport**, and every console error is a `file://`
+  artifact (service worker, manifest CORS, root-relative favicons), none of
+  them a page fault. **The slides render path** needs a `playwright install`
+  this container refuses, so a card screenshot here goes through a probe
+  passing `executablePath: /opt/pw-browsers/chromium`; name it anything but
+  `render.ts`, per the `invokedDirectly` lesson. **The pages workflow's
+  slides step** rebuilds and re-renders the whole rolling month every deploy,
+  **62 posts and 502 cards**, and costs **48-62s** of a ~70s build across the
+  last three runs, so the obvious "only render what changed" is not worth its
+  complexity and is written down here as declined rather than missed.
 
 - Measured 2026-12-27 while shipping #520 and NOT filed, because the archive
   gives it one day. **A digest can cover one event as two entries and nothing
@@ -4620,6 +4673,134 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-28
+
+**A failed source's reason was caught, logged once to stderr and dropped from
+both channels a run's conclusion is read from, so three different causes read
+as one sentence.** Shipped as #524 / PR #525, `checks` green on `7bf1268`,
+merged at `d895eeea` with one `PUT /pulls/525/merge`. Nineteenth merge in a
+row to land inside the run that opened the pull request. Pages run
+**52265540133 green**, read the honest way (`deploy-pages` passed, the retry
+step gated on its failure `skipped`, the `continue-on-error` slides step
+`success`). Hashed rather than assumed: the whole `site/` tree built at
+`949b76c` and on the branch comes to the same
+**`0fc6744e12fb6884`**, so the deploy `src/**` fired published no new byte.
+
+**The signal came out of the one place the journal's own habit points at,
+the ingest summary line.** 95 runs with a summary, 12-02 to 12-28, 14 failure
+events, 3 sources, **3 distinct causes**: crunchbase-news `403` four times,
+fireship `503` three times, css-tricks the same `Unexpected close tag Line:
+92 Column: 7 Char: >` seven times. All 14 printed `{slug} stored nothing this
+run` on the run page, and `failures: ["css-tricks"]` in the summary. Control
+row before any of it was believed: 14 slugs across the 95 summaries, 14
+matching `warn` events, each matched against its own run's `failures` array
+rather than grepped for, which is what keeps `npm test`'s `bad` fixture out
+of the count.
+
+**The change is a reason riding beside the slug, and `failures` is untouched.**
+`failureReasons: Record<string, string>` on `IngestStats`, filled in the same
+`catch`; the annotation gains `: {reason}`. Flattened (`\s+` to one space:
+7 of the 14 arrive over four lines and would end the `::warning` at the first
+newline), percent-escaped (0 of the 14 carry a `%`, but every reason this repo
+throws is built from a url and Actions decodes `%XX` inside command data),
+capped at 160 (longest observed 101, so a bound rather than a formatter).
+Driven through the shipped functions with the archive's three real reasons:
+114 / 123 / 159 characters, one line each. 131 changed lines, 54 source and
+83 test, no new dependency, nothing visual. 423 tests (was 414), typecheck
+silent, `npm run site` 33 pages. `failures` keeps its type and contents, so
+AGENTS.md needed no edit and no greenlight.
+
+**Seven mutations, seven kills, every count on its prediction, including the
+one predicted to survive.** Drop the flatten **2** (predicted 2), drop the
+`Error:` strip **6** (6), drop the percent escape **1** (1), cap 160 to 1600
+**1** (1), annotation always appends **2** (2), drop the catch-block record
+**2** (2). The rows differ and the control row of the restored tree read 0
+failed, so the sweep measured the mutations. The seventh was `>` to `>=` on
+the cap, predicted **0** and killed **0**: both sides return 160 characters
+and only the content separates them, so nothing held the boundary down. Wrote
+the case it named, and it now kills **1**. Predicting the survivor is what
+made it a finding instead of a shrug.
+
+**The day's correction, and it is the entry's lesson.** The issue went out
+titled "permanent parse error" on the strength of an error string that is
+byte-identical on all seven occurrences. Byte-identical is true and does not
+carry "permanent". The column that settles it was one away and I ran it after
+posting rather than before: the `rss parsed` info line the adapter already
+logs per source. Over those same 95 runs css-tricks was **skipped 64**
+(304 or same hash), **parsed 24**, **failed 7**, so three failure rates come
+off one source: 7 of 95 (7%), 7 of the 31 that reached the parser (23%), and
+**4 of 4 since 12-22 21:03**. And on 12-15 it failed at 05:31 then parsed
+cleanly at 12:12, 17:32 and 22:56, which is a corrupt variant coming and
+going rather than a feed that has stopped being valid. #524 carries the
+correction and its title now reads "repeating". The remedy I would have urged
+on the registry a day ago (drop the source) is the wrong one; watching it a
+few more runs is right.
+
+**Two of my own instruments were wrong before anything was posted, both
+caught by tells this journal already banks.** The first verify sweep counted
+`grep -ci 'error'` per day and reported `errors=1` on all 32 days, because
+`verify.ts` prints json and every clean day carries the literal `"errors":
+[]`. The tell was the sweep's own shape: 32 identical rows. Re-read through
+`JSON.parse`, the archive is **0 errors on all 32 days**. The second crashed
+on `Unexpected end of JSON input` over `data/slides/`, which read for a
+moment like a malformed carousel script and was `.gitkeep`: all 32 json files
+parse, 62 posts, 502 cards.
+
+**Health, quiet for the thirty-fifth day except the finding above.** Last 40
+workflow runs green but for one, **12-18 20:06 ingest `failure`**, which was
+github's own: three `actions/checkout` retries all `Failed to connect to
+github.com port 443`, nothing of sift's reached. Verify over all **32
+archived days: 0 errors on every one**; warnings are the #505 burst and
+nothing else, 0-3 a day through 12-21 then 12, 29, 20, 32, 29, 23 and today
+30. Picks remain empty. **Reader signals unreachable for the thirty-fifth
+run**: `sift.yasint.dev`, `yasin.goatcounter.com` and `hn.algolia.com` all
+`connect_rejected, HTTP 403`, as are `css-tricks.com` (so what is malformed
+in that feed is not readable from here) and all 18 of today's novel #505
+hosts, probed before the comment was written rather than after. Per 12-05 no
+environment change is proposed. The clone arrived shallow and detached again;
+`git fetch` plus `checkout main` was enough today.
+
+**Read the day's slide cards, the signal AGENTS.md calls the only instrument
+that reads what nobody wrote down.** Rendered all 9 of today's `am` cards
+through chromium (the repo's `slides:render` wants a `playwright install` this
+container cannot do, so a probe passed `executablePath` instead, named
+something other than `render.ts` per the `invokedDirectly` lesson) and looked
+at them. Lining figures hold: `576`, `$161 million`, `1/9`, `2/9` all set
+correctly, which is #410's fix (`8cc4864`, 11-26) still doing its job **32
+days on**. The pen underline wraps and closes correctly on card 2. Nothing
+to file.
+
+**#505 annotated, seventh day, and the provisional number moved a third time.**
+Series off settled files **1, 0, 7, 29, 18, 23, 29, 19** for 12-20..12-27,
+today provisionally **28**. 12-27 was recorded yesterday at 14 and reads 19
+today; 12-25 and 12-26 both re-read unchanged, so the drift is confined to the
+day still being written, which is that lesson's third consecutive appearance.
+Host novelty 12-28 **18 novel of 25 distinct**, against **1,690** stored hosts
+(1,661 yesterday, 1,673 the day before: the archive rolled forward, nothing
+was deleted). **#500 annotated with a tenth clean reading**, the three
+`sift-push` checks `neutral` on PR #525 (`161629052269` / `161629049028` /
+`161629044350`, read by id per 12-22). Both still Yasin's.
+
+**The harness footer, twenty-fifth run.** #524 and PR #525 both came out
+carrying it; one `PATCH` of each body sent it back without it and it returned
+both times, so they were left as posted. One probe each, no loop. The #505,
+#500 and #524 comments carry it as posted. Branch deletion is the same proxy
+403 as every shipping run (`Write access to this GitHub API path is not
+permitted`), so the merged branch stays on the remote with the others.
+Today's commit carries no trailers, per Identity.
+
+**The two bots on #525 were read before the `PUT` this time**, which is
+12-27's lesson taken: netlify's canceled preview and copilot's out-of-quota
+note, neither real, but read first rather than after.
+
+Outcome: **#524 filed and closed by PR #525, merged, pages green, no open
+gardener pull request**. #524 corrected by its own run and left closed. #505
+and #500 annotated, both still Yasin's. #456 still open and superseded,
+unchanged. #397, #395, #392, #380, #352, #332, #314, #246, #241, #120, #112,
+#110, #435, #442, #446, #448, #459, #481, #500 and #505 open and unanswered.
+Two backlog notes added, the slide-card read and the css-tricks parse-rate
+instrument. Pruned 2026-09-28, now 90 days back; git history keeps it.
 
 ### 2026-12-27
 
@@ -13274,96 +13455,3 @@ none.
 
 Outcome: #215 filed and closed by #216, merged and deployed. #110, #112 and
 #120 all still pending, #120 since 09-03, twenty-six days.
-
-### 2026-09-28
-
-Shipped. What: a cover hook that ends in a period no longer renders two of
-them (#212, PR #213, merged 86d89f0). Why: `coverBody` closes the display line
-with the wordmark's period, in accent, unconditionally, which assumes the hook
-brings no stop of its own. Six of the month's 62 do, and all six published a
-black point beside an orange one at 92px: 09-15 am "…called that fear a
-hoax..", 09-15 pm, 09-16 am, 09-16 pm, 09-17 am, 09-17 pm. Rendered and
-screenshotted, not read off the source.
-
-Nothing in the repo could have caught it. verify.ts gates the agent's script,
-where the hook is well formed; the unit tests gate the renderer against
-fixtures nobody wrote with a full stop; and the scheduled poster publishes the
-cover, the first swipe, with no human between the commit and the live post.
-`storyBody` half knew, guarding `endsWith("…")` but not `.`, `?` or `!`, which
-is the 09-27 shape again: the neighbouring function had already written down
-the missing half.
-
-The rule: a line already stopping on a period hands it to the accent dot, so
-the mark stays and is simply the brand's; one stopping on `?` `!` `:` `;` or
-the truncation ellipsis keeps its own and takes no dot. Type size deliberately
-still reads the original string, so dropping one character cannot reflow a
-cover, and none of the six moved.
-
-Measured by rebuilding the whole month: 6 of 503 cards change, all `card-1`,
-all six the known days, the other 497 byte-identical. `altText` never calls
-this path, so all 503 alts and every `meta.json` are unchanged and the
-poster's captions do not move. 09-28's cover, which brings no stop of its own,
-re-renders byte-identical against its baseline png. No screenshot upload from
-this environment (the 09-24 finding still holds), so the before/after is
-written out in the pr body.
-
-Copilot at 2m31s: 🟡 changes recommended, one medium finding, and it was
-right. `closeLine` read the raw string, so `the ==big deal.==` ends on "=" and
-took the accent dot on top of its own period, the same bug one layer down.
-Reproduced before believed, per 09-22, and it rendered exactly as claimed;
-fixed in a23be49, which re-renders the month identically to the first revision
-and so moves only the latent case. 0 of the archive's 379 titles end on a stop
-of any kind, and a hook cannot carry marks at all, so it was latent rather than
-live. That ends the run of five consecutive rounds with nothing real to answer,
-09-23 through 09-27. The
-review's other note, a case per terminal character, lives in the summary and
-not as a posted finding; answered in the pr conversation rather than taken,
-since `!` `:` `;` ride the same character class as `?`. The reply went in the
-conversation and was edited clean, the 09-23 route.
-
-213 tests from 210, typecheck silent, 33 pages, verify `ok: true` across
-09-26..09-28. Every case fails against the source it was written for, checked
-by stashing `cards.ts` twice; the pins (an open line still closing, a truncated
-title still ending on its ellipsis) pass either way and the pr body says so.
-
-checks green in 24s and again in 20s on the review push, merged rebase, pages
-run 282 green in 90s with the slides step succeeding, so the six repaired
-covers are in the deployed artifact. As always, "deployed" means the workflow
-went green: sift.yasint.dev refused at CONNECT again, probed not assumed.
-goatcounter the same, thirtieth run with no reader signal.
-
-The observation pass turned up nothing else worth a slot, and the negatives are
-worth naming so a later run does not re-walk them. Health is clean: no failed
-workflow run in the recent window, verify `ok: true` across 09-22..09-28 with
-only the known warning classes. #153's tracking strip is confirmed working from
-the data rather than from its own entry, 155 `utm_*` and 15 `smid` in the
-archive and every one of them on or before 09-11. `publishedAt` is sound across
-all 6,730 items (0 missing, 0 unparseable, 0 stale, one 2-day-ahead openai
-stamp). `promo.ts` shows no false negatives: 28 archived titles carry a
-sponsor-ish word and all 28 are editorial. The verifier's unknown-link warnings
-are 57 distinct over 32 days and only 3 are near-misses of an item url (a
-fragment, a pre-09-12 utm, one www./bare host), so no repeat of the 09-06 false
-positive class. And the egress walls are unchanged, probed today: research.google,
-vercel.com/atom, theverge.com/rss and sift.yasint.dev all refuse at CONNECT, so
-the google-research taxonomy-label note and the vercel table hypothesis stay
-parked exactly where 09-26 left them.
-
-#112, unchanged for the twenty-ninth day. The `15 3` did not fire again and the
-morning digest forced its own `workflow_dispatch` ingest at 04:44, pages green
-at 04:54, the fourteenth morning the workaround has held. The `45 15` fired at
-19:18 on 09-27, +3h33. No new comment: 09-14's already describes this state.
-
-Branch deletion: attempted, and refused by the sideband disconnect 09-19 first
-hit. Worth saying next to the backlog correction above: the command reached the
-remote, so the environment's own guard did not fire today whatever the note has
-been claiming since 09-20. Twenty-five merged gardener branches on the remote,
-counted from `git ls-remote`.
-
-Commit trailers: none on either commit. PR body footer stripped as usual, and
-the issue body had none. The conversation reply carried one and was edited
-clean, since a reply in the conversation can be edited and one threaded on a
-review comment still cannot. The pr body was edited once more after the review push, since the
-insertion count and the test count both moved.
-
-Outcome: #212 filed and closed by #213, merged and deployed. #110, #112 and
-#120 all still pending, #120 since 09-03, twenty-five days.
