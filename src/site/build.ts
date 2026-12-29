@@ -197,6 +197,19 @@ export function buildSite(rootDir: string, outDir: string): { pages: number } {
     // enter it to learn what it is. axe's landmark-unique keys on the
     // role/name pair, so it passes either way; html-validate's unique-landmark
     // and the aria practices want the name.
+    //
+    // The refresh note rides the newest day alone. Its script asks the url for
+    // a day, compares it with today in Oslo and returns when they differ, so
+    // on every other page it parses, runs and does nothing -- and a page can
+    // only be today's while its day is the archive's newest, since no digest
+    // is dated ahead of the day it is written on. Emitted everywhere it was
+    // 3,066 raw bytes and 1,093 gzipped a page, 9.1% of a day page raw and
+    // 8.2% gzipped (33,750 -> 30,684 on 2026-12-28), dead on 31 of the 32
+    // pages the month builds: 95,046 bytes of the tree, republished every
+    // deploy. Same argument as the bell's sheet (1,585 / 356) and the hero's
+    // (730 / 145), three times the size of either, and in javascript. The
+    // read-time guard stays where it is: it is what makes a page that is
+    // built as the newest and read the next morning fall quiet on its own.
     const body = `
       <nav class="crumbs" aria-label="archive"><a href="/">&larr; all days</a></nav>
       <main>
@@ -205,7 +218,7 @@ export function buildSite(rootDir: string, outDir: string): { pages: number } {
       <h1>${escapeHtml(d.title)}</h1>
       <p class="meta">${formatDay(d.day)}<span id="views" hidden></span></p>
       </header>
-      ${refreshNote()}
+      ${i === 0 ? refreshNote() : ""}
       <div class="prose">${renderMarkdown(d.body)}</div>
       </article>
       ${pager(digests[i + 1]?.day, digests[i - 1]?.day)}
