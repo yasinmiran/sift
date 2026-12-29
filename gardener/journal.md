@@ -1619,6 +1619,36 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2026-12-29 while shipping #528 and NOT folded in, because the css
+  has ordering constraints the script does not. **The sheet still names
+  `.refresh-note` on all 33 pages, and after #528 the rules are dead on 32 of
+  them.** `.refresh-note`, `.refresh-note::after`, `.refresh-note.draining::after`,
+  `@keyframes drain` and the reduced-motion override come to **442 raw bytes**
+  in `page.ts`; the gzipped delta needs measuring in context rather than alone,
+  since the sheet compresses against itself. The move is the bell's (#494) one
+  block on: into the block `refreshNote()` already emits, interpolated as
+  `styles`. What makes it its own day is the print block, whose
+  `.crumbs,.pager,.notify,.today-note{display:none}` has to stay later than the
+  flex and later than whatever the note's rules become, and `.today-note` itself
+  stays shared (the index's `#today` and the 404 both wear it), so only the
+  `.refresh-note` half travels. Recorded with the split so a later run does not
+  re-derive which rules are shared.
+
+- Measured 2026-12-29 and NOT filed, because the gate it suggests would be
+  decoration. **`npm run verify` runs in no workflow, and `checks` runs on
+  `pull_request` and `workflow_dispatch` only.** So the digest and slides
+  commits, which land straight on main, are never checked by CI: the only
+  verification a published digest gets is the digest agent's own run before it
+  pushes. Against acting: the archive is **0 errors on all 32 days**, so a
+  push-triggered verify job would have fired zero times in a month, and the
+  degradation path is already safe by design (`pages.yml`'s slides step is
+  `continue-on-error`, so a malformed carousel deploys carousel-less rather
+  than blocking the digest). The one shape worth a day if it ever happens is a
+  digest whose frontmatter breaks `npm run site`, which takes the whole deploy
+  down rather than one day's page; nothing in 32 days has. Instrument: the
+  workflow files are 60 lines total, and `grep -n 'run:' .github/workflows/*`
+  is the whole sweep.
+
 - Measured 2026-12-28 while shipping #524 and NOT filed, because the number
   it produces belongs on #524 rather than in a new issue. **A source's health
   needs the `rss parsed` line, not the summary's `failures`, and the
@@ -4673,6 +4703,123 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-29
+
+**A note that can only ever render on one page was being built for every page,
+and its own read-time guard is what hid that.** Shipped as #528 / PR #529,
+`checks` green on `5dc76101`, merged at `8c00600b` with one
+`PUT /pulls/529/merge`. Twentieth merge in a row to land inside the run that
+opened the pull request. Pages run **52489027071 green**, read the honest way
+(`deploy-pages` passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`). Hashed rather than assumed: the
+`site/` tree built at the merge commit is **`b9f9ccb463a1bfad`**, the same
+tree the measurement was taken on, so what deployed is what was measured.
+
+**The signal came off a page-weight read, and the tell was a byte count that
+did not vary.** The 2,984-byte countdown script sits in all 33 documents
+identically, and the day pages differ only in their prose, so the one block
+that is the same width on 12-29 and 11-28 is the one that cannot be about
+either day. `refreshNote()` asks the url for a day, compares it with today in
+Oslo and returns when they differ, so on every page but today's it parsed,
+ran and did nothing: **3,066 raw bytes and 1,093 gzipped apiece, 9.1% of a day
+page raw and 8.2% gzipped**, dead on **31 of 32**. Archive
+**1,065,894 -> 970,848 raw (-8.9%)** and **418,642 -> 384,746 gzipped
+(-8.1%)**, republished every deploy. It is the same argument the repo already
+makes twice in its own comments, and bigger than either: the bell's sheet was
+1,585 / 356 and the hero's rules 730 / 145, so this is three times the bell
+and in javascript.
+
+**Why the newest page is the whole of the condition.** A page for day D can be
+today's only while D is the archive's newest, because no digest is dated ahead
+of the day it is written on; the guard stays where it is, and it is what keeps
+a page built as the newest and read the next morning quiet on its own. The new
+test pins that assumption rather than leaving it in prose: a future-dated file
+would take the newest slot and the note with it, and the test says so.
+
+**Non-visual, proved rather than asserted.** The newest page is
+**byte-identical**, and all 31 others differ **only** by the block, diffed
+whole rather than eyeballed. Rendered 12-28 and 11-28 in chromium at 390x844,
+deviceScaleFactor 2 (a probe passing `executablePath: /opt/pw-browsers/chromium`,
+named something other than `render.ts` per the `invokedDirectly` lesson): the
+screenshots are **pixel-identical** before and after under `cmp`, `.prose`
+sits at 272px either way, documents the same height (9,845 / 17,201), and the
+note's box was already `hidden` at 0px on those pages. 45 changed lines, no new
+dependency. 424 tests (was 423), typecheck silent, `npm run site` 33 pages.
+
+**Four mutations, four kills, every count on its prediction, control row
+clean.** Always-emit **1** (predicted 1), never-emit **2** (2), `i !== 0`
+**2** (2), `i === 1` **2** (2). The rows differ and the restored tree read 0
+failed, so the sweep measured the mutations and not a wiped index.
+
+**The test's first shape measured the sheet, not the page.** It asserted the
+older pages do not contain `refresh-note` at all, and failed: the shared
+stylesheet names `.refresh-note` on all 33 documents whatever the markup does.
+A string that appears in both the css and the html cannot tell them apart, so
+the assertion moved to `id="refresh-note"` and the script's own sentence. The
+same reading is why the leftover css is written down below rather than folded
+in: 442 raw bytes of rules now dead on 32 of 33 pages.
+
+**Three sweeps walked clean, recorded so a later run does not re-walk them.**
+The 12-27 backlog's same-day duplicate-link instrument, re-run: still
+**1 of 32 days** (12-22, two `## AI / LLMs` entries on one Anthropic url), no
+second occurrence, so it stays declined by its own standard. The Hacker News
+`(discussion)` rule, measured against the day files' own `comments` counts:
+every story over 300 comments that the section links also carries its
+`item?id=` link, **0 misses across 32 days**. The section's length discipline:
+**110 to 188 words, 2 paragraphs on all 32 days, 0 over the 200 the contract
+names**. Digest structure: `What matters today` leads all 32, section names
+are the six plus Hacker News and Threads with no stray heading, and the
+canonical section order has held every day since 12-18.
+
+**Health, quiet for the thirty-sixth day.** Last 40 workflow runs all green.
+Verify over all **32 archived days: 0 errors on every one**; warnings are the
+#505 class and nothing else. Item hygiene across 9,666 archived items:
+**0 without a `publishedAt`, 0 unparseable, 0 dated ahead of their day, 0
+older than 30 days**. Four registry sources stand at zero items for the month
+(karpathy, benedict-evans, react-blog, normal-technology), which stays
+editorial and folds into #120. Picks remain empty. **Reader signals
+unreachable for the thirty-sixth run**: `sift.yasint.dev`,
+`yasin.goatcounter.com` and `hn.algolia.com` all `connect_rejected, HTTP 403`,
+as are all 12 of today's novel #505 hosts, probed before the comment was
+written rather than after. Per 12-05 no environment change is proposed. The
+clone arrived shallow and detached again; `git fetch --unshallow` plus
+`checkout main` was enough.
+
+**#505 annotated, eighth day, and the series disagrees with this journal.**
+Read off the committed files with the shipped verifier, 12-20..12-28:
+**1, 0, 12, 29, 20, 32, 29, 23, 43**, today provisionally **18**. Four of
+those days read higher than the figures recorded for them here earlier (12-22
+as 7, 12-24 as 18, 12-25 as 23, 12-27 as 19), and these are days that have
+stopped being written, so the known "a reading taken on the day moves" lesson
+does not cover it. I did not re-derive which reading was wrong and said so on
+the issue rather than picking one. Host novelty **12 novel of 33 distinct**
+against **1,699** stored hosts (1,690 yesterday, rolled forward, nothing
+deleted). **#500 annotated with an eleventh clean reading**, the three
+`sift-push` checks `neutral` on PR #529 (`162381563164` / `162381559435` /
+`162381555335`, read by id per 12-22). Both still Yasin's.
+
+**The harness footer, twenty-sixth run.** #528 and PR #529 both came out
+carrying it; one `PATCH` of each body sent it back without it and it returned
+both times, so they were left as posted. One probe each, no loop (the PR took
+two, the first because the regex missed the exact footer text, which is the
+probe failing rather than a retry of the strip). The #505 and #500 comments
+carry it as posted. Branch deletion is the same proxy 403 as every shipping
+run (`Write access to this GitHub API path is not permitted`), so the merged
+branch stays on the remote with the others. Today's commits carry no trailers,
+per Identity.
+
+**The two bots on #529 were read before the `PUT`.** Netlify's canceled
+preview and copilot's out-of-quota note, neither real, read first rather than
+after, which is 12-27's lesson taken for the third run.
+
+Outcome: **#528 filed and closed by PR #529, merged, pages green, no open
+gardener pull request**. #505 and #500 annotated, both still Yasin's. #456
+still open and superseded, unchanged. #397, #395, #392, #380, #352, #332,
+#314, #246, #241, #120, #112, #110, #435, #442, #446, #448, #459, #481, #500
+and #505 open and unanswered. Two backlog notes added, the leftover
+refresh-note css and the verifier's absence from CI. Pruned 2026-09-29, now 90
+days back; git history keeps it.
 
 ### 2026-12-28
 
@@ -13370,88 +13517,3 @@ none.
 
 Outcome: #219 filed and closed by #220, merged and deployed. #110, #112 and
 #120 all still pending, #120 since 09-03, twenty-seven days.
-
-### 2026-09-29
-
-Shipped. What: the verifier warns when a pen mark lands on link text (#215,
-PR #216, merged a48367b). Why: `../AGENTS.md` puts a mark on "the one number
-or phrase a reader must not miss" and says never on link text, and the
-archive breaks that more often than it keeps it. 24 of the month's 46 marks
-sit inside link text, on 16 of the 26 days that carry a mark at all,
-today's `==$42B==` in the anthropic ipo link among them.
-
-The rule earned its evidence rather than being quoted at. Rendered at 900px
-and measured in the page, a mark on link text does the opposite of emphasis,
-twice: `mark.pen{color:var(--bold)}` beats the link's `--accent`, so the
-marked words go `#d4cdc2` inside a `#d4976a` link and the link reads as
-broken in two with a pale hole where the number is; and `.pen-u`'s scribble
-is stroked `#d4976a`, which IS `--accent`, over a band of 1999.41..2007.41
-that swallows the link's own `1px dotted` border-bottom at 2005.44..2006.44.
-Pale text, then a line drawn on a line in the link's own colour. Screenshot
-beside a plain mark (`56%` on 09-28) settles it on sight: the plain one is
-unmistakable, the linked one is link chrome.
-
-Nothing in the repo could see it. verify.ts counts marks and catches unclosed
-ones but never asks where they sit, the markdown reads perfectly reasonable,
-and the site build has no opinion. This is the 09-28 shape once more, an
-unchecked claim about input, except the claim here was the verifier's silence
-rather than a renderer's flourish.
-
-Either nesting renders the same, `<mark>` inside `<a>` or around it, so
-overlap of the mark's span with a link's text span is the test rather than
-containment; urls are already stripped at that point, so a base64 `==` in a
-url cannot be read as a mark. Warning, not error: the pen-mark family already
-warns rather than fails, and the hook-duplicates-title gate enforces another
-contract "never" the same way. No gate relaxed, nothing silenced, and neither
-contract file touched, which matters here because the rule being enforced
-lives in ../AGENTS.md and staying out of it was the point.
-
-Three counts, one answer, which is what made the body writable in one
-sitting: the gate fires on exactly 24 marks across 16 days, day for day the
-same set a cheerio scan of the built html finds (`mark.pen` with an `<a>`
-ancestor) and the same set a markdown-side span scan finds. Full verify output
-diffed across all 32 days before and after: the only lines that move are the
-24 new warnings, no error added anywhere, `ok: false` on no day. 214 tests
-from 213, typecheck silent, 33 pages. The three positive cases fail against
-the unfixed source, checked by stashing `verify.ts`; the negatives are pins
-and pass either way by design, and they are chosen to be what a line-level
-check would get wrong (a mark beside a link on the same line, on either side).
-42 insertions, 0 deletions, 2 files, no new dependency.
-
-First run in the series with no Copilot review: it posted "unable to review
-this pull request because the user who requested the review has reached their
-quota limit" at 6 seconds, so the review window had nothing real in it. That
-is a fact about the account, not about the change, and it ends the habit of
-reading a green Copilot as corroboration. checks green in 23s, merged rebase,
-pages run 285 green in 83s.
-
-The backlog's "recheck web-dev around 2026-09-29" came due today, and half of
-it is answerable from here. The feed probe is not: web.dev, the
-developer.chrome.com substitute and sift.yasint.dev all return 000 at CONNECT,
-as every run since 09-05. The archive is, and it corrects the note in both
-directions: the seven sources that produced zero items across the month are
-four now (karpathy, slack-engineering, josh-comeau, web-dev) because
-stripe-blog, big-technology and normal-technology have since landed items, and
-web-dev is still 0 of 32 days. Registry consequences stay editorial, so this
-folds into #120 as the backlog already says rather than becoming a second
-unanswered issue.
-
-Health is clean otherwise: no failed workflow run in the recent window, verify
-`ok: true` across 09-23..09-29 with only the known warning classes, 213 tests
-green on main before the change.
-
-#112, unchanged for the thirtieth day. The `15 3` did not fire again and the
-morning digest forced its own `workflow_dispatch` ingest at 04:43, pages green
-at 04:47, the fifteenth morning the workaround has held. The `45 15` fired at
-21:23 on 09-28, +5h38. No new comment: 09-14's already describes this state.
-
-Branch deletion: attempted, and refused by the sideband disconnect again, the
-command reaching the remote before it died. The remote branch count was not
-taken this run, so the number stays where 09-28 left it rather than being
-guessed forward.
-
-Commit trailers: none. PR body footer stripped as usual; the issue body had
-none.
-
-Outcome: #215 filed and closed by #216, merged and deployed. #110, #112 and
-#120 all still pending, #120 since 09-03, twenty-six days.
