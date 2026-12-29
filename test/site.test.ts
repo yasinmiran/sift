@@ -1065,6 +1065,37 @@ describe("buildSite", () => {
     expect(note!.slice(note!.indexOf("slot.hidden = true"))).toContain("requestAnimationFrame");
   });
 
+  // The note's own guard compares the url's day with today in Oslo and returns
+  // when they differ, so an older page shipped it only to run it and stop:
+  // 3,066 raw bytes and 1,093 gzipped apiece, dead on 31 of the 32 pages a
+  // month builds. Only the newest day can be today, because no digest is dated
+  // ahead of the day it is written on, which is the assumption this pins: a
+  // future-dated file would take the newest slot and the note with it.
+  it("ships the refresh note on the newest day alone", () => {
+    digest("2026-07-03", "body");
+    digest("2026-07-04", "body");
+    digest("2026-07-05", "body");
+    buildSite(root, out);
+    const newest = readFileSync(join(out, "2026-07-05.html"), "utf8");
+    expect(newest).toContain('id="refresh-note"');
+    expect(newest).toContain("the evening update lands");
+    for (const day of ["2026-07-03", "2026-07-04"]) {
+      const older = readFileSync(join(out, `${day}.html`), "utf8");
+      // The shared sheet still names .refresh-note on every page, so the
+      // assertion is on the element and the script, not the string.
+      expect(older, `${day} carries the refresh note markup`).not.toContain(
+        'id="refresh-note"',
+      );
+      expect(older, `${day} carries the refresh note script`).not.toContain(
+        "the evening update lands",
+      );
+      // The rest of the day page is untouched: the note is the only thing the
+      // newest page has that its neighbours do not.
+      expect(older).toContain('<span id="views" hidden>');
+      expect(older).toContain('class="prose"');
+    }
+  });
+
   it("walks a day page to its neighbours in both directions", () => {
     digest("2026-07-03", "body");
     digest("2026-07-04", "body");
