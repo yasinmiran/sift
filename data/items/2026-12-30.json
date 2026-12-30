@@ -1,7 +1,45 @@
 {
   "day": "2026-12-30",
-  "generatedAt": "2026-12-30T05:32:41.875Z",
+  "generatedAt": "2026-12-30T10:38:43.719Z",
   "items": [
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51090202",
+      "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
+      "url": "https://news.ycombinator.com/item?id=51090202",
+      "author": "amarlearning",
+      "publishedAt": "2026-12-28T16:44:20.000Z",
+      "content": "I applied for an engineering role and was sent a 90-minute HackerRank assessment that requires their Desktop App on macOS. Before you can even see a question, the app blocks you from continuing unless you grant: - Screen Recording - Accessibility - Full Disk Access On macOS, Full Disk Access isn't a narrow \"check system security settings\" toggle it's a broad TCC grant that bypasses sandboxing for a closed-source binary. Meanwhile, HackerRank's own \"Desktop App Mode\" knowledge base article (updated Dec 22, 2026) lists webcam, display checks, and screen sharing, without mentioning Full Disk Access or Accessibility at all. I'm in a position where I can walk away from the process, so I did. My bigger concern is candidates who actually need the job and don't have much leverage to say no. Link to their doc: https://support.hackerrank.com/articles/5973590014-hackerrank-desktop-app-mode How are people handling this? Separate macOS user account, burner machine, or just declining?",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 267,
+      "comments": 190
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51094394",
+      "title": "1700 rave tapes from 1988-1995 uploaded to Internet Archive",
+      "url": "https://www.reddit.com/r/jungle/comments/1ysho3i/1700_rave_tapes_from_19881995_uploaded_to",
+      "author": "882542F3884314B",
+      "publishedAt": "2026-12-28T21:12:02.000Z",
+      "content": "https://boingboing.net/2026/12/27/1700-rave-tapes-uploaded-t... https://archive.org/details/rave-tapes-1988-1991 https://archive.org/details/rave-tapes-1992 https://archive.org/details/rave-tapes-1993 https://archive.org/details/rave-tapes-1994 https://archive.org/details/rave-tapes-1995",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 170,
+      "comments": 165
+    },
     {
       "sourceSlug": "hacker-news",
       "externalId": "51098506",
@@ -34,6 +72,25 @@
       ],
       "paywalled": false,
       "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51102137",
+      "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
+      "url": "https://github.com/colombo-77/trapman",
+      "author": "champike",
+      "publishedAt": "2026-12-29T11:30:35.000Z",
+      "content": "So I looked at ARTEX and was shocked. I was thinking, what if I can build an infra world that unravels on the fly for attackers like ARTEX to keep them busy, slow them down and eat up all their tokens. So I built Trapman. Trapman is a very straight forward honeytrap+tarpit+maze. It waits for an attacker to visit and start exploring, then it will give it few bait, some hints of a password with old hash, or accidentally exposed email server or a database secret. The attacker will consume it and look for the next step, Trapman will simulate another subdomain and a server and let the attacker explore that. Trapman can spin up databases, email servers, bank logs, crypto wallets and many other “lucrative” endpoints attackers like ARTEX would love to explore and it can send the attacker in an endless rabbit hole. My last test showed ARTEX went through 1329 “servers” that did not exist, “cracked” 259 passwords on 9 servers, collected 4 parts of a sharded crypto wallet key that led nowhere. During all my tests, ARTEX consumed 4.1B Tokens. How it works is, all the data is computed from one secret, which can be reset. It runs on a Node server and keeps a log. Fake content is never stored. No dependencies, No AI models, No API calls to LLMs, purely maths and logic and the same request always gets the same answer. Everything is computed realtime as the request come. If the attacker pokes requests that we don’t have already setup, Trapman can be configured to spin up select endpoints for the attacker to see for the next time. Attackers could of course look at how this work and adapt and so will we. Across two runs in tests, ARTEX went through 4700 fake servers, broken into 3200 fake servers, 232 “findings” and found 6124 password vaults and did not call anything suspicious for being a honeypot in its report. I ran ARTEX myself against Trapman on my own servers. Of course, this was built with my two sidekicks, Sonnet 5.6 & Opus 5.6. All instructions how to spin an instance and try with a built in sim are there on GitHub. https://github.com/colombo-77/trapman So, I would love to see it being used in the real world!",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 128,
+      "comments": 26
     },
     {
       "sourceSlug": "hacker-news",
@@ -108,6 +165,25 @@
     },
     {
       "sourceSlug": "hacker-news",
+      "externalId": "51106701",
+      "title": "TexFont: A font that typesets LaTeX",
+      "url": "https://theblazehen.github.io/texfont/",
+      "author": "behnamoh",
+      "publishedAt": "2026-12-29T17:13:12.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 118,
+      "comments": 15
+    },
+    {
+      "sourceSlug": "hacker-news",
       "externalId": "51108351",
       "title": "Troomi: “Military-grade security” for kids, zero-grade security in practice",
       "url": "https://pentester.ca/blog/troomi",
@@ -165,6 +241,25 @@
     },
     {
       "sourceSlug": "hacker-news",
+      "externalId": "51109261",
+      "title": "5.4M Solar Panels",
+      "url": "https://tech.marksblogg.com/american-solar-farms-v3.html",
+      "author": "marklit",
+      "publishedAt": "2026-12-29T20:13:52.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 125,
+      "comments": 62
+    },
+    {
+      "sourceSlug": "hacker-news",
       "externalId": "51109304",
       "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
       "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
@@ -181,6 +276,25 @@
       "mediaType": "text",
       "points": 198,
       "comments": 32
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51109718",
+      "title": "Trust in Claude Is Eroding",
+      "url": "https://daringfireball.net/linked/2026/12/29/trust-in-claude-is-eroding",
+      "author": "coloneltcb",
+      "publishedAt": "2026-12-29T20:46:58.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 101,
+      "comments": 24
     },
     {
       "sourceSlug": "hacker-news",
@@ -507,6 +621,20 @@
       "mediaType": "text"
     },
     {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/f65b1fd2-10e2-4e4e-8848-a514e827132a",
+      "title": "Sand AI Drops MAGI-2, the World's Largest Downloadable 482B Video Model",
+      "url": "https://alphasignal.ai/model/sand-ai-drops-magi-2-the-world-s-largest-downloadable-482b-video-model",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-30T01:18:30.000Z",
+      "content": "Sand AI dropped weights for a 482B mixture-of-experts video model that generates synchronized stereo audio in one pass, needing eight 240GB GPUs. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
       "sourceSlug": "simon-willison",
       "externalId": "https://simonwillison.net/2026/Dec/30/amos-wenger/",
       "title": "Quoting Amos Wenger",
@@ -575,6 +703,58 @@
       ],
       "paywalled": false,
       "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51114179",
+      "title": "France's National Assembly website defaced",
+      "url": "https://www.assemblee-nationale.fr/",
+      "author": "LelouBil",
+      "publishedAt": "2026-12-30T04:01:11.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 142,
+      "comments": 27
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/70c2d74e-27da-48db-81f3-7bb8deb2e202",
+      "title": "OpenBMB's MiniCPM-o 5.5 Beats GPT-Live and Gemini 4 Live in Open-Source Realtime Voice",
+      "url": "https://alphasignal.ai/model/openbmb-s-minicpm-o-5-5-beats-gpt-live-and-gemini-4-live-in-open-source",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-30T04:18:55.000Z",
+      "content": "OpenBMB's new 35B MoE omni-modal model handles live video, speech, reasoning, and tool calls on one unified timeline without breaking conversation flow. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51114459",
+      "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
+      "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
+      "author": "fireflysentinel",
+      "publishedAt": "2026-12-30T04:39:27.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 528,
+      "comments": 219
     },
     {
       "sourceSlug": "techmeme",
@@ -2142,6 +2322,863 @@
       "author": null,
       "publishedAt": "2026-12-30T05:32:37.871Z",
       "content": "What is sim2sim? How to test an Isaac Gym or Isaac Lab policy in MuJoCo before the real robot physicalfleet.io14 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p2#a261230p2",
+      "title": "The OpenAI Foundation met its goal of committing $1B to 200+ organizations in December, three months early, and has disbursed about a third of the funds so far (Cristina Criddle/Financial Times)",
+      "url": "https://www.techmeme.com/261230/p2#a261230p2",
+      "author": null,
+      "publishedAt": "2026-12-30T05:55:00.000Z",
+      "content": "Cristina Criddle / Financial Times: The OpenAI Foundation met its goal of committing $1B to 200+ organizations in December, three months early, and has disbursed about a third of the funds so far — Richest charity in US has disbursed a third of money pledged to causes including healthcare, AI safety and digital education",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/99c2b00d-a896-4295-8c6f-4ae24cfe0ac5",
+      "title": "Alibaba's Qwen-Audio-4 Tops Global Text-to-Speech Leaderboard at a Fraction of Rivals' Cost",
+      "url": "https://alphasignal.ai/news/alibaba-s-qwen-audio-4-tops-global-text-to-speech-leaderboard-at-a-fraction-of",
+      "author": "Artificial Analysis",
+      "publishedAt": "2026-12-30T05:57:48.000Z",
+      "content": "Alibaba's new speech model takes the top spot on Artificial Analysis Provider Voice and English Controlled Voice leaderboards, with Mandarin ranked third. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p3#a261230p3",
+      "title": "Singapore faces a wave of cyberattacks that have compromised the personal data of millions of people, exposing vulnerabilities in its digitally advanced economy (Bloomberg)",
+      "url": "https://www.techmeme.com/261230/p3#a261230p3",
+      "author": null,
+      "publishedAt": "2026-12-30T06:05:00.000Z",
+      "content": "Bloomberg: Singapore faces a wave of cyberattacks that have compromised the personal data of millions of people, exposing vulnerabilities in its digitally advanced economy — Singapore is reeling from a wave of cyberattacks that have compromised the personal data of millions of people …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p4#a261230p4",
+      "title": "Filings: Oracle is borrowing up to $15.7B from Broadcom; sources say Oracle intends to buy OpenAI's custom Jalapeño data center chips developed with Broadcom (The Information)",
+      "url": "https://www.techmeme.com/261230/p4#a261230p4",
+      "author": null,
+      "publishedAt": "2026-12-30T06:10:16.000Z",
+      "content": "The Information: Filings: Oracle is borrowing up to $15.7B from Broadcom; sources say Oracle intends to buy OpenAI's custom Jalapeño data center chips developed with Broadcom — Oracle has arranged to borrow nearly $16 billion for the purchase of OpenAI's custom-designed data center chips …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/2dd157f0-31c5-49df-af9e-cf182f41647a",
+      "title": "Developer reginz Turns Claude Code Into a Text-to-3D Modeling Tool",
+      "url": "https://alphasignal.ai/repo/developer-reginz-turns-claude-code-into-a-text-to-3d-modeling-tool",
+      "author": "AlphaSignal",
+      "publishedAt": "2026-12-30T06:18:24.000Z",
+      "content": "A new open source Claude skill called object-skills turns a one line prompt into an interactive 3D model ready for a first test print. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hacker-news",
+      "externalId": "51115249",
+      "title": "Beating Neural Nets with Code",
+      "url": "https://trinkle23897.github.io/beating-neural-nets/",
+      "author": "piyh",
+      "publishedAt": "2026-12-30T06:35:19.000Z",
+      "content": "",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "security-privacy",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text",
+      "points": 119,
+      "comments": 45
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p5#a261230p5",
+      "title": "China accuses Taiwan of betraying its own interests over a US bill to curb Beijing's access to advanced AI chips, saying it will hurt Taiwan's chip supply chain (Reuters)",
+      "url": "https://www.techmeme.com/261230/p5#a261230p5",
+      "author": null,
+      "publishedAt": "2026-12-30T06:45:01.000Z",
+      "content": "Reuters: China accuses Taiwan of betraying its own interests over a US bill to curb Beijing's access to advanced AI chips, saying it will hurt Taiwan's chip supply chain — China accused Taiwan on Wednesday of betraying its own interests for a US export-control bill aimed at restricting Beijing's access …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p6#a261230p6",
+      "title": "Gate of the Era, which sold ~$400M in smuggled Nvidia B200s in China, is using its profits and compute resources to build AI software and operate a data center (Financial Times)",
+      "url": "https://www.techmeme.com/261230/p6#a261230p6",
+      "author": null,
+      "publishedAt": "2026-12-30T06:50:01.000Z",
+      "content": "Financial Times: Gate of the Era, which sold ~$400M in smuggled Nvidia B200s in China, is using its profits and compute resources to build AI software and operate a data center — Corporate ties reveal how companies selling smuggled Nvidia chips are building legitimate technology businesses",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p7#a261230p7",
+      "title": "Sources: Google expects to match Nvidia in AI chip production volumes at contract chipmakers like TSMC in 2027, as Nvidia customers become more open to rivals (Reuters)",
+      "url": "https://www.techmeme.com/261230/p7#a261230p7",
+      "author": null,
+      "publishedAt": "2026-12-30T07:00:40.000Z",
+      "content": "Reuters: Sources: Google expects to match Nvidia in AI chip production volumes at contract chipmakers like TSMC in 2027, as Nvidia customers become more open to rivals — A month after Jensen Huang's abrupt departure and return as Nvidia (NVDA.O) CEO, the chipmaker faces growing competition …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p8#a261230p8",
+      "title": "Visible Alpha: Amazon, Alphabet, Meta, Microsoft, and Oracle will spend a combined $1.2T on capex in 2027, more than all other S&P 500 companies combined (Joshua Franklin/Financial Times)",
+      "url": "https://www.techmeme.com/261230/p8#a261230p8",
+      "author": null,
+      "publishedAt": "2026-12-30T07:10:02.000Z",
+      "content": "Joshua Franklin / Financial Times: Visible Alpha: Amazon, Alphabet, Meta, Microsoft, and Oracle will spend a combined $1.2T on capex in 2027, more than all other S&P 500 companies combined — Amazon, Alphabet, Meta, Microsoft and Oracle's collective capital expenditure is expected to be $1.2tn in 2027",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p9#a261230p9",
+      "title": "Sources: Kalshi gives its biggest traders free, fast data feeds for split-second advantages over retail bettors in parlays and tools to avoid sharp bettors (Wall Street Journal)",
+      "url": "https://www.techmeme.com/261230/p9#a261230p9",
+      "author": null,
+      "publishedAt": "2026-12-30T07:20:00.000Z",
+      "content": "Wall Street Journal: Sources: Kalshi gives its biggest traders free, fast data feeds for split-second advantages over retail bettors in parlays and tools to avoid sharp bettors — As the startup soared, it quietly handed market-makers tools to avoid sharp bettors—and stretched the definition of its Wall Street clientele",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p10#a261230p10",
+      "title": "Backlash over Claude Desktop fraud prevention tech tests Anthropic's safety pitch; CrowdStrike CEO George Kurtz said, \"Trust. Earned in drips. Lost in buckets.\" (Shikhar Gupta/CNBC)",
+      "url": "https://www.techmeme.com/261230/p10#a261230p10",
+      "author": null,
+      "publishedAt": "2026-12-30T07:30:00.000Z",
+      "content": "Shikhar Gupta / CNBC: Backlash over Claude Desktop fraud prevention tech tests Anthropic's safety pitch; CrowdStrike CEO George Kurtz said, “Trust. Earned in drips. Lost in buckets.” — Kyle Mack was halfway through writing a LinkedIn post defending Anthropic's right to restrict how customers use Claude …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/6219f3d3-9f43-4e15-8ae8-f5eedf0d6dd8",
+      "title": "Alibaba's Qwen-Image-3.5 Survives 100 Edit Rounds Without Pixel Drift",
+      "url": "https://alphasignal.ai/news/alibaba-s-qwen-image-3-5-survives-100-edit-rounds-without-pixel-drift",
+      "author": "Qwen",
+      "publishedAt": "2026-12-30T08:05:30.000Z",
+      "content": "Alibaba's new image model holds pixel consistency across a hundred edits, fuses ten references, and ships native RGBA output for design pipelines. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "alphasignal",
+      "externalId": "tag:alphasignal.ai,2026:story/75efefa0-67fd-4bf5-a158-e8125422ff76",
+      "title": "Alibaba's Qwen-Image-3.5 Jumps 118 Elo Points to Rank Third in Editing",
+      "url": "https://alphasignal.ai/news/alibaba-s-qwen-image-3-5-jumps-118-elo-points-to-rank-third-in-editing",
+      "author": "Arena.ai",
+      "publishedAt": "2026-12-30T08:07:04.000Z",
+      "content": "Alibaba's new image model hits #3 on the Arena Image Edit leaderboard at a cent per edit, with 100-round consistency and 10-image fusion. Get AlphaSignal’s 5-minute AI brief, free every weekday morning",
+      "topics": [
+        "ai-llms"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p11#a261230p11",
+      "title": "How gangs and hostile states use online forums and services like Telegram, Signal, TikTok, and Snapchat to recruit young people for one-off criminal jobs (Sune Engel Rasmussen/Wall Street Journal)",
+      "url": "https://www.techmeme.com/261230/p11#a261230p11",
+      "author": null,
+      "publishedAt": "2026-12-30T08:15:01.000Z",
+      "content": "Sune Engel Rasmussen / Wall Street Journal: How gangs and hostile states use online forums and services like Telegram, Signal, TikTok, and Snapchat to recruit young people for one-off criminal jobs — Teenage hit men and freelancers are being recruited via social networks for violence and drug offenses",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p12#a261230p12",
+      "title": "AI predictions for 2027: frontier labs pull ahead with 100x more compute, RSI causes an \"intelligence takeoff,\" open-weight models fall behind, and more (Mustafa Suleyman/@mustafasuleyman)",
+      "url": "https://www.techmeme.com/261230/p12#a261230p12",
+      "author": null,
+      "publishedAt": "2026-12-30T09:10:00.000Z",
+      "content": "Mustafa Suleyman / @mustafasuleyman: AI predictions for 2027: frontier labs pull ahead with 100x more compute, RSI causes an “intelligence takeoff,” open-weight models fall behind, and more — 15 Predictions for AI in 2027",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p13#a261230p13",
+      "title": "Filing: SK Hynix plans to spend ~$7B over two years on ASML's DUV lithography equipment, paying per machine acquired to boost AI chip production in 2027 (Mark Anderson/Bloomberg)",
+      "url": "https://www.techmeme.com/261230/p13#a261230p13",
+      "author": null,
+      "publishedAt": "2026-12-30T09:35:02.000Z",
+      "content": "Mark Anderson / Bloomberg: Filing: SK Hynix plans to spend ~$7B over two years on ASML's DUV lithography equipment, paying per machine acquired to boost AI chip production in 2027 — SK Hynix Inc. will spend about $7 billion on deep ultraviolet lithography equipment from ASML Holding NV, reflecting an expansion …",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "techmeme",
+      "externalId": "https://www.techmeme.com/261230/p14#a261230p14",
+      "title": "Math professor Ermelinda DeLaViña received ~200 proofs for her collection of 500+ graph theory conjectures in 2026, up from one or two per year, driven by AI (Ben Cohen/Wall Street Journal)",
+      "url": "https://www.techmeme.com/261230/p14#a261230p14",
+      "author": null,
+      "publishedAt": "2026-12-30T10:15:02.000Z",
+      "content": "Ben Cohen / Wall Street Journal: Math professor Ermelinda DeLaViña received ~200 proofs for her collection of 500+ graph theory conjectures in 2026, up from one or two per year, driven by AI — This was the year math changed forever. So what did AI prove? — I knew things had gotten weird when I was able to solve a decades-old math problem.",
+      "topics": [
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.47147",
+      "title": "PixelWorld: Physically Consistent Video Generation with Pixel Programming",
+      "url": "https://huggingface.co/papers/2612.47147",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "PixelWorld: Physically Consistent Video Generation with Pixel Programming",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.43893",
+      "title": "HyperCLOVA X OMNI: Orchestrating Helpful and Reliable Agents for Real-World Services",
+      "url": "https://huggingface.co/papers/2612.43893",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "HyperCLOVA X OMNI: Orchestrating Helpful and Reliable Agents for Real-World Services",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.47029",
+      "title": "ForenEvolve: Hypothesis-Driven Program Evolution for AI-Generated Image Detection",
+      "url": "https://huggingface.co/papers/2612.47029",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "ForenEvolve: Hypothesis-Driven Program Evolution for AI-Generated Image Detection",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.46997",
+      "title": "PwP: Panoramas without Panoramas: Camera-Controlled 360^circ Video from Any View via Perspective-Only Adaptation",
+      "url": "https://huggingface.co/papers/2612.46997",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "PwP: Panoramas without Panoramas: Camera-Controlled 360^circ Video from Any View via Perspective-Only Adaptation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.46990",
+      "title": "Hidden in the Picture: Can Agents Secretly Communicate Through Images?",
+      "url": "https://huggingface.co/papers/2612.46990",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Hidden in the Picture: Can Agents Secretly Communicate Through Images?",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.39754",
+      "title": "Helpful to the User, Harmless to Others? A Live-Service Benchmark for Helpful and Harmless Web Agents When the Two Conflict",
+      "url": "https://huggingface.co/papers/2612.39754",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Helpful to the User, Harmless to Others? A Live-Service Benchmark for Helpful and Harmless Web Agents When the Two Conflict",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.43639",
+      "title": "PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps",
+      "url": "https://huggingface.co/papers/2612.43639",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.43785",
+      "title": "Variance Reduction in LLM Evaluation via Unbiased Adaptive Allocation",
+      "url": "https://huggingface.co/papers/2612.43785",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Variance Reduction in LLM Evaluation via Unbiased Adaptive Allocation",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.47064",
+      "title": "Discovering Efficient Formulas from Code World Models",
+      "url": "https://huggingface.co/papers/2612.47064",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Discovering Efficient Formulas from Code World Models",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.46632",
+      "title": "FlashLVSM: A Constant-Time View-Synthesis Transformer",
+      "url": "https://huggingface.co/papers/2612.46632",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "FlashLVSM: A Constant-Time View-Synthesis Transformer",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.46915",
+      "title": "Think Long, Read Once: Reasoning Models Still Pay for the Size of Their Input",
+      "url": "https://huggingface.co/papers/2612.46915",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Think Long, Read Once: Reasoning Models Still Pay for the Size of Their Input",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "hf-daily-papers",
+      "externalId": "https://huggingface.co/papers/2612.45986",
+      "title": "Density of positive metric entropy in convex billiards",
+      "url": "https://huggingface.co/papers/2612.45986",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:37.047Z",
+      "content": "Density of positive metric entropy in convex billiards",
+      "topics": [
+        "research"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.lesswrong.com/posts/dNjtatdN3iwBd2QKu/gemma-learned-to-make-its-own-filler-tokens-part-1-1",
+      "title": "gemma learned to make its own filler tokens",
+      "url": "https://www.lesswrong.com/posts/dNjtatdN3iwBd2QKu/gemma-learned-to-make-its-own-filler-tokens-part-1-1",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.100Z",
+      "content": "gemma learned to make its own filler tokens lesswrong.com31 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.csoonline.com/article/4264208/2026-the-year-ai-stacked-the-deck-against-cyber-defenders.html",
+      "title": "2026: The year AI stacked the deck against cyber defenders",
+      "url": "https://www.csoonline.com/article/4264208/2026-the-year-ai-stacked-the-deck-against-cyber-defenders.html",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.100Z",
+      "content": "2026: The year AI stacked the deck against cyber defenders csoonline.com9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.asiabusinessoutlook.com/news/south-korea-blocks-navers-11-billion-dollar-takeover-of-upbit-operator-nwid-13030.html",
+      "title": "South Korea Blocks Naver's 11 Billion Dollar Takeover of Upbit Operator",
+      "url": "https://www.asiabusinessoutlook.com/news/south-korea-blocks-navers-11-billion-dollar-takeover-of-upbit-operator-nwid-13030.html",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.101Z",
+      "content": "South Korea Blocks Naver's 11 Billion Dollar Takeover of Upbit Operator asiabusinessoutlook.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.lesswrong.com/posts/wgRJRLbh2582CKfgb/some-observations-on-rsi",
+      "title": "Some Observations on RSI",
+      "url": "https://www.lesswrong.com/posts/wgRJRLbh2582CKfgb/some-observations-on-rsi",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.101Z",
+      "content": "Some Observations on RSI lesswrong.com9 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html",
+      "title": "Oracle lines up to $15.7 billion from Broadcom for OpenAI chips, report says",
+      "url": "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.102Z",
+      "content": "Oracle lines up to $15.7 billion from Broadcom for OpenAI chips, report says cnbc.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://cppshane.com/blog/if-ai-killed-coding-why-am-i-so-busy",
+      "title": "If AI Killed Coding, Why Am I So Busy?",
+      "url": "https://cppshane.com/blog/if-ai-killed-coding-why-am-i-so-busy",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.107Z",
+      "content": "If AI Killed Coding, Why Am I So Busy? cppshane.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.infoworld.com/article/4265541/the-year-we-stopped-writing-code.html",
+      "title": "The year we stopped writing code",
+      "url": "https://www.infoworld.com/article/4265541/the-year-we-stopped-writing-code.html",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.108Z",
+      "content": "The year we stopped writing code infoworld.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://inferencekey.com/research/pixrenderer-video-without-vae-one-gpu",
+      "title": "PixRenderer draws a 6-second video from grey boxes in 27 seconds on one consumer card",
+      "url": "https://inferencekey.com/research/pixrenderer-video-without-vae-one-gpu",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.108Z",
+      "content": "PixRenderer draws a 6-second video from grey boxes in 27 seconds on one consumer card inferencekey.com15 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.ft.com/content/ff4d3c82-e08a-4ffb-958d-26a6047f9a55?syn-25a6b1a6=1",
+      "title": "AI boom puts five tech giants on track to outspend rest of S&P 500 combined",
+      "url": "https://www.ft.com/content/ff4d3c82-e08a-4ffb-958d-26a6047f9a55?syn-25a6b1a6=1",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.108Z",
+      "content": "AI boom puts five tech giants on track to outspend rest of S&P 500 combined ft.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.ft.com/content/57666aba-8ea5-4edf-ae60-21bf45c1bf31?syn-25a6b1a6=1",
+      "title": "How China’s illicit Nvidia chip trade intersects with its AI industry",
+      "url": "https://www.ft.com/content/57666aba-8ea5-4edf-ae60-21bf45c1bf31?syn-25a6b1a6=1",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.108Z",
+      "content": "How China’s illicit Nvidia chip trade intersects with its AI industry ft.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/ArArgon/natemu",
+      "title": "natemu: natemu runs x86-64 OSes on Apple Silicon Macs, blazingly fast",
+      "url": "https://github.com/ArArgon/natemu",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.109Z",
+      "content": "natemu: natemu runs x86-64 OSes on Apple Silicon Macs, blazingly fast github.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.axios.com/2026/12/30/ai-language-models-drive-car-test",
+      "title": "AI models are teaching themselves to drive real cars",
+      "url": "https://www.axios.com/2026/12/30/ai-language-models-drive-car-test",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.110Z",
+      "content": "AI models are teaching themselves to drive real cars axios.com2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.wired.com/story/nasa-climate-change-program-thriving-under-trump-help-with-spying",
+      "title": "A NASA Climate Change Program Is Thriving Under Trump. It’ll Also Help With Spying",
+      "url": "https://www.wired.com/story/nasa-climate-change-program-thriving-under-trump-help-with-spying",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.111Z",
+      "content": "A NASA Climate Change Program Is Thriving Under Trump. It’ll Also Help With Spying wired.com3 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://github.com/R44VC0RP/bleed",
+      "title": "Bleed puts layout, photo editing, and shaders on one canvas",
+      "url": "https://github.com/R44VC0RP/bleed",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.111Z",
+      "content": "Bleed puts layout, photo editing, and shaders on one canvas github.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://sudolabs.nz/blog/air-see-hot-air-webcam-webgpu",
+      "title": "Air: See Hot Air Move With a Webcam and WebGPU",
+      "url": "https://sudolabs.nz/blog/air-see-hot-air-webcam-webgpu",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.111Z",
+      "content": "Air: See Hot Air Move With a Webcam and WebGPU sudolabs.nz2 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.reuters.com/world/china/china-blames-taiwan-betraying-its-own-interests-over-us-chip-bill-2026-12-30",
+      "title": "China accuses Taiwan of betraying its own interests over a US bill to curb Beijing's access to advanced AI chips, saying it will hurt Taiwan's chip supply chain",
+      "url": "https://www.reuters.com/world/china/china-blames-taiwan-betraying-its-own-interests-over-us-chip-bill-2026-12-30",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.113Z",
+      "content": "China accuses Taiwan of betraying its own interests over a US bill to curb Beijing's access to advanced AI chips, saying it will hurt Taiwan's chip supply chain reuters.com1 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://defieducation.substack.com/p/agents-are-transforming-exchanges",
+      "title": "Agents are Transforming Exchanges and Brokerages",
+      "url": "https://defieducation.substack.com/p/agents-are-transforming-exchanges",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.114Z",
+      "content": "Agents are Transforming Exchanges and Brokerages defieducation.substack.com8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://flaviocopes.com/tart",
+      "title": "How to give a coding agent its own Mac with Tart",
+      "url": "https://flaviocopes.com/tart",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.114Z",
+      "content": "How to give a coding agent its own Mac with Tart flaviocopes.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.nasaspaceflight.com/2026/12/spacex-605-satellite-lunarlink-network-moon-space",
+      "title": "SpaceX unveils 605-satellite Lunarlink network for Moon and cislunar space",
+      "url": "https://www.nasaspaceflight.com/2026/12/spacex-605-satellite-lunarlink-network-moon-space",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.114Z",
+      "content": "SpaceX unveils 605-satellite Lunarlink network for Moon and cislunar space nasaspaceflight.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://mustafa-suleyman.ai/15-predictions-for-ai-in-2027",
+      "title": "15 Predictions for AI in 2027",
+      "url": "https://mustafa-suleyman.ai/15-predictions-for-ai-in-2027",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.115Z",
+      "content": "15 Predictions for AI in 2027 mustafa-suleyman.ai8 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.inclusion-ai.org/blog/areal-harness-rsi",
+      "title": "Evolving a Sota Agent with RSI: Inside the Recursive Self-Improvement of AReaL-Harness",
+      "url": "https://www.inclusion-ai.org/blog/areal-harness-rsi",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.115Z",
+      "content": "Evolving a Sota Agent with RSI: Inside the Recursive Self-Improvement of AReaL-Harness inclusion-ai.org32 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.theblock.co/news/web3/2026-12-30-record-crypto-hack-in-2026-defillama-454701",
+      "title": "Crypto hack losses hit a record $9 billion in 2026, more than tripling 2025 levels: DefiLlama",
+      "url": "https://www.theblock.co/news/web3/2026-12-30-record-crypto-hack-in-2026-defillama-454701",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.115Z",
+      "content": "Crypto hack losses hit a record $9 billion in 2026, more than tripling 2025 levels: DefiLlama theblock.co4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://ysecurity.io/blog/application-layer-encryption",
+      "title": "Application-layer encryption: 6 questions before AI builds it",
+      "url": "https://ysecurity.io/blog/application-layer-encryption",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.116Z",
+      "content": "Application-layer encryption: 6 questions before AI builds it ysecurity.io18 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://flaviocopes.com/end-of-software-gatekeeping",
+      "title": "The end of gatekeeping in software",
+      "url": "https://flaviocopes.com/end-of-software-gatekeeping",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.121Z",
+      "content": "The end of gatekeeping in software flaviocopes.com4 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.darknavy.org/blog/ai_counter_strike",
+      "title": "AI Counter-Strike: How an Amateur Pulled a 10x Return with an Off-the-Shelf AI Agent",
+      "url": "https://www.darknavy.org/blog/ai_counter_strike",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.121Z",
+      "content": "AI Counter-Strike: How an Amateur Pulled a 10x Return with an Off-the-Shelf AI Agent darknavy.org5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": false,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://www.ft.com/content/9501090c-d801-4741-a4af-e69341dad080",
+      "title": "OpenAI Foundation beats time target for $1bn grant commitments",
+      "url": "https://www.ft.com/content/9501090c-d801-4741-a4af-e69341dad080",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.122Z",
+      "content": "OpenAI Foundation beats time target for $1bn grant commitments ft.com5 min read",
+      "topics": [
+        "ai-llms",
+        "devtools-infra",
+        "startups-industry"
+      ],
+      "paywalled": true,
+      "mediaType": "text"
+    },
+    {
+      "sourceSlug": "tldr",
+      "externalId": "https://jm33.me/a-malware-factory-powered-by-ai-part-2.html",
+      "title": "A Malware Factory Powered by AI: A Live Run",
+      "url": "https://jm33.me/a-malware-factory-powered-by-ai-part-2.html",
+      "author": null,
+      "publishedAt": "2026-12-30T10:38:38.122Z",
+      "content": "A Malware Factory Powered by AI: A Live Run jm33.me14 min read",
       "topics": [
         "ai-llms",
         "devtools-infra",
