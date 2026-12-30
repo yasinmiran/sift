@@ -13,7 +13,7 @@ import { notFoundPage } from "./not-found";
 import { NOTIFY_CSS, notifyBlock } from "./notify";
 import { BASE_URL, GOATCOUNTER_URL, page, SITE_DESCRIPTION } from "./page";
 import { SW_SOURCE } from "./sw";
-import { refreshNote, todayScript } from "./today";
+import { REFRESH_CSS, refreshNote, todayScript } from "./today";
 
 interface Digest {
   day: string;
@@ -243,6 +243,11 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
           description: d.description,
           path: `${d.day}.html`,
           type: "article",
+          // The note's sheet goes where its markup goes: the rules named
+          // `.refresh-note` on all 34 documents and dressed the element on the
+          // one page that builds it (443 stripped bytes, 444 raw / 144 gzipped
+          // a page). Same move as the bell's (#494) and the index's (#503).
+          ...(i === 0 ? { styles: REFRESH_CSS } : {}),
           published,
           modified,
           jsonLd: {

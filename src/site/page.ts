@@ -53,7 +53,10 @@ export interface PageMeta {
    * It lands exactly where the notify family used to sit, between the
    * view-time notes and the print block: `.crumbs,.pager,.notify,.today-note`
    * under `@media print` has to stay LATER than `.notify{display:flex}` or
-   * equal specificity hands print the author's flex and the bell prints.
+   * equal specificity hands print the author's flex and the bell prints. The
+   * day page's `REFRESH_CSS` rides the same slot for the same reason from the
+   * other side: `.refresh-note{margin}` has to stay later than `.today-note`'s,
+   * since the note wears both classes and neither selector outranks the other.
    */
   styles?: string;
   footNote?: string;
@@ -178,11 +181,6 @@ mark.pen{background-color:transparent;color:var(--bold);-webkit-box-decoration-b
 .pen-o{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M60 3 C 94 1, 118 11, 117 22 C 116 34, 90 42, 56 41 C 24 40, 2 33, 2 21 C 2 10, 28 2, 76 3' fill='none' stroke='%23d4976a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 100%;padding:.28em .65em;margin:0 .1em;display:inline-block;max-width:100%;line-height:1.2}
 .prose code{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em;background:var(--surface);color:var(--accent);padding:.1em .35em;border:1px solid var(--border);border-radius:4px}
 .today-note{margin:0 0 1.5rem;padding:.85rem 1.1rem;border:1px solid var(--border);border-radius:var(--radius);color:var(--body);font-size:.92rem}
-.refresh-note{margin:1.4rem 0 0;position:relative;overflow:hidden}
-.refresh-note::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-.refresh-note.draining::after{animation:drain 5.5s linear forwards}
-@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.refresh-note.draining::after{animation:none}}
 .today-note strong{color:var(--accent);font-weight:600}
 ${styles ?? ""}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

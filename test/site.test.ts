@@ -1096,6 +1096,37 @@ describe("buildSite", () => {
     }
   });
 
+  // #528 moved the markup and the script and left the sheet behind, so the five
+  // rules named `.refresh-note` on all 34 documents and dressed the element on
+  // one: 443 stripped bytes, 444 raw and 144 gzipped a page, 14,652 raw across
+  // the 33 that can never match. Same move as #494's bell and #503's hero, and
+  // the claim is theirs too: which document gets them. The ordering half is the
+  // shell's and css.test.ts reads it there.
+  it("ships the refresh note's rules on the newest day alone", () => {
+    digest("2026-07-03", "body");
+    digest("2026-07-04", "body");
+    digest("2026-07-05", "body");
+    buildSite(root, out);
+    const newest = readFileSync(join(out, "2026-07-05.html"), "utf8");
+    for (const rule of [
+      ".refresh-note{margin:1.4rem 0 0",
+      ".refresh-note::after{",
+      ".refresh-note.draining::after{animation:drain",
+      "@keyframes drain{",
+      "(prefers-reduced-motion:reduce){.refresh-note.draining::after{animation:none}",
+    ]) {
+      expect(newest, `the newest day lost ${rule}`).toContain(rule);
+    }
+    // The chrome keeps the class the note shares with the index's #today and
+    // 404.html, and only the half that dresses the note travels.
+    for (const file of ["2026-07-03.html", "2026-07-04.html", "index.html", "404.html"]) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file} still ships .refresh-note`).not.toContain(".refresh-note");
+      expect(html, `${file} still ships the drain animation`).not.toContain("drain");
+      expect(html, `${file} lost .today-note`).toContain(".today-note{margin:0 0 1.5rem");
+    }
+  });
+
   it("walks a day page to its neighbours in both directions", () => {
     digest("2026-07-03", "body");
     digest("2026-07-04", "body");

@@ -158,6 +158,28 @@ export function todayScript(): string {
 </script>`;
 }
 
+// The note's own sheet, handed to page() as `styles` by the one day page that
+// builds the block below. It used to sit in the shared chrome, where #528 left
+// it behind when the markup and the script moved to the newest day: 443
+// stripped bytes naming `.refresh-note` on all 34 documents and an element on
+// one of them, 444 raw and 144 gzipped off a day page, 14,652 raw across the 33
+// that can never match it. Same move as the bell's sheet (#494, 1,585 / 356)
+// and the hero and day list (#503, 730 / 145), and the smaller half of the
+// rider #528 took off.
+//
+// Only this half travels. `.today-note` stays in the chrome because the index's
+// `#today` and 404.html both wear it, and `@media print`'s
+// `.crumbs,.pager,.notify,.today-note{display:none}` has to stay later than
+// these rules: the `styles` slot sits between the view-time notes and the print
+// block, so the margin here still beats `.today-note`'s at equal specificity and
+// print still wins the display. The tokens it reads (--accent) are the shell's
+// :root, which every page carries.
+export const REFRESH_CSS = `.refresh-note{margin:1.4rem 0 0;position:relative;overflow:hidden}
+.refresh-note::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.refresh-note.draining::after{animation:drain 5.5s linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.refresh-note.draining::after{animation:none}}`;
+
 // Today's day page is only half a day until the evening run; tell readers
 // when the other half lands. No-op on past days and after the evening drop.
 export function refreshNote(): string {

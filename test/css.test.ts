@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stripCssComments } from "../src/site/css";
 import { NOTIFY_CSS } from "../src/site/notify";
+import { REFRESH_CSS } from "../src/site/today";
 import { page } from "../src/site/page";
 
 // The sheet is inlined in all 34 built documents, so its comments are paid for
@@ -67,7 +68,8 @@ describe("the page shell", () => {
     // The floor tracks the shared chrome, which is what this shell emits, and
     // it moves when a block leaves that chrome for the one page it dresses:
     // the notify family first (#494, 1,705 bytes, 7000 -> 6517), then the
-    // hero and day list (#503, 730 bytes, 6517 -> 5787). Both by a move
+    // hero and day list (#503, 730 bytes, 6517 -> 5787), then the refresh
+    // note's rules (#532, 443 bytes, 5787 -> 5343). All three by a move
     // rather than by the stripper, and the claim under it is the same claim:
     // every named declaration below is still checked. The second half of it
     // is below: a page that does pass styles gets them whole.
@@ -98,6 +100,32 @@ describe("the page shell", () => {
     // either family can match and the shell hands them nothing.
     expect(sheet).not.toContain(".hero");
     expect(sheet).not.toContain(".days");
+    // And the refresh note's, which #528 left in the chrome when the markup it
+    // dresses moved to the newest day: 33 of 34 documents cannot match it.
+    expect(sheet).not.toContain(".refresh-note");
+    expect(sheet).not.toContain("@keyframes drain");
+  });
+
+  // The note wears `today-note refresh-note`, so the two margins meet at equal
+  // specificity and source order is the whole of the tie-break: `.today-note`
+  // is in the chrome and `.refresh-note` arrives as `styles`, which is why the
+  // slot's position carries this block as well as the bell's. Print is the
+  // other end, and it covers the note through `.today-note`.
+  it("lands the note's rules after the chrome's note and before print", () => {
+    const withNote = page(
+      { title: "t", description: "d", path: "x.html", type: "article", styles: REFRESH_CSS },
+      "<main><p id=\"refresh-note\" class=\"today-note refresh-note\" hidden></p></main>",
+    );
+    const noted = /<style>([^]*?)<\/style>/.exec(withNote)?.[1] ?? "";
+    expect(noted).toContain(".refresh-note{margin:1.4rem 0 0");
+    expect(noted).toContain("@keyframes drain{");
+    expect(noted).not.toContain("/*");
+    expect(noted.indexOf(".today-note{")).toBeLessThan(noted.indexOf(".refresh-note{"));
+    expect(noted.indexOf(".refresh-note{")).toBeLessThan(noted.indexOf("@media print{"));
+    expect(
+      noted.indexOf("@media (prefers-reduced-motion:reduce){.refresh-note"),
+    ).toBeLessThan(noted.indexOf("@media print{"));
+    expect(noted).toContain(".crumbs,.pager,.notify,.today-note{display:none}");
   });
 
   it("leaves the body's own comment markers alone", () => {
