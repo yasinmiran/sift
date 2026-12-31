@@ -18,7 +18,15 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     steps:
+      # The event's sha is the tip at run creation, not at run start. A run the
+      # concurrency group holds behind another therefore checks out a base that
+      # other run has already pushed past, and the whole-file json rewrites
+      # below then meet it as a rebase conflict (run 52845585936, 12-30: queued
+      # at 21:40, started 22:05:37, fetched the 21:40 sha 14s after the run
+      # ahead pushed). Take the branch tip at checkout time instead.
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-node@v5
         with:
           node-version: 22
