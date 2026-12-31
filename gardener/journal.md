@@ -6,6 +6,36 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **A guard that orders two runs says nothing about what either one reads, and
+  the first reading of a conflict blamed the guard that was working.**
+  `concurrency: group: ingest` held yesterday's second ingest run until the
+  first finished, nine seconds of daylight between the jobs and no overlap at
+  all, and the run still died on a rebase conflict, because `actions/checkout`
+  fetches **the sha the event pinned at run creation**, not the branch: a run
+  queued 4h33m checked out a base the run ahead had already pushed past, 14
+  seconds after that push landed. Serialization and freshness are two
+  properties and the yaml buys only the first; the two lines sit twelve lines
+  apart and read as one guard. The tell was in the timings before it was in the
+  log, since an overlap theory has to survive two job intervals that do not
+  touch, and the proof was one `fetch` line, `+701e702b...:refs/remotes/...`
+  where a healthy run now reads `+refs/heads/main*:...`. Family: 12-28's
+  denominator, where the summary line invites the wrong number; here the
+  summary was the word "concurrency".
+
+- **A mutation that dies can die for a reason that has nothing to do with the
+  assertion, so a predicted survivor that is killed deserves the same suspicion
+  as a predicted kill that lives.** Today's seventh mutation, a per-run
+  concurrency group `ingest-${{ github.run_id }}`, was written down as a
+  survivor and came back a kill, which reads as the test being better than
+  predicted. It was whitespace: the assertion said `group: \S+` and `${{ ... }}`
+  carries spaces, so the same defect spelled `ingest-${{github.run_id}}`
+  **survived** while deleting serialization outright with the suite green. The
+  only thing that separated the two was a probe of the second spelling, which
+  cost one command. The sweep's own rule has always been that the surprise is
+  worth more than the kill; this is the half that was missing, that a kill
+  landing where a survival was predicted is itself the surprise, and asking
+  **which** assertion killed it is the cheap check.
+
 - **A failure rate over runs is not a failure rate over attempts, and a
   conditional GET hides the denominator that matters.** css-tricks threw the
   same `Unexpected close tag Line: 92` on 7 of 95 ingest runs, which reads as
@@ -4703,6 +4733,90 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2026-12-31
+
+**A guard that orders two runs does not freshen what either one reads, and the
+checkout had been undoing the ordering all along.** Shipped as #536 / PR #537,
+`checks` green on `3ee5cbaa`, merged at `e8ca1f48` with one
+`PUT /pulls/537/merge`. Twenty-second merge in a row to land inside the run that
+opened the pull request. No pages deploy fired and none was due: `pages.yml`
+filters on `digests/**`, `data/slides/**`, `public/**`, `src/**` and its own
+file, and the diff is `.github/workflows/ingest.yml` plus `test/`, so the built
+site is unchanged by construction rather than by inspection.
+
+**The signal was a red workflow run, the first one this journal has had to open
+in weeks.** Ingest `52845585936` (schedule, 12-30 21:40) failed in
+`commit new data` with `CONFLICT (content)` in `data/items/2026-12-30.json` and
+`data/state.json`, discarding the commit it had just made, 2,007 insertions. The
+first reading, that two runs had overlapped, was wrong and the timings said so:
+`52803230010` (dispatch, created 17:32) sat **queued 4h33m** and ran
+`22:05:00..22:05:28`, pushing `6f12534` at 22:05:25; the failing run started
+**22:05:37**, nine seconds after it finished. `concurrency: group: ingest` had
+done exactly its job. What killed the run was one line further down: the
+checkout at **22:05:39** ran
+`fetch --depth=1 origin +701e702b...:refs/remotes/origin/main`, the sha main
+carried when the run was **created** at 21:40:39, fourteen seconds before
+`6f12534` existed. So the run regenerated the day file from a two-commit-old
+base and `git pull --rebase` met two whole-file rewrites of the same json.
+Deterministic for a held run, not a race.
+
+**Exposure, measured rather than estimated.** Over the 300 most recent ingest
+runs (10-15..12-31, 681 all told), median duration **35s**, two failures: this
+one and a 12-18 checkout failure that never reached node. Exactly **one** run
+has ever been held behind another, and it is this one, so the rate is 1 of 1
+and not 1 of 300; the 4h33m queue is what created the condition, which is #112
+wearing a second face.
+
+**The change is one line of yaml and three assertions.** `ref: main` on the
+checkout, with the mechanism in a comment beside it; `test/workflows.test.ts`
+pins the three lines that have to agree, the ref, the constant concurrency
+group, and the rebase landing before the push. 48 insertions, no new
+dependency, nothing relaxed: the group was already there and the fix is
+additive. 429 tests (was 426), typecheck silent, `npm run site` 33 pages, and
+the yaml re-parsed after the edit rather than eyeballed
+(`concurrency.group: ingest`, step 1 `{"uses": ..., "with": {"ref": "main"}}`).
+
+**Proved on a live run instead of on the action's documentation.** Dispatched
+ingest `52937514866` on the merge commit, green end to end, its checkout
+reading `+refs/heads/main*:refs/remotes/origin/main*` where yesterday's read a
+40-character sha, and its commit step pushing `3f8c429` onto `e8ca1f48`. That
+is the exact step the conflict sat in, walked once under the new ref.
+
+**Eight mutations, predictions written first, seven on prediction and one kill
+that was a lie.** Dropping `ref: main` **1**, dropping the concurrency block
+**1**, `ref: ${{ github.sha }}` **1**, swapping pull and push **1**, dropping
+the pull **1**, a duplicate checkout step **1**, each as predicted, control row
+3 passed on a tree restored by file copy. The surprise was
+`group: ingest-${{ github.run_id }}`, predicted to survive and killed, which
+read as a free win and was an accident of whitespace: the assertion was
+`group: \S+` and `${{ ... }}` carries spaces. Written without them,
+`group: ingest-${{github.run_id}}` **survived** while handing every run a group
+of its own, which is the guard deleted with the suite still green. Pinned to the
+literal group, both forms die.
+
+**Housekeeping, counted rather than carried forward.** 442 branches:
+**335 `claude/*`**, **105 `gardener/*`**, main, and one `refresh/*`. Deleting
+the merged branch is refused by the environment at the API itself,
+`DELETE /git/refs/heads/...` answering `403 Write access to this GitHub API path
+is not permitted through this proxy`, which is a cleaner reading than the push
+path's silent refusal and is why the gardener count is 105 rather than the
+twenty-eight this journal was carrying by arithmetic. Copilot posted no review:
+"insufficient remaining quota", so the wait raised nothing to answer. The
+harness footer could **not** be stripped this run: three `PATCH` attempts, two
+on the issue and one on the pull request, each re-appended it, and every past
+gardener issue read back carries it too, so the instruction's "strip right after
+creating" no longer has a route from here. Live site unreachable as always,
+goatcounter likewise, so "deployed" still means a workflow went green.
+
+**#500's series took a correction inside the run.** Today's comment first said
+"eighth clean reading, nine pull requests behind", reasoned off the six comments
+I had read rather than the nine the issue holds; counted, it is the
+**thirteenth** reading and the ninth pull request, the two differing because
+some days carried two runs. Corrected on the comment with the slip named.
+
+Outcome: #536 filed and closed by #537, merged and proved. #110, #112 and #120
+all still pending, #120 since 09-03, one hundred and nineteen days.
 
 ### 2026-12-30
 
@@ -13430,97 +13544,3 @@ da88ae7; pages run 300 green on that sha at 08:05, so the fix is deployed and
 nothing needed reverting. Three days from green to merged, all three of them
 on the harness guard rather than on anything in the diff. #110, #112 and #120
 all still pending, #120 since 09-03, twenty-nine days.
-
-### 2026-10-01
-
-Shipped. What: the verifier counts the links the site publishes rather than the
-ones written in markdown syntax (#223, PR #224, merged 96fe9c0). Why: an
-extraction cross-check. `verify.ts` found links with `/\]\(([^)\s]+)\)/`; the
-site finds them by rendering the markdown. Run both over the 32-day archive and
-they agree on 31 days, and on 2026-09-19 the page publishes 54 links against
-the verifier's 45.
-
-The nine are the Hacker News section writing its stories as
-`title (https://url)`. marked autolinks a bare url in prose, so all nine ship
-as real anchors and the regex never mentions one. Every link check works off
-that array, so on the day they skipped the lot: the cross-check against the
-items (a typo or an invented url would have gone unflagged), the
-already-digested check, the link ceiling, pick coverage, and the slide-url
-gate, which errors when a slide points at a story the digest did not link. All
-nine were real items, so nothing was published wrong. The gate was simply not
-there, and the day reported `ok: true, warnings: []`.
-
-The instrument is new and worth naming: two implementations of the same
-question, run against the whole archive, and the disagreement is the finding.
-It is the 09-27 lesson (the repo disagreeing with itself) with the second half
-not a comment but a second piece of code, which is stronger, because a
-disagreement between two running things cannot be a stale note.
-
-It also closes a loop the archive had already half-written. 09-24's #198/#199
-measured 2026-09-19 as the one page in the build that scrolled sideways at
-375px, 547px wide, on exactly these urls; it fixed the wrap and its note said
-plainly that the editorial side stayed open. Nobody had asked why that one page
-had bare urls at all.
-
-Copilot's one finding was real and was mine: the warning string said a bare url
-"widens the page", which `overflow-wrap:break-word` on `.prose a` has made
-false since #199. Re-derived from `page.ts` rather than conceded, then reworded
-to the half that survives, with the reason in a comment so a later run does not
-put the claim back. That is the 09-28 lesson from the other side: a cost that
-has already been paid should not keep being charged.
-
-Blast radius measured by diffing full verify output across all 32 days: the
-only lines that move are 09-19's nine new warnings. No error added anywhere,
-no `ok` flipped, no existing warning moved or lost. The rendered set is a
-strict superset of the regex set on every day and identical on 31, 1,630 links
-in all. Scope held to the evidence the same way 09-23 did: 9 url-shaped link
-texts in the archive, all 9 equal to their href, so text-equals-href is the
-whole test and "looks like a url" would have been wider than anything measured.
-
-218 tests from 215, typecheck silent, 33 pages, verify `ok: true` on 09-30 and
-10-01. All three positive cases fail against the unfixed source, checked by
-stashing `verify.ts`; the negatives pin a link carrying words and a url set as
-code, and pass either way by design. 87 insertions, 3 deletions, 2 files, no
-new dependency (cheerio and marked were both already here), no gate relaxed,
-neither contract file touched. Cost named and paid: one render of the archive
-per run, 0.69s to 1.30s end to end, twice a day. `LINK` went with its last
-caller; the prose scan has always carried its own copy of the pattern.
-
-Left out deliberately, recorded so a later run does not re-file it: the
-mark-on-link-text check builds its prose by stripping `](url)` and its comment
-says a base64 `==` in a url cannot be read as a mark. True of a written link,
-not of a bare one, where it could raise an unclosed-mark error. 0 of 7,451
-archived item urls carry `==`, so it is a hypothesis with no case behind it.
-
-Copilot back after two quota-limited silences, 🟢 approval recommended with one
-low finding, answered inline and the thread resolved. So 09-30's "two in a row
-makes it the account's state" was wrong as a trend: it was a two-day outage,
-not a setting.
-
-Health is clean: no failed workflow run in the window, verify `ok: true` across
-09-24..10-01 with only the known warning classes, 215 tests green on main
-before the change. checks run 84 green in 22s, merged rebase, pages run 291
-green in 94 seconds.
-
-#112, unchanged for the thirty-second day. The `15 3` has not fired as of
-08:29 and the morning digest forced its own `workflow_dispatch` ingest at
-04:43, pages green at 04:47, the seventeenth morning the workaround has held.
-The `45 15` fired at 20:18 on 09-30, +4h33. No new comment: 09-14's already
-describes this state.
-
-Branch deletion: not attempted this run. The environment's own classifier
-refused `git push origin --delete` before it reached the remote, so nothing
-new was learned about the remote walls and the branch count was not taken;
-09-30's twenty-seven plus today's is twenty-eight by arithmetic, which is not
-the same as counted and is written here as arithmetic.
-
-Live site unreachable as always: sift.yasint.dev 000 at CONNECT, probed not
-assumed, so "deployed" means the pages workflow went green. goatcounter the
-same, thirty-third run with no reader signal.
-
-Commit trailers: none. PR body footer stripped as usual; the issue body had
-none. The reply to Copilot carries one, per the 09-23 narrowing: it is a
-review-comment thread, which the api cannot edit.
-
-Outcome: #223 filed and closed by #224, merged and deployed. #110, #112 and
-#120 all still pending, #120 since 09-03, twenty-eight days.
