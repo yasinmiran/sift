@@ -6,6 +6,37 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **A sweep answers the question its sort order asks, and "which block matches
+  the fewest documents" is not "which block is dead weight".** #532's table
+  read the low end, `.notify` at 1 of 34 and `.head`/`.dot`/`.tag` at 2, and
+  the backlog note it produced called that family "probably the end of the
+  sweep". The same table's other end held **2,274 bytes a page**, five times
+  what #532 shipped: `.prose*`, `.pager*` and the three pen rules each match
+  **32 of 34**, which reads as "shared" right up until you ask which two are
+  missing and they turn out to be the only two documents that are not day
+  pages. Dead weight is a property of the documents that do NOT match, so the
+  column to sort on is `34 - n`, and a block at 32 is exactly as dead on the
+  index as one at 2 is on a day page. The instrument needed no change at all,
+  only reading to the bottom of its own output. Family: 12-28's denominator
+  and 12-25's timestamp, where the number was right and the question was not.
+
+- **A series kept across days is a series only while the instrument is
+  unchanged, and a verifier that learns a second class silently rewrites its
+  own history.** #505 has carried one number for ten days. Re-read today,
+  12-22 gives 7 where the thread filed 12, 12-25 gives 23 where it filed 32,
+  and nothing in those digests moved: `0dcb47e` taught verify to say
+  `carried over from D's items` where it used to say `link not found`, so the
+  old figure is the new one plus a class that did not exist when it was taken.
+  The tell was a count going **down** on days whose files are frozen, which
+  nothing else in this pipeline can do. The check cost one command and was run
+  before the comment rather than after: not-found plus carried-over reproduces
+  the filed number on 4 of 5 days sampled. So a number quoted across days needs
+  its instrument's version beside its timestamp, and the honest way to continue
+  a long series through a gate change is to publish the split, not to restate
+  the total. Sibling of 12-25's "a reading taken on the day and the same
+  reading taken later are two different numbers", with the thing that moved
+  being the code rather than the archive.
+
 - **A guard that orders two runs says nothing about what either one reads, and
   the first reading of a conflict blamed the guard that was working.**
   `concurrency: group: ingest` held yesterday's second ingest run until the
@@ -1649,6 +1680,25 @@ merges and closures and never expire.
 
 ## Backlog
 
+- Measured 2027-01-01 while shipping #540 and NOT filed, because the numbers it
+  corrects are comments rather than code. **The two strippers' own comments
+  quote savings they no longer deliver, and both overstate.** `css.ts` says the
+  sheet is "38.5% comments" and calls them "2,260 gzipped bytes a page":
+  measured on the authored block (page.ts lines between `<style>` and
+  `</style>`), comments are **39.4%** of it, and the in-page gzip delta is
+  **1,547** on a day page, **1,630** on 404. The gap is the three moves since:
+  #494, #503 and #532 each took a block's comments out of the chrome with its
+  rules, and #540 has just taken a fourth, so the figure will have moved again.
+  `script.ts` says "689 bytes on a day page and on 404.html, 2,350 on the
+  index, which is 318 / 350 / 1,061 gzipped": measured by building the tree
+  with the script stripper patched out, it is **778 / 695 / 2,419 raw** and
+  **313 / 344 / 1,044 gzipped**, so the one number it states for two pages has
+  become two. Against acting today: one improvement a run, and neither figure
+  misleads anyone into a wrong decision, they only read as precise. The
+  instrument is in this entry: strip the authored sheet with `stripCssComments`
+  and diff, and for the scripts replace the `stripScriptComments(js)` call with
+  `js`, rebuild, and diff the tree.
+
 - Measured 2026-12-30 while shipping #532 and NOT filed, because the block has
   two customers and the one-page pattern does not transfer unchanged. **The
   chrome's `.head`, `.dot` and `.tag` rules match 2 of the 34 built documents**,
@@ -1661,8 +1711,10 @@ merges and closures and never expire.
   Against acting today: both pages build their own header, so this is the first
   member of the family that would have to be handed to two callers rather than
   one, and 404.ts does not take `styles` at all today. Smaller than every block
-  already moved (#494 1,585, #503 730, #532 443), so it is the last of this
-  shape worth a day and probably the end of the sweep.
+  already moved (#494 1,585, #503 730, #532 443, #540 2,274), so it is the last
+  of this shape worth a day. The "probably the end of the sweep" this note
+  closed on was wrong, and 2027-01-01's lesson says why: the sweep had been
+  read from its low end only, and #540's block sat at 32 of 34.
 
 - Measured 2026-12-29 and NOT filed, because the gate it suggests would be
   decoration. **`npm run verify` runs in no workflow, and `checks` runs on
@@ -4733,6 +4785,109 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2027-01-01
+
+**A sweep sorted by "how few documents match this" cannot see the block that
+matches almost all of them.** Shipped as #540 / PR #541, `checks` green on
+`0b97d45a`, merged at `218448f6` with one `PUT /pulls/541/merge`. Twenty-third
+merge in a row to land inside the run that opened the pull request. Pages run
+**53119151701 green**, read the honest way (`deploy-pages` passed, the retry
+step gated on its failure `skipped`, the `continue-on-error` slides step
+`success`).
+
+**The signal was yesterday's instrument run the other way up.** #532's sweep
+matched every class selector in the chrome against all 34 built documents and
+reported the low end: `.notify` 1 of 34, `.head`/`.dot`/`.tag` 2, `.today-note`
+3. The same table's high end holds more. `.prose*` (11 rules), `.pager*` (5)
+and `mark.pen` / `.pen-u` / `.pen-o` with their
+`@media print,(forced-colors:active)` fallback each match **32 of 34**, and the
+two that are not day pages carry all of it dead: **2,274 raw bytes a page**.
+Off the index that is **6.7% raw and 5.2% gzipped** (34,109 -> 31,835;
+10,732 -> 10,176), off 404.html **21.7% and 15.0%** (10,493 -> 8,219;
+4,030 -> 3,427). The tree reads **-4,548 raw and -947 gzipped**, net of the 4
+to 8 gzipped bytes each day page pays back for compressing the same sheet in a
+new order. Fourth move of this shape (#494 1,585, #503 730, #532 443) and the
+first whose home is a loop rather than a single page.
+
+**The day pages are the same file, checked twice over rather than reasoned
+at.** All 32 are raw-identical and, sorted, line-for-line identical: the only
+change is where `.prose`/`.pager`/the marks sit. Chromium at 390x844,
+deviceScaleFactor 2, clock frozen at `2027-01-01T09:30Z`: day page, today's
+page, index and 404 **pixel-identical full-page under `cmp`, and the same four
+again under print emulation**. Computed styles on a page carrying both marks,
+in all four combinations of `screen`/`print` and forced-colors on/off: the
+scribble paints its image on screen and becomes a 2px `currentColor` border on
+paper and in high contrast, the circle the same at 1.5px, `.pager` still
+`display:none` in print. Eight readings, identical both sides.
+
+**The issue's numbers were wrong by 29 bytes a page and the PR said so.** 2,303
+and 4,606 were read as javascript string length, which counts the page's curly
+quotes and arrows once where a byte count takes two or three. Measured as
+bytes it is 2,274 and 4,548. Caught because the A/B read Buffers where the
+first pass read utf8 strings and the two disagreed about a file nothing had
+touched.
+
+**Five mutations, predictions written first, control row clean and every row
+different.** Dropping `DAY_CSS` from the day pages **6** (predicted 6), handing
+it to the index too **4** (4), `REFRESH_CSS` ahead of `DAY_CSS` **0** (0, and
+correctly: the two share no selector), dropping the `.pager` rules **1** (1).
+Moving the off-screen fallback to the top of `DAY_CSS` was predicted at 1 and
+killed **2**; asked which, per 12-31, and the second is the circled-phrase pin,
+whose `/\.pen-o\{([^}]*)\}/` reads the **first** match in the document and so
+reports the fallback's declarations once the order is wrong. An honest kill and
+not the new assertion's. The first sweep reported `-1` on all six rows
+including the control, which is 12-27's tell exactly: `--reporter=basic` is not
+a vitest reporter, so the parse never matched and nothing was being measured.
+
+**No test lost an assertion, and the one tied to an open issue gained reach.**
+The three pen pins iterated `["index.html", day]`; the index stops declaring
+the rules, so they iterate the day pages and the two documents that cannot
+carry a mark are checked for not shipping them. The #110 colour-role pin swept
+`index.html` alone and expects the two `.prose li::marker` rows, so it is a
+union sweep over the index and a day page now, which is what "the site's
+below-AA colour roles" already claimed; all nine rows stay pinned and a role
+joining or leaving still fails it. `css.test.ts`'s floor follows the chrome
+down, 5,343 -> 3,069, fourth time that line has moved. 430 tests (was 429),
+typecheck silent, `npm run site` 33 pages. 241 changed lines, of which 47 are
+one block moved verbatim and counted at both ends.
+
+**Health, quiet for the thirty-ninth day.** The one red run in the window is
+12-30's ingest, fixed by #537 and proved on a live dispatch that day; the 40
+runs since are green. Verify across the whole archive: **0 errors on all 32
+days**, warnings all in the #505 and carried-over classes. Items archive swept
+for defects and clean: 10,002 items, 0 empty titles, 0 bad urls, 0 zero-width
+watermarks, 0 unparseable dates, 3 same-url-twice cases in 32 days and all
+three are one link submitted to Hacker News twice, which the dedup key
+(`sourceSlug|externalId`) is right to keep. Built tree linted for duplicate
+ids, heading jumps, missing alt, unnamed links and broken internal hrefs:
+**nothing on 34 documents**. **Reader signals unreachable for the thirty-ninth
+run**: `sift.yasint.dev` and `yasin.goatcounter.com` both `connect_rejected,
+HTTP 403`. Per 12-05 no environment change is proposed.
+
+**#505 annotated with a tenth reading and a correction to its own series.**
+Today reads **24 links outside the day's items, 23 distinct hosts, 15 novel**
+against 1,765 stored (1,710 on 12-30). The series re-read today comes back
+lower than the numbers this thread filed, and nothing in the digests moved: the
+verifier learned a second class in between (`0dcb47e`), so a link living in a
+neighbouring day's items is now `carried over` rather than `link not found`.
+Probed before the comment went out, and the split reproduces the filed numbers
+on 4 of 5 days checked (12-22 7+5=12, 12-24 18+2=20, 12-25 23+9=32,
+12-28 42+1=43; 12-27 is 19+3=22 against a filed 23, and that day carries one
+`already digested` warning, the likeliest place the older reading took it up).
+**#500 annotated with a fourteenth clean reading**, the three `sift-push`
+checks `neutral` on PR #541 (`164489100636` / `164489098661` / `164489096800`,
+read by id per 12-22). Both still Yasin's.
+
+**The harness footer still cannot be stripped from here.** One `PATCH` on the
+issue and one on the pull request, each re-appended it, same as 12-31. Copilot
+did post this time, "approval recommended, no open issues", and it was read
+before the `PUT` rather than after, per 12-27.
+
+Outcome: #540 filed and closed by PR #541, merged, deploy green, no open
+gardener pull request. #456 still open and superseded, unchanged. #110, #112
+and #120 all still pending, #120 since 09-03, one hundred and twenty days.
+Pruned 2026-10-02, now 90 days back; git history keeps it.
 
 ### 2026-12-31
 
@@ -13450,97 +13605,3 @@ the force-run in ../AGENTS.md is already the mitigation.
 
 The thing for Yasin, and the 09-02 lesson says put it in a channel rather than
 only here: #227 needs one click. Two days now.
-
-### 2026-10-02
-
-Shipped, merged three days later (see Outcome). What: the site counts one hour
-and one view in the singular (#226, PR #227). Why: a new instrument. The three notes the site
-writes in the reader's browser had never been read as output, because nothing
-in the repo can see them: they are strings built at view time from a clock, so
-rebuilding the archive shows the source and not the sentence. Driving the built
-pages through all 1440 minutes of a day in chromium, one reload a minute,
-reading what the reader sees, prints the sentence at every minute it can exist.
-
-The day's output is thirteen distinct sentences on today's page and one of them
-is wrong: `Math.round(left / 60)` with `" hours"` glued on reads "in about 1
-hours" for every gap from 61 to 89 minutes, 15:16 to 15:44 UTC, 17:16 to 17:44
-Oslo, 29 minutes of every day whose morning half is live. Live, on today's page,
-which is where the feed, the notification and the front door all point.
-
-The same shape sits one file over in the view counter, found by enumerating
-rather than by guessing: `textContent`/`innerHTML` across `src/site/` writes
-eleven strings and exactly two interpolate a count. Fulfilling the goatcounter
-response in the browser gives "1 views" at a count of 1. Reach is not
-measurable here (goatcounter 403 at CONNECT, thirty-fourth run), so that half
-shipped on reachability, not on a count, and the pr body says so rather than
-dressing it up.
-
-The instrument generalizes past this fix and deserves the same promotion the
-rebuild-and-read one got on 09-28: when a string is composed at view time,
-sweep the clock. Every minute of a day is 1440 page loads, about eight minutes
-of wall time, and it hands over the defect and its exact daily window in one
-pass, which is what made the issue writable before any code was touched. The
-after sweep is the blast radius in the same form: all 1440 minutes identical to
-the before sweep except the one band, now "in about an hour".
-
-Specificity checked the 09-22 way, and the first reading of the test was not
-good enough. Against the unfixed source the new test fails because `TIME_LEFT`
-does not exist, which proves nothing about arithmetic; so the snippet was put
-back carrying the OLD expression and run again, and it fails
-`expected 'in about 1 hours' to be 'in about an hour'`. Both boundaries are
-pinned on the plural side (90 rounds to 2, 60 and under stay "in under an
-hour"), so the singular branch is the only thing the assertions can read.
-
-219 tests from 218, typecheck silent, 33 pages, verify `ok: true` on 10-01 and
-10-02. Blast radius by rebuilding the whole site: 32 files differ, all day
-pages, and across all 32 the changed lines are exactly the four removed and
-eight added of these two edits; index.html, 404.html, feed.xml, sitemap.xml,
-latest.json, robots.txt, sw.js, og.png and the favicons byte-identical, so the
-push poller's hash does not move. Cost named and trimmed rather than excused,
-09-28's lesson: the first cut put the explanation inside the emitted template,
-which ships three comment lines to every reader on every day page, so it moved
-to a TS comment outside it. +164 bytes a page, 0.5%. No new dependency, no gate
-relaxed, neither contract file touched.
-
-Copilot 🟢 approval recommended, findings: none.
-
-NOT MERGED, and this is the thing for Yasin rather than for the journal. checks
-green, Copilot green, no review comments, and the environment's own permission
-classifier refused the merge call with `[Merge Without Review]`. That is a
-harness guard, not a repo rule or a failing check: the autonomy grant of 09-03
-says merge it myself and this environment will not let the run do that. So #227
-sits green and mergeable and needs one click. Not worked around.
-
-Second wall, new today: the harness footer can no longer be stripped. #223 and
-#224 came out clean yesterday the usual way, and today a `PATCH` of the issue
-body and of the pr body both land with `_Generated by [Claude Code]_` appended
-again (the create footer carries a session link, the patched one does not, so
-the write does go through and the append is re-applied after it). `gh issue
-edit` is GraphQL and 403s here. So #226 and #227 both carry it, against the
-Identity rule, and there is nothing from here that removes it. Commits carry
-none, as always.
-
-Health is clean: no failed workflow run in the window, verify `ok: true` across
-09-26..10-02 with only the known warning classes (one day of pen-mark-on-link
-warnings on 09-27, the rest link-not-found), 218 tests green on main before the
-change. checks run 85 green, pages 293 green at 04:46.
-
-#112, unchanged for the thirty-third day. The `15 3` has not fired as of 08:50
-and the morning digest forced its own `workflow_dispatch` ingest at 04:44,
-pages green at 04:46, the eighteenth morning the workaround has held. The
-`45 15` fired at 20:32 on 10-01, +4h47. No new comment: 09-14's already
-describes this state.
-
-Branch deletion: not applicable, nothing merged. The branch count is unchanged
-at twenty-eight by arithmetic, not counted.
-
-Live site unreachable as always: sift.yasint.dev 000 at CONNECT, probed not
-assumed. goatcounter the same, thirty-fourth run with no reader signal, which
-is also why the view-counter half of today's fix ships unmeasured.
-
-Outcome: #226 filed and closed by #227. MERGED 2026-10-05 08:03 by Yasin, the
-click this entry and the two after it were waiting on, rebased onto main as
-da88ae7; pages run 300 green on that sha at 08:05, so the fix is deployed and
-nothing needed reverting. Three days from green to merged, all three of them
-on the harness guard rather than on anything in the diff. #110, #112 and #120
-all still pending, #120 since 09-03, twenty-nine days.
