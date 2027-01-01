@@ -113,6 +113,66 @@ function pager(earlier?: string, later?: string): string {
   }</nav>`;
 }
 
+// The day page's own sheet. `.prose` dresses what renderMarkdown emits,
+// `.pager` the nav below it and the three pen rules the marks inside it: all
+// of it answers markup this loop builds and nothing else does, so the chrome
+// was handing 2,274 raw bytes to index.html and the same to 404.html, where
+// no element can match a line of it: 6.7% raw and 5.2% gzipped off the index,
+// 21.7% and 15.0% off 404.html, the page pages serves for every missing path.
+// The tree reads -4,548 raw and -947 gzipped, net of the 4 to 8 gzipped bytes
+// each day page pays back for compressing its sheet in a new order (raw is
+// identical there, the same lines in a different place). Fourth move of this shape (#494's bell
+// 1,585, #503's hero 730, #532's refresh note 443) and the first to read the
+// high end of the sweep rather than the low: a block can be dead on two
+// documents and alive on thirty-two. (#540)
+//
+// Order inside the const is the order it had in the chrome, which the pen
+// fallback needs: `@media print,(forced-colors:active)` has to arrive after
+// the `.pen-u`/`.pen-o` backgrounds it blanks. Order outside it is the
+// `styles` slot's, documented at the slot in page.ts: after `.today-note`,
+// before the print block.
+const DAY_CSS = `.pager{display:flex;gap:1.5rem;margin:3.5rem 0 0;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.95rem}
+.pager a{display:flex;flex-direction:column;gap:.15rem}
+.pager .later{margin-left:auto;text-align:right}
+.pager .mono{color:var(--body);transition:color .2s}
+.pager a:hover .mono{color:var(--accent-hover)}
+.prose{margin-top:2rem;line-height:1.72}
+.prose p{margin:1.5em 0}
+.prose a{border-bottom:1px dotted var(--faint);transition:color .2s,border-color .2s}
+.prose a:hover{border-bottom-color:var(--accent)}
+.prose h2{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.35rem;margin:2.2rem 0 .6rem;color:var(--text);letter-spacing:-.01em}
+.prose li{margin:.45rem 0}
+.prose ul li::marker{color:var(--faint)}
+.prose ol li::marker{color:var(--muted)}
+.prose strong{color:var(--bold)}
+.prose blockquote{margin:1rem 0;padding:.5rem 1rem;border-left:2px solid var(--accent);color:var(--bold)}
+/* 8 of the month's 39 marks wrap at 320px, 3 at 1280. Sliced (the initial
+   value) one image spans the whole inline box and each line gets a piece:
+   half an ellipse, or a flat stretch of the scribble. Cloned, every line
+   gets the mark, and the off-screen border below closes on each. */
+mark.pen{background-color:transparent;color:var(--bold);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pen-u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 20 4, 38 10, 58 7 S 95 9, 117 5' fill='none' stroke='%23d4976a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% .5em;background-position:0 103%;padding-bottom:.1em}
+/* Clone is right for the scribble and wrong for a closed shape: each line
+   fragment gets its own complete ellipse, so one circled phrase reads as two
+   ovals around two half-phrases, and the print border draws two pills. An
+   inline-block is one box however many lines it takes, so clone never has to
+   decide and the ellipse stretches around the wrapped phrase instead. Capped
+   at the measure, because a circle that cannot break scrolls the page the
+   moment text is enlarged: 11-21's 30-character circle ran off the edge at
+   150% text zoom and 576px wide in a 320px viewport at 200%. The explicit
+   line-height keeps the one-line case the size it was. */
+.pen-o{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M60 3 C 94 1, 118 11, 117 22 C 116 34, 90 42, 56 41 C 24 40, 2 33, 2 21 C 2 10, 28 2, 76 3' fill='none' stroke='%23d4976a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 100%;padding:.28em .65em;margin:0 .1em;display:inline-block;max-width:100%;line-height:1.2}
+.prose code{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em;background:var(--surface);color:var(--accent);padding:.1em .35em;border:1px solid var(--border);border-radius:4px}
+/* The pen marks are background images, so the two surfaces that are not a
+   screen both drop them and the one phrase a day is meant to stop on reads
+   as ordinary text: chrome prints backgrounds off, and forced-colors
+   repaints to the reader's own two colours. currentColor is already the
+   re-inked --bold on paper and the system text colour in high contrast, so
+   the scribble becomes a rule and the circle an outline, no new hex. */
+@media print,(forced-colors:active){
+.pen-u{background-image:none;border-bottom:2px solid currentColor}
+.pen-o{background-image:none;border:1.5px solid currentColor;border-radius:1.2em}
+}`;
 
 // The hero and the day list are this page's and nobody else's: build.ts emits
 // `.hero` and `.days` on the index alone, and site.test.ts has asserted that
@@ -243,11 +303,14 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
           description: d.description,
           path: `${d.day}.html`,
           type: "article",
-          // The note's sheet goes where its markup goes: the rules named
-          // `.refresh-note` on all 34 documents and dressed the element on the
-          // one page that builds it (443 stripped bytes, 444 raw / 144 gzipped
-          // a page). Same move as the bell's (#494) and the index's (#503).
-          ...(i === 0 ? { styles: REFRESH_CSS } : {}),
+          // Both sheets go where their markup goes: DAY_CSS on every day page,
+          // because every day page carries the prose, the pager and possibly a
+          // mark; REFRESH_CSS on the newest alone, because only it builds the
+          // note (443 stripped bytes, 444 raw / 144 gzipped a page). Same move
+          // as the bell's (#494) and the index's (#503). REFRESH_CSS stays
+          // last: `.refresh-note{margin}` has to beat `.today-note{margin}` at
+          // equal specificity, and nothing in DAY_CSS names either.
+          styles: i === 0 ? `${DAY_CSS}\n${REFRESH_CSS}` : DAY_CSS,
           published,
           modified,
           jsonLd: {

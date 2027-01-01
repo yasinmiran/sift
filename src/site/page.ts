@@ -140,11 +140,6 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2.1rem;letter-
 .mono{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em}
 .meta{color:var(--muted);font-size:.9rem;margin:.15rem 0 0}
 .crumbs{margin:0 0 2rem}
-.pager{display:flex;gap:1.5rem;margin:3.5rem 0 0;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.95rem}
-.pager a{display:flex;flex-direction:column;gap:.15rem}
-.pager .later{margin-left:auto;text-align:right}
-.pager .mono{color:var(--body);transition:color .2s}
-.pager a:hover .mono{color:var(--accent-hover)}
 .byline{font-size:.9rem;color:var(--muted)}
 .byline a{color:var(--body)}
 .feed{font-size:.9rem}
@@ -153,35 +148,20 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2.1rem;letter-
 .foot-note a{color:var(--muted);text-decoration:underline dotted var(--faint);text-underline-offset:2px}
 a{color:var(--accent);text-decoration:none;transition:color .2s}
 a:hover{color:var(--accent-hover)}
-.prose{margin-top:2rem;line-height:1.72}
-.prose p{margin:1.5em 0}
-.prose a{border-bottom:1px dotted var(--faint);transition:color .2s,border-color .2s}
-.prose a:hover{border-bottom-color:var(--accent)}
-.prose h2{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.35rem;margin:2.2rem 0 .6rem;color:var(--text);letter-spacing:-.01em}
-.prose li{margin:.45rem 0}
-.prose ul li::marker{color:var(--faint)}
-.prose ol li::marker{color:var(--muted)}
-.prose strong{color:var(--bold)}
-.prose blockquote{margin:1rem 0;padding:.5rem 1rem;border-left:2px solid var(--accent);color:var(--bold)}
-/* 8 of the month's 39 marks wrap at 320px, 3 at 1280. Sliced (the initial
-   value) one image spans the whole inline box and each line gets a piece:
-   half an ellipse, or a flat stretch of the scribble. Cloned, every line
-   gets the mark, and the off-screen border below closes on each. */
-mark.pen{background-color:transparent;color:var(--bold);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.pen-u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 20 4, 38 10, 58 7 S 95 9, 117 5' fill='none' stroke='%23d4976a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% .5em;background-position:0 103%;padding-bottom:.1em}
-/* Clone is right for the scribble and wrong for a closed shape: each line
-   fragment gets its own complete ellipse, so one circled phrase reads as two
-   ovals around two half-phrases, and the print border draws two pills. An
-   inline-block is one box however many lines it takes, so clone never has to
-   decide and the ellipse stretches around the wrapped phrase instead. Capped
-   at the measure, because a circle that cannot break scrolls the page the
-   moment text is enlarged: 11-21's 30-character circle ran off the edge at
-   150% text zoom and 576px wide in a 320px viewport at 200%. The explicit
-   line-height keeps the one-line case the size it was. */
-.pen-o{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M60 3 C 94 1, 118 11, 117 22 C 116 34, 90 42, 56 41 C 24 40, 2 33, 2 21 C 2 10, 28 2, 76 3' fill='none' stroke='%23d4976a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 100%;padding:.28em .65em;margin:0 .1em;display:inline-block;max-width:100%;line-height:1.2}
-.prose code{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em;background:var(--surface);color:var(--accent);padding:.1em .35em;border:1px solid var(--border);border-radius:4px}
 .today-note{margin:0 0 1.5rem;padding:.85rem 1.1rem;border:1px solid var(--border);border-radius:var(--radius);color:var(--body);font-size:.92rem}
 .today-note strong{color:var(--accent);font-weight:600}
+/* The day page's own sheet arrives here, through the slot: .prose, .pager and
+   the pen marks dress markup only build.ts's day loop emits, so the index and
+   404.html were carrying 2,274 raw bytes each that nothing on them could
+   match (DAY_CSS in build.ts, #540). Two ordering facts it relies on and this
+   slot keeps: .prose/.pager arrive AFTER .today-note, which is safe because
+   no element is inside both (.today-note is the index's #today, 404's #why
+   and the day page's #refresh-note, all outside .prose), and they arrive
+   BEFORE the print block below, which is what lets its display:none row
+   still beat .pager{display:flex} at equal specificity.
+   The print block keeps naming .pager and .prose code on purpose: it is one
+   five-selector rule shared with :root, body, .crumbs, .notify and
+   .today-note, and splitting it to save thirty bytes buys ordering risk. */
 ${styles ?? ""}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* Paper is the surface the palette cannot carry: chrome prints with
@@ -201,16 +181,6 @@ body{max-width:none;padding:0;background:none}
 body::before{display:none}
 .crumbs,.pager,.notify,.today-note{display:none}
 .prose code{background:none}
-}
-/* The pen marks are background images, so the two surfaces that are not a
-   screen both drop them and the one phrase a day is meant to stop on reads
-   as ordinary text: chrome prints backgrounds off, and forced-colors
-   repaints to the reader's own two colours. currentColor is already the
-   re-inked --bold on paper and the system text colour in high contrast, so
-   the scribble becomes a rule and the circle an outline, no new hex. */
-@media print,(forced-colors:active){
-.pen-u{background-image:none;border-bottom:2px solid currentColor}
-.pen-o{background-image:none;border:1.5px solid currentColor;border-radius:1.2em}
 }
 </style>
 </head>
