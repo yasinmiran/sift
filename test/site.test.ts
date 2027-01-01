@@ -587,6 +587,37 @@ describe("buildSite", () => {
     expect(day).toContain(".pen-o{");
   });
 
+  // The documents a pen mark can reach, and the two it cannot: the marks are
+  // rendered by renderMarkdown into a day page's .prose and nowhere else.
+  const MARKED = ["2026-07-04.html"];
+  const UNMARKED = ["index.html", "404.html"];
+
+  // The rest of DAY_CSS travels the same way the marks do. `.prose` dresses
+  // what renderMarkdown emits and `.pager` the nav under it, so the two
+  // documents that are not day pages were carrying both families dead: the
+  // whole block is 2,274 raw bytes a page, 6.7% of index.html and 21.7% of
+  // 404.html, the page github serves for every missing path (#540).
+  it("ships the prose and pager rules to day pages and to nothing else", () => {
+    digest("2026-07-04", "## Section\n\n- [story](https://example.com/a) why");
+    buildSite(root, out);
+    for (const file of MARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: no .prose rules for the digest it renders`).toContain(".prose{");
+      expect(html, `${file}: no .pager rules for the nav it builds`).toContain(".pager{");
+      // Source order is the whole of the tie-break against the chrome's note
+      // and against print, so both ends are pinned rather than commented.
+      expect(html.indexOf(".today-note{"), `${file}: the day block outruns the chrome's note`)
+        .toBeLessThan(html.indexOf(".prose{"));
+      expect(html.indexOf(".pager{"), `${file}: the day block outruns the print block`)
+        .toBeLessThan(html.indexOf("@media print{"));
+    }
+    for (const file of UNMARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: ships .prose and has no prose`).not.toContain(".prose{");
+      expect(html, `${file}: ships .pager and has no pager`).not.toContain(".pager{");
+    }
+  });
+
   // A mark that wraps is still one mark. box-decoration-break's initial
   // `slice` lays the background out once across the whole inline box and
   // gives each line the piece that falls in it: 8 of the month's 39 marks
@@ -596,10 +627,17 @@ describe("buildSite", () => {
   // the underline and the circle cannot drift apart; it is also what closes
   // the print and forced-colors border, which slice draws at the two ends of
   // the box rather than around each fragment.
+  //
+  // #540 moved the three pen rules out of the chrome and into DAY_CSS, so the
+  // documents that declare them are the day pages, the only ones that can
+  // carry a mark. MARKED and UNMARKED below are that split: every assertion
+  // this file made about the rule still runs, on the pages that have it, and
+  // the two that no longer do are checked for not having it rather than
+  // dropped from the sweep.
   it("gives a wrapped pen mark the whole scribble on every line it takes", () => {
     digest("2026-07-04", "a ==big deal== and ((circled)) figure");
     buildSite(root, out);
-    for (const file of ["index.html", "2026-07-04.html"]) {
+    for (const file of MARKED) {
       const html = readFileSync(join(out, file), "utf8");
       const shared = /mark\.pen\{([^}]*)\}/.exec(html)?.[1];
       expect(shared, `${file}: no shared mark.pen rule`).toBeDefined();
@@ -616,6 +654,10 @@ describe("buildSite", () => {
       expect(html, `${file}: something sets box-decoration-break back`).not.toMatch(
         /box-decoration-break:(?!clone)/,
       );
+    }
+    for (const file of UNMARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: ships mark.pen and has no mark to wear it`).not.toMatch(/mark\.pen\{/);
     }
   });
 
@@ -634,7 +676,7 @@ describe("buildSite", () => {
   it("keeps a circled phrase in one box so its ellipse is drawn once", () => {
     digest("2026-07-04", "a ==big deal== and ((circled)) figure");
     buildSite(root, out);
-    for (const file of ["index.html", "2026-07-04.html"]) {
+    for (const file of MARKED) {
       const html = readFileSync(join(out, file), "utf8");
       const circle = /\.pen-o\{([^}]*)\}/.exec(html)?.[1];
       expect(circle, `${file}: no .pen-o rule`).toBeDefined();
@@ -657,6 +699,12 @@ describe("buildSite", () => {
         /\.pen-o\{[^}]*max-width:(?!100%)/,
       );
     }
+    for (const file of UNMARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: ships the pen rules and has no mark to wear them`).not.toMatch(
+        /\.pen-[uo]\{/,
+      );
+    }
   });
 
   // A pen mark is a background image and nothing else, so both surfaces that
@@ -667,7 +715,7 @@ describe("buildSite", () => {
   it("gives the pen marks ink that survives print and forced colors", () => {
     digest("2026-07-04", "a ==big deal== and ((circled)) figure");
     buildSite(root, out);
-    for (const file of ["index.html", "2026-07-04.html"]) {
+    for (const file of MARKED) {
       const html = readFileSync(join(out, file), "utf8");
       const block = /@media print,\(forced-colors:active\)\{([^]*?)\n\}/.exec(html);
       expect(block, `${file}: no off-screen block for the pen marks`).not.toBeNull();
@@ -682,6 +730,18 @@ describe("buildSite", () => {
           /border[^:]*:[^;]*currentColor/,
         );
       }
+      // The fallback has to arrive after the backgrounds it blanks, which is
+      // an ordering DAY_CSS now owns end to end rather than the chrome.
+      expect(
+        html.indexOf(".pen-u{background-image:url"),
+        `${file}: the off-screen fallback lands before the ink it blanks`,
+      ).toBeLessThan(html.indexOf("@media print,(forced-colors:active){"));
+    }
+    for (const file of UNMARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: ships the off-screen pen block with no pen`).not.toContain(
+        "@media print,(forced-colors:active){",
+      );
     }
   });
 
@@ -1009,11 +1069,23 @@ describe("buildSite", () => {
   it("holds the site's below-AA colour roles to the set #110 is open on", () => {
     digest("2026-07-04", "body");
     buildSite(root, out);
-    const roles = colourRoles(readFileSync(join(out, "index.html"), "utf8"));
+    // The union of the two sheets the site ships, not the index alone: #540
+    // moved the .prose rules to the day pages, so an index-only sweep would
+    // stop seeing the two marker rows below and read as a clean result. The
+    // set this pins is "the site's below-AA colour roles", and the site is
+    // both documents; a role is counted once however many pages declare it.
+    const roles = [...MARKED, "index.html"].flatMap((file) =>
+      colourRoles(readFileSync(join(out, file), "utf8")),
+    );
+    const seen = new Set<string>();
+    const site = roles.filter((role) => {
+      const key = `${role.selector} ${role.token}`;
+      return seen.has(key) ? false : (seen.add(key), true);
+    });
     // A parse that stops matching would report an empty set and read as a
     // clean sweep, so the sweep states its own size first.
-    expect(roles.length, "the colour sweep read almost nothing; check the rule parse").toBeGreaterThan(30);
-    const under = roles
+    expect(site.length, "the colour sweep read almost nothing; check the rule parse").toBeGreaterThan(30);
+    const under = site
       .filter((role) => role.ratio < 4.5)
       .map((role) => `${role.selector} ${role.token} ${role.ratio.toFixed(2)}`)
       .sort();

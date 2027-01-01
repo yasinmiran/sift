@@ -64,16 +64,19 @@ describe("the page shell", () => {
     expect(sheet).toContain("--accent:#d4976a");
     expect(sheet).toContain('@font-face{font-family:"Karla fallback"');
     expect(sheet).toContain("@media print{");
-    expect(sheet).toContain("mark.pen{");
+    // The break of last resort, whose comment is the one the pen marks' used
+    // to sit beside; `mark.pen{` stood here until #540 moved the marks out.
+    expect(sheet).toContain("overflow-wrap:break-word");
     // The floor tracks the shared chrome, which is what this shell emits, and
     // it moves when a block leaves that chrome for the one page it dresses:
     // the notify family first (#494, 1,705 bytes, 7000 -> 6517), then the
     // hero and day list (#503, 730 bytes, 6517 -> 5787), then the refresh
-    // note's rules (#532, 443 bytes, 5787 -> 5343). All three by a move
-    // rather than by the stripper, and the claim under it is the same claim:
-    // every named declaration below is still checked. The second half of it
-    // is below: a page that does pass styles gets them whole.
-    expect(sheet.length).toBeGreaterThan(5000);
+    // note's rules (#532, 443 bytes, 5787 -> 5343), then the prose, pager and
+    // pen rules (#540, 2,274 bytes, 5343 -> 3069). All four by a move rather
+    // than by the stripper, and the claim under it is the same claim: every
+    // named declaration below is still checked. The second half of it is
+    // below: a page that does pass styles gets them whole.
+    expect(sheet.length).toBeGreaterThan(2800);
   });
 
   it("runs a page's own block through the same stripper", () => {
@@ -104,6 +107,21 @@ describe("the page shell", () => {
     // dresses moved to the newest day: 33 of 34 documents cannot match it.
     expect(sheet).not.toContain(".refresh-note");
     expect(sheet).not.toContain("@keyframes drain");
+    // And the day page's, which #540 moved: the prose, the pager and the pen
+    // marks dress markup build.ts emits on day pages alone, so index.html and
+    // 404.html, the two documents that are not day pages, match none of it.
+    expect(sheet.match(/\.prose\{|\.prose (?!code\{background:none)/)).toBeNull();
+    expect(sheet.match(/\.pager\{|\.pager [a-z]/)).toBeNull();
+    expect(sheet).not.toContain("mark.pen{");
+    expect(sheet).not.toContain(".pen-u{");
+    expect(sheet).not.toContain(".pen-o{");
+    expect(sheet).not.toContain("@media print,(forced-colors:active){");
+    // The print block is the exception and stays whole: its display:none row
+    // names .pager beside .crumbs, .notify and .today-note, and `.prose code`
+    // sits in the same block. Splitting a five-selector rule to spare two
+    // pages thirty bytes is the ordering risk #540 declined to take.
+    expect(sheet).toContain(".crumbs,.pager,.notify,.today-note{display:none}");
+    expect(sheet).toContain(".prose code{background:none}");
   });
 
   // The note wears `today-note refresh-note`, so the two margins meet at equal
