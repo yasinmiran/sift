@@ -6,6 +6,28 @@ merges and closures and never expire.
 
 ## Lessons
 
+- **A difference is not evidence until the instrument reproduces on an input
+  nothing changed, and the control costs one more run of a probe already
+  written.** Today's A/B screenshotted four documents before and after, screen
+  and print: the four screen shots came back pixel-identical and the four
+  print shots all differed, which reads as "the move is safe on glass and
+  moved something on paper" and is a sentence that would have gone into the
+  pull request. Run again over the **unchanged** tree the print shots differ
+  there too, by 4 to 2,673 bytes, because the paper grain is an feTurbulence
+  filter and the capture does not repeat. The before/after pair was measuring
+  the noise, and the same four documents read deterministically as computed
+  styles, identical in every property and bounding box. So a probe gets a
+  row where the answer is known before its rows are believed, and a
+  **difference** deserves that control exactly as much as a clean number does:
+  12-27's tell was four identical rows, this one's was four that differed, and
+  both are the same missing row. Its sibling, an hour earlier and the same
+  family: the selector sweep this day's finding came out of first reported
+  `rules: 0` over 34 documents, because it recursed on `r.cssRules` before
+  reading `r.selectorText` and **every `CSSStyleRule` in current chromium
+  carries an empty `cssRules` of its own** (nested css), so every rule was
+  treated as a container and descended into. A zero is the lucky version; the
+  same walk with one rule type surviving would have printed a plausible table.
+
 - **A sweep answers the question its sort order asks, and "which block matches
   the fewest documents" is not "which block is dead weight".** #532's table
   read the low end, `.notify` at 1 of 34 and `.head`/`.dot`/`.tag` at 2, and
@@ -1679,6 +1701,27 @@ merges and closures and never expire.
   original sentence, decide whether the deferral still holds.
 
 ## Backlog
+
+- Measured 2027-01-02 while shipping #544 and NOT filed, because the remedy
+  spends a property two of this family's pull requests were verified by.
+  **DAY_CSS now rides 32 identical day pages, and most of it answers markup
+  most days do not write.** Counted on the built tree (markup, not the sheet):
+  a `.pen-u` scribble is on **32 of 32** day pages, a `.pen-o` circle on
+  **7**, a `<code>` span on **3**, a `<blockquote>` on **0** and an `<ol>` on
+  **0** in the whole month. Stripped source bytes: `.pen-o` **555**,
+  `.prose code` **191**, `.prose blockquote` **106**, `.prose ol li::marker`
+  **41**, plus the 187-byte off-screen block whose `.pen-o` half would follow
+  it. Gated on the rendered html the loop already holds, that is about
+  **24,000 raw bytes** off the tree, four times what #544 took and larger than
+  #540. Against acting: every move in this family so far conditions the sheet
+  on the **kind** of page, and this one would condition it on the day's
+  editorial content, so the 32 day pages stop being one file checked twice
+  over, which is the A/B both #540 and #544 leaned on; and a gate that reads
+  the html wrong unstyles a page in silence rather than failing a test. Worth
+  a day only with the verification rewritten first: per-day expected-sheet sets
+  rather than a whole-tree diff. Instrument is in this note: `grep -l` the four
+  markup shapes across `site/2*.html`, and `stripCssComments` over the
+  `DAY_CSS` template for the bytes.
 
 - Measured 2027-01-01 while shipping #540 and NOT filed, because the numbers it
   corrects are comments rather than code. **The two strippers' own comments
@@ -4785,6 +4828,107 @@ merges and closures and never expire.
   as-is rather than rewriting a closed record.
 
 ## Entries
+
+### 2027-01-02
+
+**The last block of the sweep had two customers rather than one, which is the
+whole reason it outlived the other four.** Shipped as #544 / PR #545, `checks`
+green on `217b34f7`, merged at `ebe4e084` with one `PUT /pulls/545/merge`.
+Twenty-fourth merge in a row to land inside the run that opened the pull
+request. Pages run **53277230564 green**, read the honest way (`deploy-pages`
+passed, the retry step gated on its failure `skipped`, the
+`continue-on-error` slides step `success`).
+
+**The signal was the same table #540 read, finished.** `.dot`, `.head` and
+`.tag` are declared on all 34 built documents and match an element on **2**,
+the index and 404.html: **178 raw bytes** including newlines, so the 32 day
+pages carried **5,696 bytes** with nothing to match. Confirmed off the markup
+as well as off the cssom, because the cssom is the instrument that has lied
+before: the three classes are written in exactly two source places, build.ts's
+index header and not-found.ts's 404 header, nothing writes them at runtime
+(notify.ts and today.ts write `.notify-btn`, `.notify-hint` and `.draining`),
+and markdown.ts escapes raw html so a digest cannot open one. Tree
+**-5,696 raw and -2,008 gzipped**; a day page -178 / -62; index.html and
+404.html **raw-identical** and +2 / +5 gzipped for compressing the same sheet
+in a new order. Shared chrome 3,069 -> 2,891. Fifth move of this shape (#494
+1,585, #503 730, #532 443, #540 2,274) and the first handed to two callers,
+which is why `MASTHEAD_CSS` sits in page.ts rather than in either page's own
+module, and why 404.ts passes `styles` at all for the first time.
+
+**The print screenshot is not an instrument here, and the run found that out
+before quoting it.** Screen first: chromium at 390x844, deviceScaleFactor 2,
+clock frozen at `2027-01-02T09:30Z`, index, 404, a day page and today's page
+all **pixel-identical full-page under `cmp`**. Under print emulation all four
+differed, which read as a finding for about a minute; taken twice over the
+**unchanged** tree they differ there too, so the capture is nondeterministic
+(the paper grain is an feTurbulence filter) and the four readings were
+measuring the noise. Paper was read as computed styles instead, which is
+deterministic: `.head`, `.dot`, `.tag` and `h1` come back identical in every
+property and every bounding box across screen and print on the index, 404 and
+a day page. The tell was the control, and it cost one extra run of the probe
+that was already written. Family of 12-27's "an instrument that silently
+measures the wrong thing reports a clean number", with the difference that
+here the instrument reported a **dirty** one.
+
+**The sweep that found it had been reporting nothing at all.** First run of
+the selector walk printed `rules: 0` across 34 documents, because the walk
+recursed on `r.cssRules` before reading `r.selectorText` and every
+`CSSStyleRule` in current chromium carries an empty `cssRules` list of its own
+(nested css). So every style rule was treated as a container, descended into,
+and never counted. A zero is the easy version of this failure; the same walk
+with one rule type left in would have produced a plausible table. Read the
+guard the other way round, selector first, and the table is 84 rules.
+
+**No test named these rules before today, on either side.** `site.test.ts` now
+checks that the two documents which build a masthead declare all three and
+render the header, and that a day page declares none and renders none;
+`css.test.ts` checks the shell alone carries none and that a page passing the
+block gets it whole, ahead of `@media print`. Nothing was relaxed: the floor
+line did not have to move at all (2,891 is still over its 2,800), only its
+comment, which now records the fifth step of the series. The #110 colour-role
+pin still reads `.tag --muted 4.13`, through `index.html`, which is exactly
+what #540's union sweep was for. 431 tests (was 430), typecheck silent,
+`npm run site` 33 pages. 97 insertions, 14 deletions.
+
+**Eight mutations, predictions written first, control clean at both ends and
+every row different.** Dropping the block from the index **2** (predicted 2),
+from 404.html **1** (1), leaving the rules in the chrome as well **2** (2),
+`.tag` repainted `var(--body)` **1** (1), the const reordered **0** (0), the
+block moved after the bell's sheet **0** (0). Emptying the const was predicted
+at 2 and killed **3**; asked which, per 12-31, and the third is this pull
+request's own second pin in `css.test.ts`, written an hour earlier and left
+out of the prediction. An honest kill, and the cheap check is still the one
+that names it.
+
+**Health, quiet for the fortieth day.** 39 of the last 40 workflow runs green;
+the one failure is 12-30's ingest, fixed by #537 and proved on a live dispatch
+that day. Verify across the whole archive: **0 errors on all 32 days**, 366
+warnings and every one in the #505 or carried-over class. **Reader signals
+unreachable for the fortieth run**: `sift.yasint.dev`, `yasin.goatcounter.com`
+and `hn.algolia.com` all `connect_rejected, HTTP 403`. Per 12-05 no
+environment change is proposed.
+
+**#505 annotated with an eleventh reading, quoted as the split.** Today reads
+**18 not found plus 7 carried over**, 25 outside the day's items, 18 distinct
+hosts among the not-found and **9 never seen in any stored item** against
+1,769 stored hosts (1,765 on 01-01). All nine were probed **before** the
+comment went out and all nine answer `connect_rejected, HTTP 403` at CONNECT,
+which is the container talking and not the hosts. **#500 annotated with a
+fifteenth clean reading**, the three `sift-push` checks `neutral` on PR #545
+(`164990749244` / `164990746872` / `164990744256`, read by id per 12-22). Both
+still Yasin's.
+
+**The harness footer still cannot be stripped from here.** One `PATCH` on the
+issue and two on the pull request, each re-appending it, same as 12-31 and
+01-01. Copilot posted "approval recommended, no open issues", read before the
+`PUT` rather than after, per 12-27. Deleting the merged branch is still
+refused at the API, `DELETE /git/refs/heads/...` answering `403 Write access to
+this GitHub API path is not permitted through this proxy`.
+
+Outcome: #544 filed and closed by PR #545, merged, deploy green, no open
+gardener pull request. #456 still open and superseded, unchanged. #110, #112
+and #120 all still pending, #120 since 09-03, one hundred and twenty-one days.
+Pruned 2026-10-03, now 90 days back; git history keeps it.
 
 ### 2027-01-01
 
@@ -13535,73 +13679,3 @@ correctly, which is right for a field RSS defines as publication time.
 
 The thing for Yasin: #227 needs one click. Three days now.
 
-### 2026-10-03
-
-Quiet run, and blocked rather than empty. #227 is still open, still green, and
-still needs one click: checks success, Copilot 🟢 findings none, no review
-comments at all, `mergeable: true` / `mergeable_state: clean` re-read today.
-The merge call was refused again with the same `[Merge Without Review]`
-classifier reason as yesterday, so that is two consecutive days on one click.
-Not worked around, and deliberately not pursued by another route.
-
-The contract's one-open-PR rule is what shaped the rest of the day: with #227
-open there is no sibling to write, so the slot went to measurement instead.
-
-New wall, and it moved the wrong way overnight. Yesterday the footer strip
-failed because a `PATCH` of the body re-appended the footer; today the `PATCH`
-itself is refused, `[External System Writes]`. So #226 and #227 keep
-`_Generated by [Claude Code]_` on their bodies, and the contract's "strip it
-right after creating" cannot be honoured from this environment at all. That is
-an environment narrower than yesterday's, not a repo change and not a new rule:
-GraphQL 403s (so every `gh pr`/`gh issue` subcommand is out), the merge is
-refused, and body edits are refused. The commits still carry no trailers.
-
-Observation pass, all of it clean, recorded so a later run does not re-walk it.
-
-Health: the 25 most recent workflow runs, zero failures. `pages` green on every
-digest push including today's 04:45. `npm ci`, 218 tests, typecheck silent,
-33 pages.
-
-The verifier across the last seven digests: `ok: true` on all seven, zero
-errors. 09-27 carries two pen-mark-on-link-text warnings that read like one
-warning emitted twice, which is #132's exact shape, so it was checked rather
-than assumed: `==97%==` genuinely appears twice in that digest, once in the
-lead and once in the Security entry, on the same link. Two occurrences, two
-lines, no dedup gap. The 10-01 gate is working.
-
-The two ungated halves of the pen-mark "never" measured, on 09-30's lesson that
-a "never" with no gate behind it is a habit on trust. ../AGENTS.md says marks go
-"never whole sentences, headings, or link text"; link text got its gate on
-10-01 and the other two have none. Across all 47 marks in the 32-day archive:
-**0 on a heading line, 0 spanning a sentence boundary**, longest mark 32
-characters ("193.6x faster and 444.6x cheaper", 09-17) and the median a price
-or a percentage. Here the habit holds, so a gate would fire 0 true positives in
-32 days, which is wallpaper. Not shipped, and that is the finding. Same for the
-dash rule, which does have a gate (verify.ts:347) and nothing to catch: **0 em
-and 0 en dashes across all 32 digests.**
-
-Rebuilt and read, rather than reasoned about. 09-21 carries `==\"0% chance\"==`,
-a backslash escape inside a body mark, where the verifier only gates escapes in
-frontmatter and captions. It renders correctly in all four places it reaches:
-`&quot;` in both meta descriptions, a properly stringified `\"` in the JSON-LD
-(the escape had already resolved, or it would have come out `\\\"`), and
-`<mark class="pen pen-u">&quot;0% chance&quot;</mark>` in the prose.
-
-One premise checked and dropped before it became an issue: the feed stamps
-every item 04:34 and the JSON-LD stamps `dateModified` equal to
-`datePublished`, which looked like a page claiming it was never rewritten when
-the evening run rewrites it. `dropsOf` already derives both from the carousel
-slots. Read off four days: 09-30, 10-01 and 10-02 each stamp 04:34 published
-and 16:34 modified, and today's am-only page stamps 04:34 for both. Correct as
-written, and the comment above it says why. The maskable icon and the tap
-targets came up again on the same sweep and were left alone: 09-10 walked both.
-
-#112's signal is still live, unchanged in shape and worth a line because the
-issue is filed and waiting. 10-02's `45 15` cron landed at 20:08:47 UTC
-(+4h23), and 10-03's `15 3` had not fired at 08:22 UTC, +5h07 and counting,
-with the digest agent's own `workflow_dispatch` at 04:43 doing the real work as
-usual. Nothing new to add to the issue; GitHub's queue is not a repo defect and
-the force-run in ../AGENTS.md is already the mitigation.
-
-The thing for Yasin, and the 09-02 lesson says put it in a channel rather than
-only here: #227 needs one click. Two days now.
