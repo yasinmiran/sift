@@ -41,6 +41,28 @@ ${note ? `<p class="foot-note">${note}</p>\n` : ""}</footer>`;
 export const SITE_DESCRIPTION =
   "The day’s tech, sifted: a twice-daily digest of AI, devtools, security and industry news, one readable page per day.";
 
+// The masthead's own sheet, handed to page() as `styles` by the two documents
+// that build a masthead: the index (build.ts) and 404.html (not-found.ts).
+// `class="head"`, `class="dot"` and `class="tag"` are written in those two
+// places and nowhere else, never at runtime, and a digest cannot open one
+// because markdown.ts renders raw html as escaped text. In the shared chrome
+// the three rules were 178 raw bytes riding all 34 built documents and
+// dressing an element on 2 of them, so the 32 day pages carried 5,696 bytes
+// of sheet that nothing on them could match (#544). Fifth move of this shape
+// (#494's bell 1,585, #503's hero 730, #532's refresh note 443, #540's prose
+// and pen rules 2,274) and the first whose home is two callers rather than
+// one, which is why it lives beside the shell both of them already import
+// rather than in either page's module.
+//
+// Order inside the const is the order it had in the chrome. Order outside it
+// is the `styles` slot's: nothing else in the sheet names .head, .dot or .tag
+// (@media print hides .crumbs, .pager, .notify and .today-note, none of
+// them), and h1 stays in the chrome because every day page sets one, so
+// arriving later than h1 changes nothing it did not already win.
+export const MASTHEAD_CSS = `.dot{color:var(--accent)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;margin:0 0 2.5rem}
+.tag{color:var(--muted);margin:0}`;
+
 export interface PageMeta {
   title: string;
   description: string;
@@ -134,9 +156,6 @@ body{margin:0 auto;max-width:44rem;padding:3rem 1.25rem 5rem;background:var(--bg
 body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .25rem;color:var(--text)}
-.dot{color:var(--accent)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;margin:0 0 2.5rem}
-.tag{color:var(--muted);margin:0}
 .mono{font-family:"Space Mono",ui-monospace,monospace;font-size:.85em}
 .meta{color:var(--muted);font-size:.9rem;margin:.15rem 0 0}
 .crumbs{margin:0 0 2rem}

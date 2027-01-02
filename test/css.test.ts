@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { stripCssComments } from "../src/site/css";
 import { NOTIFY_CSS } from "../src/site/notify";
 import { REFRESH_CSS } from "../src/site/today";
-import { page } from "../src/site/page";
+import { MASTHEAD_CSS, page } from "../src/site/page";
 
 // The sheet is inlined in all 34 built documents, so its comments are paid for
 // on every page view: 5,127 bytes of the 13,329, 2,294 gzipped off a day page
@@ -72,10 +72,11 @@ describe("the page shell", () => {
     // the notify family first (#494, 1,705 bytes, 7000 -> 6517), then the
     // hero and day list (#503, 730 bytes, 6517 -> 5787), then the refresh
     // note's rules (#532, 443 bytes, 5787 -> 5343), then the prose, pager and
-    // pen rules (#540, 2,274 bytes, 5343 -> 3069). All four by a move rather
-    // than by the stripper, and the claim under it is the same claim: every
-    // named declaration below is still checked. The second half of it is
-    // below: a page that does pass styles gets them whole.
+    // pen rules (#540, 2,274 bytes, 5343 -> 3069), then the masthead's
+    // .head/.dot/.tag (#544, 178 bytes, 3069 -> 2891). All five by a move
+    // rather than by the stripper, and the claim under it is the same claim:
+    // every named declaration below is still checked. The second half of it
+    // is below: a page that does pass styles gets them whole.
     expect(sheet.length).toBeGreaterThan(2800);
   });
 
@@ -98,6 +99,19 @@ describe("the page shell", () => {
     expect(sheet).not.toContain(".notify-btn");
     expect(sheet).not.toContain(".install-help");
     expect(sheet).not.toContain("@keyframes spin{");
+    // The masthead's three rules left the chrome the same way (#544): the
+    // shell alone builds no header, so it declares none of them, and the two
+    // documents that do build one get them through the slot.
+    expect(sheet).not.toContain(".head{");
+    expect(sheet).not.toContain(".tag{");
+    expect(sheet).not.toContain(".dot{");
+    const withMasthead = page(
+      { title: "t", description: "d", path: "x.html", type: "website", styles: MASTHEAD_CSS },
+      "<main>body</main>",
+    );
+    const mast = /<style>([^]*?)<\/style>/.exec(withMasthead)?.[1] ?? "";
+    for (const rule of [".dot{", ".head{", ".tag{"]) expect(mast).toContain(rule);
+    expect(mast.indexOf(".head{")).toBeLessThan(mast.indexOf("@media print{"));
     // The index's own two blocks are the same case: build.ts emits .hero and
     // .days on that page alone, so 33 of the 34 documents have no element
     // either family can match and the shell hands them nothing.

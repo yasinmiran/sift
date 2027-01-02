@@ -1,4 +1,4 @@
-import { page, SITE_DESCRIPTION } from "./page";
+import { MASTHEAD_CSS, page, SITE_DESCRIPTION } from "./page";
 import { DROP_TIMES } from "./today";
 
 // GitHub Pages serves 404.html for every missing path, most often a day page
@@ -33,7 +33,16 @@ export function notFoundPage(): string {
 })();
 </script>`;
   return page(
-    { title: "sift: page not found", description: SITE_DESCRIPTION, path: "404.html", type: "website", noindex: true },
+    {
+      title: "sift: page not found",
+      description: SITE_DESCRIPTION,
+      path: "404.html",
+      type: "website",
+      noindex: true,
+      // The masthead above is this page's own, same markup as the index's, so
+      // its sheet rides with it rather than with the shared chrome (#544).
+      styles: MASTHEAD_CSS,
+    },
     body,
   );
 }

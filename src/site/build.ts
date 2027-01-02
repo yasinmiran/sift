@@ -11,7 +11,7 @@ import { escapeHtml } from "./html";
 import { renderMarkdown } from "./markdown";
 import { notFoundPage } from "./not-found";
 import { NOTIFY_CSS, notifyBlock } from "./notify";
-import { BASE_URL, GOATCOUNTER_URL, page, SITE_DESCRIPTION } from "./page";
+import { BASE_URL, GOATCOUNTER_URL, MASTHEAD_CSS, page, SITE_DESCRIPTION } from "./page";
 import { SW_SOURCE } from "./sw";
 import { REFRESH_CSS, refreshNote, todayScript } from "./today";
 
@@ -364,9 +364,11 @@ fetch("${GOATCOUNTER_URL}/counter/" + encodeURIComponent(location.pathname) + ".
         description: SITE_DESCRIPTION,
         path: "",
         type: "website",
-        // Both blocks are this page's and nobody else's, so their sheets ride
-        // with it rather than with the shared chrome.
-        styles: `${INDEX_CSS}\n${NOTIFY_CSS}`,
+        // Every block here is this page's, so their sheets ride with it rather
+        // than with the shared chrome. MASTHEAD_CSS is the one shared with a
+        // second caller (404.html builds the same header), so it lives in
+        // page.ts; the other two are the index's alone.
+        styles: `${MASTHEAD_CSS}\n${INDEX_CSS}\n${NOTIFY_CSS}`,
         footNote: "this page keeps a rolling month of days; older ones live on in the repo’s git history.",
         jsonLd: {
           "@context": "https://schema.org",
