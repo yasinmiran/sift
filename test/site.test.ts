@@ -618,6 +618,47 @@ describe("buildSite", () => {
     }
   });
 
+  // The masthead is the other direction of the same split: .head, .dot and
+  // .tag dress the header the index and 404.html build, and those two are
+  // written in build.ts and not-found.ts with nothing adding them at runtime,
+  // so a day page can never hold one. In the shared chrome the three rules
+  // were 178 raw bytes on all 34 documents and an element on 2, which is
+  // 5,696 bytes across the 32 day pages (#544). UNMARKED is exactly the pair
+  // that builds a masthead, so the same list drives both halves here.
+  it("ships the masthead rules to the two pages that build one and to nothing else", () => {
+    digest("2026-07-04", "## Section\n\n- [story](https://example.com/a) why");
+    buildSite(root, out);
+    for (const file of UNMARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: builds a masthead and declares no .head rule`).toContain(".head{");
+      expect(html, `${file}: builds a masthead and declares no .tag rule`).toContain(".tag{");
+      expect(html, `${file}: builds a masthead and declares no .dot rule`).toContain(".dot{");
+      // The markup the rules answer, so a page cannot pass by shipping the
+      // sheet for a header it stopped building.
+      expect(html, `${file}: declares the masthead sheet and renders no masthead`).toContain(
+        '<header class="head">',
+      );
+      // h1 stays in the shared chrome (every day page sets one), so the
+      // masthead block arriving later than it has to change nothing: both
+      // rules are single-class against a type selector and name no property
+      // in common. Pinned as order rather than as a comment.
+      expect(html.indexOf("h1{font-family:"), `${file}: the masthead block outruns h1`).toBeLessThan(
+        html.indexOf(".head{"),
+      );
+      expect(html.indexOf(".head{"), `${file}: the masthead block outruns the print block`)
+        .toBeLessThan(html.indexOf("@media print{"));
+    }
+    for (const file of MARKED) {
+      const html = readFileSync(join(out, file), "utf8");
+      expect(html, `${file}: ships .head and builds no masthead`).not.toContain(".head{");
+      expect(html, `${file}: ships .tag and builds no masthead`).not.toContain(".tag{");
+      expect(html, `${file}: ships .dot and builds no masthead`).not.toContain(".dot{");
+      expect(html, `${file}: renders a masthead a day page has no rules for`).not.toContain(
+        'class="head"',
+      );
+    }
+  });
+
   // A mark that wraps is still one mark. box-decoration-break's initial
   // `slice` lays the background out once across the whole inline box and
   // gives each line the piece that falls in it: 8 of the month's 39 marks
